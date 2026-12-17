@@ -51,11 +51,12 @@ export function FormSertifikat({ aksi }: { aksi: (sebelum: KeadaanForm, data: Fo
         </p>
       ) : null}
       <Tombol type="submit" disabled={sedangKirim}>
-        {sedangKirim ? "Menandatangani…" : "Terbitkan sertifikat"}
+        {sedangKirim ? "Menandatangani dan mengirim email…" : "Terbitkan sertifikat"}
       </Tombol>
-      <p role="status" aria-live="polite" className="text-sm text-sage empty:hidden">
-        {keadaan.pesan}
-      </p>
+      <div role="status" aria-live="polite" className="flex flex-col gap-1 text-sm empty:hidden">
+        {keadaan.pesan ? <p className="text-sage">{keadaan.pesan}</p> : null}
+        {keadaan.peringatan ? <p className="text-amber">{keadaan.peringatan}</p> : null}
+      </div>
     </form>
   );
 }

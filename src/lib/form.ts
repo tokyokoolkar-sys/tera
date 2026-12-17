@@ -4,6 +4,8 @@ import type { GalatField } from "@/lib/validasi/galat";
 export interface KeadaanForm {
   galat: GalatField;
   pesan?: string;
+  /** Berhasil sebagian (mis. sertifikat terbit tetapi email gagal). */
+  peringatan?: string;
   /** Nilai yang dikirim, agar kolom tidak kosong lagi setelah server menolak. Tanpa kata sandi. */
   nilai?: Record<string, string | undefined>;
 }

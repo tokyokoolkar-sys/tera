@@ -1,5 +1,6 @@
 import { verifikasiTanda } from "@/lib/kripto/tanda";
 import type { StatusKunci, StatusSertifikat } from "@/lib/domain";
+import { formatWaktu } from "@/lib/format";
 import type { PayloadSertifikat } from "./payload";
 
 // Penilaian keaslian sertifikat. Fungsi ini murni: data kunci dan catatan sertifikat diambil
@@ -83,7 +84,7 @@ export function nilaiSertifikat(masukan: {
     return {
       status: "TIDAK_SAH",
       payload,
-      alasan: `Kunci penanda tangan dicabut sejak ${kunci.dicabutSejak.toISOString()}, sebelum sertifikat ini terbit`,
+      alasan: `Kunci penanda tangan dinyatakan bocor sejak ${formatWaktu(kunci.dicabutSejak)}, sebelum sertifikat ini ditandatangani`,
     };
   }
   if (catatan.status === "DICABUT") {

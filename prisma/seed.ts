@@ -81,7 +81,15 @@ type Penerima = { nama: string; email: string; peran: PeranSertifikat };
 async function terbitkanSemua(penerbit: Aktor, kegiatanId: string, daftar: Penerima[]) {
   const hasil = [];
   for (const p of daftar) {
-    hasil.push(await terbitkanSertifikat(penerbit, kegiatanId, { namaPenerima: p.nama, emailPenerima: p.email, peran: p.peran }));
+    // Seed tidak mengirim email (kuota layanan sandbox terbatas); status notifikasi tetap BELUM.
+    hasil.push(
+      await terbitkanSertifikat(
+        penerbit,
+        kegiatanId,
+        { namaPenerima: p.nama, emailPenerima: p.email, peran: p.peran },
+        { beritahu: false },
+      ),
+    );
   }
   return hasil;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { jalurKembaliAman } from "@/lib/navigasi";
+import { dekodeSegmen, jalurKembaliAman } from "@/lib/navigasi";
 import { pastikanBasisDataUji } from "../integrasi/global-setup";
 
 describe("jalurKembaliAman (open redirect)", () => {
@@ -31,4 +31,12 @@ describe("pastikanBasisDataUji", () => {
     "menolak %s",
     (url) => expect(() => pastikanBasisDataUji(url)).toThrow(),
   );
+});
+
+describe("dekodeSegmen", () => {
+  it("mendekode segmen yang sah dan mengembalikan nilai mentah untuk % yatim (bukan melempar)", () => {
+    expect(dekodeSegmen("TERA%2D0000")).toBe("TERA-0000");
+    expect(dekodeSegmen("%E0%A4%A")).toBe("%E0%A4%A");
+    expect(dekodeSegmen("TERA-0000-0000-0000-0000")).toBe("TERA-0000-0000-0000-0000");
+  });
 });

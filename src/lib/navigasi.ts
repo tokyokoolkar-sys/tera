@@ -10,3 +10,16 @@ export function jalurKembaliAman(masukan: string | null | undefined, cadangan = 
   if (/[\u0000-\u001f\u007f]/.test(masukan)) return cadangan;
   return masukan;
 }
+
+/**
+ * Mendekode segmen URL tanpa pernah melempar. Next.js menyerahkan params yang sudah didekode
+ * ke Route Handler tetapi belum didekode ke halaman, jadi dekode ulang bisa bertemu `%` yatim
+ * (URIError → 500). Bila gagal, nilai mentah dikembalikan dan validasi format yang menolaknya.
+ */
+export function dekodeSegmen(nilai: string): string {
+  try {
+    return decodeURIComponent(nilai);
+  } catch {
+    return nilai;
+  }
+}

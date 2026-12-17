@@ -1,5 +1,6 @@
 import { LABEL_KATEGORI, LABEL_PERAN_SERTIFIKAT } from "@/lib/domain";
 import type { HasilPeriksa } from "@/lib/sertifikat/periksa";
+import type { HasilTampil } from "@/lib/sertifikat/tampil";
 import { StatusCap } from "./status-cap";
 
 const RINGKASAN: Record<HasilPeriksa["status"], string> = {
@@ -15,7 +16,7 @@ function tanggal(iso: string): string {
   return new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(iso));
 }
 
-export function HasilVerifikasi({ hasil }: { hasil: HasilPeriksa }) {
+export function HasilVerifikasi({ hasil }: { hasil: HasilTampil }) {
   const payload = "payload" in hasil ? hasil.payload : null;
   const alasan = "alasan" in hasil ? hasil.alasan : null;
   const catatanKunci = hasil.status === "SAH" ? hasil.catatanKunci : null;
@@ -43,6 +44,18 @@ export function HasilVerifikasi({ hasil }: { hasil: HasilPeriksa }) {
               <Baris label="Kunci penanda tangan" nilai={payload.kid} mono />
               <Baris label="Diterbitkan" nilai={tanggal(payload.diterbitkan)} />
               {hasil.status === "DICABUT" ? <Baris label="Dicabut" nilai={tanggal(hasil.dicabutPada)} /> : null}
+              {hasil.sidikJariKunci ? (
+                <div className="sm:col-span-2">
+                  <Baris label="Sidik jari kunci publik (SHA-256)" nilai={hasil.sidikJariKunci} mono />
+                  <p className="mt-1 text-xs text-muted">
+                    Cocokkan dengan sidik jari yang diumumkan penerbit di kanal resminya, atau lihat registri{" "}
+                    <a href="/api/v1/kunci" className="underline underline-offset-2">
+                      /api/v1/kunci
+                    </a>
+                    .
+                  </p>
+                </div>
+              ) : null}
             </dl>
           ) : null}
         </div>

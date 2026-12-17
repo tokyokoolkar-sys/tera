@@ -8,6 +8,9 @@ import { buatKodeSertifikat } from "@/lib/kripto/acak";
 import { sha256Hex } from "@/lib/kripto/hash";
 import { tandatangani } from "@/lib/kripto/tanda";
 import { susunBerkas, susunPayload } from "@/lib/sertifikat/payload";
+import { catat } from "@/lib/log";
+import { pengirimSurel } from "@/lib/surel";
+import { surelSertifikatTerbit } from "@/lib/surel/templat";
 import type { SertifikatBuat } from "@/lib/validasi/sertifikat";
 import { GalatLayanan, pastikanId, tidakDitemukan } from "./galat";
 import { keIsoTanggal } from "./kegiatan";
@@ -25,6 +28,9 @@ const ringkas = {
   diterbitkanPada: true,
   sidikJari: true,
   kunciId: true,
+  notifikasiStatus: true,
+  notifikasiPada: true,
+  notifikasiGalat: true,
   kegiatan: {
     select: { id: true, nama: true, kategori: true, tanggalMulai: true, penerbit: { select: { name: true } } },
   },
@@ -103,9 +109,86 @@ function tandatanganiIsi(masukan: {
   };
 }
 
+/** URL publik aplikasi untuk tautan di email. */
+export function urlAplikasi(): string {
+  return (process.env.BETTER_AUTH_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+}
+
+/**
+ * Mengirim email pemberitahuan ke penerima lewat layanan eksternal dan mencatat hasilnya.
+ * Tidak pernah melempar karena kegagalan layanan: sertifikat sudah sah tanpa email.
+ */
+async function kirimNotifikasiInternal(masukan: {
+  id: string;
+  kode: string;
+  email: string;
+  namaPenerima: string;
+  namaKegiatan: string;
+  namaPenerbit: string;
+}) {
+  const basis = urlAplikasi();
+  const hasil = await pengirimSurel().kirim(
+    surelSertifikatTerbit({
+      email: masukan.email,
+      namaPenerima: masukan.namaPenerima,
+      namaKegiatan: masukan.namaKegiatan,
+      namaPenerbit: masukan.namaPenerbit,
+      kode: masukan.kode,
+      urlVerifikasi: `${basis}/verifikasi/${masukan.kode}`,
+      urlDaftar: `${basis}/daftar`,
+    }),
+  );
+  if (!hasil.ok) catat("surel_gagal", { jenis: "sertifikat-terbit", sertifikat: masukan.id, alasan: hasil.alasan });
+  return db.sertifikat.update({
+    where: { id: masukan.id },
+    data: hasil.ok
+      ? { notifikasiStatus: "TERKIRIM", notifikasiPada: new Date(), notifikasiGalat: null }
+      : {
+          notifikasiStatus: hasil.nonaktif ? "NONAKTIF" : "GAGAL",
+          notifikasiPada: new Date(),
+          notifikasiGalat: hasil.alasan.slice(0, 200),
+        },
+    select: ringkas,
+  });
+}
+
+/** Kirim ulang email pemberitahuan (penerbit pemilik, sertifikat belum dicabut). */
+export async function kirimUlangNotifikasi(penerbit: Aktor, id: string) {
+  const s = await sertifikatMilikPenerbit(penerbit.id, id);
+  if (s.status === "DICABUT") {
+    throw new GalatLayanan("KONFLIK", "Sertifikat yang sudah dicabut tidak perlu diberitahukan lagi");
+  }
+  return kirimNotifikasiInternal({
+    id: s.id,
+    kode: s.kode,
+    email: dekripsiEmail(s.id, s.emailTerenkripsi),
+    namaPenerima: s.namaPenerima,
+    namaKegiatan: s.kegiatan.nama,
+    namaPenerbit: penerbit.nama,
+  });
+}
+
 const PERCOBAAN_KODE = 3;
 
-export async function terbitkanSertifikat(penerbit: Aktor, kegiatanId: string, data: SertifikatBuat) {
+export async function terbitkanSertifikat(
+  penerbit: Aktor,
+  kegiatanId: string,
+  data: SertifikatBuat,
+  opsi: { beritahu?: boolean } = {},
+) {
+  const baru = await buatSertifikatBertanda(penerbit, kegiatanId, data);
+  if (opsi.beritahu === false) return baru;
+  return kirimNotifikasiInternal({
+    id: baru.id,
+    kode: baru.kode,
+    email: data.emailPenerima,
+    namaPenerima: baru.namaPenerima,
+    namaKegiatan: baru.kegiatan.nama,
+    namaPenerbit: penerbit.nama,
+  });
+}
+
+async function buatSertifikatBertanda(penerbit: Aktor, kegiatanId: string, data: SertifikatBuat) {
   const kegiatan = await db.kegiatan.findFirst({
     where: { id: pastikanId(kegiatanId, "Kegiatan"), penerbitId: penerbit.id },
   });
@@ -185,11 +268,13 @@ export async function cabutSertifikat(penerbit: Aktor, id: string, alasan: strin
   if (lama.status === "DICABUT") {
     throw new GalatLayanan("KONFLIK", "Sertifikat ini sudah dicabut");
   }
-  return db.sertifikat.update({
+  const dicabut = await db.sertifikat.update({
     where: { id: lama.id },
     data: { status: "DICABUT", alasanCabut: alasan, dicabutPada: new Date() },
     select: ringkas,
   });
+  catat("sertifikat_dicabut", { pengguna: penerbit.id, sertifikat: lama.id });
+  return dicabut;
 }
 
 /**
@@ -200,6 +285,7 @@ export async function cabutSertifikat(penerbit: Aktor, id: string, alasan: strin
 export async function hapusSertifikat(penerbit: Aktor, id: string): Promise<{ kegiatanId: string }> {
   const lama = await sertifikatMilikPenerbit(penerbit.id, id);
   await db.sertifikat.delete({ where: { id: lama.id } });
+  catat("sertifikat_dihapus", { pengguna: penerbit.id, sertifikat: lama.id, kode: lama.kode });
   return { kegiatanId: lama.kegiatanId };
 }
 

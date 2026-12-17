@@ -8,6 +8,8 @@ import { defineConfig } from "vitest/config";
 const envUji = {
   ...(existsSync(".env.test") ? parse(readFileSync(".env.test")) : {}),
   TERA_UJI: "1",
+  // Uji tidak boleh bergantung pada jaringan; pemeriksaan kata sandi bocor diuji dengan fetch tiruan.
+  TERA_HIBP: "nonaktif",
 };
 
 const alias = {

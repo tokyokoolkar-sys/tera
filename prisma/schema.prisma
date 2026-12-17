@@ -41,6 +41,15 @@ enum StatusKunci {
   DICABUT
 }
 
+/// Status email pemberitahuan ke penerima (layanan eksternal). Penerbitan tidak pernah gagal
+/// karena email; kegagalan dicatat di sini dan dapat dikirim ulang.
+enum StatusNotifikasi {
+  BELUM
+  TERKIRIM
+  GAGAL
+  NONAKTIF
+}
+
 // ---------- Better Auth ----------
 
 model User {
@@ -152,6 +161,10 @@ model Sertifikat {
   sidikJari        String           @db.Char(64)
   kunciId          String           @db.VarChar(40)
   kunci            KunciTanda       @relation(fields: [kunciId], references: [id], onDelete: Restrict)
+  notifikasiStatus StatusNotifikasi @default(BELUM)
+  notifikasiPada   DateTime?
+  /// Ringkasan galat untuk penerbit (tanpa detail teknis atau kredensial).
+  notifikasiGalat  String?          @db.VarChar(200)
   dibuatPada       DateTime         @default(now())
   diperbaruiPada   DateTime         @updatedAt
 

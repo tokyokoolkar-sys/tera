@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HasilVerifikasi } from "@/components/hasil-verifikasi";
 import { sumberVerifikasi } from "@/lib/data/sumber-verifikasi";
+import { dekodeSegmen } from "@/lib/navigasi";
+import { denganSidikJari } from "@/lib/data/tampil-verifikasi";
 import { periksaKode } from "@/lib/sertifikat/periksa";
 
 export const metadata: Metadata = { title: "Hasil verifikasi", robots: { index: false } };
 
 export default async function HalamanHasil({ params }: PageProps<"/verifikasi/[kode]">) {
   const { kode } = await params;
-  const hasil = await periksaKode(sumberVerifikasi, decodeURIComponent(kode));
+  const hasil = await denganSidikJari(await periksaKode(sumberVerifikasi, dekodeSegmen(kode)));
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-12">

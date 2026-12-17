@@ -8,6 +8,9 @@ const PESAN: Record<string, string> = {
   dicabut: "Sertifikat telah dicabut. Pemeriksa akan melihat status DICABUT beserta alasannya.",
   "sertifikat-dihapus": "Sertifikat telah dihapus permanen.",
   peran: "Halaman itu hanya untuk akun penerbit.",
+  "email-terverifikasi": "Email Anda terverifikasi. Sertifikat yang ditujukan ke email ini kini tampil di sini.",
+  "kunci-dirotasi": "Kunci baru aktif. Sertifikat lama tetap sah karena kunci lama masih dapat memverifikasinya.",
+  "kunci-dicabut": "Kunci telah dicabut. Sertifikat yang ditandatangani sejak waktu dugaan bocor kini TIDAK SAH.",
 };
 
 export function Pemberitahuan({ kunci }: { kunci: string | string[] | undefined }) {

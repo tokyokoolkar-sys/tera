@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PILIHAN_PERAN } from "@/components/form-sertifikat";
-import { FormCabutSertifikat, FormHapus, FormKoreksiSertifikat } from "@/components/form-tindakan";
+import {
+  FormCabutSertifikat,
+  FormHapus,
+  FormKirimUlangNotifikasi,
+  FormKoreksiSertifikat,
+} from "@/components/form-tindakan";
 import { KepalaHalaman } from "@/components/kepala-halaman";
 import { Lencana } from "@/components/lencana";
 import { Pemberitahuan } from "@/components/pemberitahuan";
@@ -12,7 +17,14 @@ import { LABEL_KATEGORI, LABEL_PERAN_SERTIFIKAT } from "@/lib/domain";
 import { formatWaktu } from "@/lib/format";
 import { atau404 } from "@/lib/halaman";
 import { ambilSertifikat } from "@/lib/layanan/sertifikat";
-import { cabutAksi, hapusSertifikatAksi, koreksiAksi } from "../../aksi";
+import { cabutAksi, hapusSertifikatAksi, kirimUlangNotifikasiAksi, koreksiAksi } from "../../aksi";
+
+const LABEL_NOTIFIKASI: Record<string, string> = {
+  BELUM: "Belum dikirim",
+  TERKIRIM: "Terkirim",
+  GAGAL: "Gagal",
+  NONAKTIF: "Layanan email belum dikonfigurasi",
+};
 
 export const metadata: Metadata = { title: "Sertifikat" };
 
@@ -45,7 +57,7 @@ export default async function DetailSertifikat({ params, searchParams }: PagePro
           judul={s.namaPenerima}
           aksi={
             <>
-              <a href={`/dasbor/sertifikat/${s.id}/berkas`} className={kelasTombol("utama")} download>
+              <a href={`/api/v1/sertifikat/${s.id}/berkas`} className={kelasTombol("utama")} download>
                 Unduh berkas .tera.json
               </a>
               <Link href={`/verifikasi/${s.kode}`} className={kelasTombol("garis")}>
@@ -86,6 +98,16 @@ export default async function DetailSertifikat({ params, searchParams }: PagePro
                 {LABEL_KATEGORI[s.kegiatan.kategori]} · diterbitkan oleh {s.kegiatan.penerbit.name}
               </span>
             </Baris>
+            {penerbit ? (
+              <Baris label="Email pemberitahuan">
+                <span className={s.notifikasiStatus === "TERKIRIM" ? "text-sage" : s.notifikasiStatus === "BELUM" ? "" : "text-clay"}>
+                  {LABEL_NOTIFIKASI[s.notifikasiStatus]}
+                </span>
+                {s.notifikasiPada ? <span className="text-sm text-muted"> · {formatWaktu(s.notifikasiPada)}</span> : null}
+                {s.notifikasiGalat ? <span className="block text-sm text-muted">{s.notifikasiGalat}</span> : null}
+                {s.status === "TERBIT" ? <FormKirimUlangNotifikasi aksi={kirimUlangNotifikasiAksi.bind(null, s.id)} /> : null}
+              </Baris>
+            ) : null}
             <Baris label="Ditandatangani">{formatWaktu(s.diterbitkanPada)}</Baris>
             <Baris label="Kunci (kid)">
               <span className="font-mono text-sm">{s.kunciId}</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import type { HasilPeriksa } from "@/lib/sertifikat/periksa";
+import type { HasilTampil } from "@/lib/sertifikat/tampil";
 import { HasilVerifikasi } from "./hasil-verifikasi";
 import { Tombol } from "./ui/button";
 import { KolomTeks } from "./ui/field";
@@ -11,10 +11,10 @@ const UKURAN_MAKS = 8 * 1024;
 type Keadaan =
   | { tahap: "diam" }
   | { tahap: "galat"; pesan: string }
-  | { tahap: "selesai"; hasil: HasilPeriksa };
+  | { tahap: "selesai"; hasil: HasilTampil };
 
 /** Unggah berkas .tera.json. Berkas dibaca di peramban lalu diperiksa di server. */
-export function FormBerkas({ periksa }: { periksa: (teks: string) => Promise<HasilPeriksa> }) {
+export function FormBerkas({ periksa }: { periksa: (teks: string) => Promise<HasilTampil> }) {
   const [keadaan, setKeadaan] = useState<Keadaan>({ tahap: "diam" });
   const [sibuk, mulai] = useTransition();
 

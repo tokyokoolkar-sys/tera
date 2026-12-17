@@ -33,15 +33,21 @@ export function FormDaftar() {
       return;
     }
     mulai(async () => {
-      const { error } = await authClient.signUp.email(hasil.data);
+      const { error } = await authClient.signUp.email({
+        ...hasil.data,
+        // Tujuan setelah tautan verifikasi di email dibuka.
+        callbackURL: "/dasbor?pesan=email-terverifikasi",
+      });
       if (error) {
-        // Better Auth mengembalikan 422 untuk email yang sudah terdaftar.
+        // 422: email sudah terdaftar. KATA_SANDI_BOCOR: ditolak pemeriksaan Pwned Passwords.
         setGalat(
-          error.status === 422
-            ? { email: "Email ini sudah terdaftar. Silakan masuk." }
-            : error.status === 429
-              ? { _form: "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi." }
-              : { _form: error.message ?? "Pendaftaran gagal. Coba lagi." },
+          error.code === "KATA_SANDI_BOCOR"
+            ? { password: error.message }
+            : error.status === 422
+              ? { email: "Email ini sudah terdaftar. Silakan masuk." }
+              : error.status === 429
+                ? { _form: "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi." }
+                : { _form: error.message ?? "Pendaftaran gagal. Coba lagi." },
         );
         return;
       }
@@ -70,7 +76,7 @@ export function FormDaftar() {
         wajib
         autoComplete="new-password"
         galat={galat.password}
-        petunjuk="Minimal 10 karakter. Frasa yang panjang lebih kuat daripada simbol acak."
+        petunjuk="Minimal 10 karakter. Kata sandi diperiksa terhadap daftar kebocoran publik tanpa dikirim ke luar."
       />
       {galat._form ? (
         <p role="alert" className="text-sm font-medium text-clay">
@@ -78,7 +84,7 @@ export function FormDaftar() {
         </p>
       ) : null}
       <Tombol type="submit" disabled={sedangKirim}>
-        {sedangKirim ? "Membuat akun…" : "Buat akun"}
+        {sedangKirim ? "Memeriksa dan membuat akun…" : "Buat akun"}
       </Tombol>
     </form>
   );

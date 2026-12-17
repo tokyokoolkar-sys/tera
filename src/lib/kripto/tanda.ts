@@ -1,4 +1,5 @@
 import {
+  createHash,
   createPrivateKey,
   createPublicKey,
   generateKeyPairSync,
@@ -55,6 +56,16 @@ function impor(kunciPublik: string): KeyObject {
     throw new Error("Kunci publik Ed25519 harus 32 byte");
   }
   return createPublicKey({ key: { kty: "OKP", crv: "Ed25519", x: kunciPublik }, format: "jwk" });
+}
+
+/**
+ * Sidik jari kunci publik: SHA-256 atas 32 byte kunci mentah, hex huruf besar dalam kelompok 4.
+ * Penerbit dapat mengumumkannya di kanal resminya sendiri agar pemeriksa dapat mencocokkan
+ * kunci di registri Tera secara out-of-band.
+ */
+export function sidikJariKunci(kunciPublik: string): string {
+  const hex = createHash("sha256").update(dariBase64Url(kunciPublik)).digest("hex").toUpperCase();
+  return hex.match(/.{4}/g)!.join(" ");
 }
 
 /** AAD pembungkus mengikat kunci privat ke kid dan pemiliknya. */

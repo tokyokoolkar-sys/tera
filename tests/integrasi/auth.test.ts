@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
-import { GET as unduhBerkas } from "@/app/dasbor/sertifikat/[id]/berkas/route";
+import { createHash } from "node:crypto";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GET as unduhBerkas } from "@/app/api/v1/sertifikat/[id]/berkas/route";
 import { auth } from "@/lib/auth";
 import { aktorDariHeader } from "@/lib/dal";
 import { db } from "@/lib/db";
-import { terbitkanSertifikat } from "@/lib/layanan/sertifikat";
+import { daftarSertifikat, terbitkanSertifikat } from "@/lib/layanan/sertifikat";
 import { buatKegiatanUji, buatPengguna, CITRA, sandiAcak } from "./bantuan";
+import { kotakSurel } from "./surel-palsu";
 
 const ASAL = process.env.BETTER_AUTH_URL ?? "http://localhost:3100";
 
@@ -92,9 +94,8 @@ describe("unduh berkas (Route Handler)", () => {
   }
 
   function minta(id: string, cookie?: string) {
-    const req = new Request(`${ASAL}/dasbor/sertifikat/${id}/berkas`, { headers: cookie ? { cookie } : {} });
-    // Route Handler hanya memakai request.headers; NextRequest tidak diperlukan untuk uji ini.
-    return unduhBerkas(req as never, { params: Promise.resolve({ id }) });
+    const req = new Request(`${ASAL}/api/v1/sertifikat/${id}/berkas`, { headers: cookie ? { cookie } : {} });
+    return unduhBerkas(req, { params: Promise.resolve({ id }) });
   }
 
   it("tanpa sesi → 401", async () => {
@@ -115,5 +116,76 @@ describe("unduh berkas (Route Handler)", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-disposition")).toMatch(/^attachment; filename="TERA-[0-9A-Z-]+\.tera\.json"$/);
     expect(res.headers.get("cache-control")).toBe("private, no-store");
+  });
+});
+
+describe("verifikasi email (layanan email eksternal dalam alur pendaftaran)", () => {
+  it("daftar → email verifikasi terkirim → tautan dibuka → email terverifikasi → sertifikat untuk email itu tampil", async () => {
+    const andi = await buatPengguna("Andi Pratama", "PENERBIT");
+    const kegiatan = await buatKegiatanUji(andi);
+    await terbitkanSertifikat(andi, kegiatan.id, CITRA, { beritahu: false });
+
+    const { cookie } = await daftarDanMasuk("Citra Dewi", CITRA.emailPenerima);
+    const sebelum = await aktorDariHeader(new Headers({ cookie }));
+    expect(sebelum?.emailTerverifikasi).toBe(false);
+    expect(await daftarSertifikat(sebelum!)).toHaveLength(0);
+
+    const surel = kotakSurel.find((p) => p.kategori === "verifikasi-email");
+    expect(surel?.ke.email).toBe(CITRA.emailPenerima);
+    const tautan = surel?.teks.match(/https?:\/\/\S+/)?.[0];
+    expect(tautan).toMatch(/\/api\/auth\/verify-email\?token=/);
+
+    const buka = await auth.handler(new Request(tautan!, { headers: { cookie } }));
+    expect([200, 302]).toContain(buka.status);
+    expect((await db.user.findUniqueOrThrow({ where: { email: CITRA.emailPenerima } })).emailVerified).toBe(true);
+    const sesudah = await aktorDariHeader(new Headers({ cookie }));
+    expect((await daftarSertifikat(sesudah!)).map((x) => x.namaPenerima)).toEqual([CITRA.namaPenerima]);
+  });
+
+  it("token verifikasi yang diubah → ditolak, email tetap belum terverifikasi", async () => {
+    await daftarDanMasuk("Citra Dewi", CITRA.emailPenerima);
+    const buka = await auth.handler(new Request(`${ASAL}/api/auth/verify-email?token=token.palsu.sekali`));
+    expect(buka.status).not.toBe(200);
+    expect((await db.user.findUniqueOrThrow({ where: { email: CITRA.emailPenerima } })).emailVerified).toBe(false);
+  });
+});
+
+describe("pemeriksaan kata sandi bocor (Pwned Passwords) saat pendaftaran", () => {
+  const semula = process.env.TERA_HIBP;
+  afterEach(() => {
+    process.env.TERA_HIBP = semula;
+    vi.unstubAllGlobals();
+  });
+
+  function tiruHibp(jawab: (kataSandi: string) => Response | Promise<Response>, kataSandi: string) {
+    process.env.TERA_HIBP = "aktif";
+    const panggilan: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        panggilan.push(String(url));
+        return jawab(kataSandi);
+      }),
+    );
+    return panggilan;
+  }
+
+  it("kata sandi yang ada di daftar bocor → 400 KATA_SANDI_BOCOR, akun tidak dibuat, hanya awalan hash yang dikirim", async () => {
+    const kataSandi = sandiAcak();
+    const sha1 = createHash("sha1").update(kataSandi).digest("hex").toUpperCase();
+    const panggilan = tiruHibp(() => new Response(`${sha1.slice(5)}:1234\r\n`), kataSandi);
+
+    const res = await kirim("/sign-up/email", { name: "Eka Saputra", email: "eka@tera.test", password: kataSandi });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code: "KATA_SANDI_BOCOR", message: expect.stringMatching(/1\.234 kali/) });
+    expect(await db.user.count({ where: { email: "eka@tera.test" } })).toBe(0);
+    expect(panggilan).toEqual([`https://api.pwnedpasswords.com/range/${sha1.slice(0, 5)}`]);
+  });
+
+  it("layanan Pwned Passwords tidak tersedia → pendaftaran tetap berjalan (fail-open, dicatat di log)", async () => {
+    tiruHibp(() => new Response("", { status: 503 }), "");
+    const res = await kirim("/sign-up/email", { name: "Eka Saputra", email: "eka@tera.test", password: sandiAcak() });
+    expect(res.status).toBe(200);
+    expect(await db.user.count({ where: { email: "eka@tera.test" } })).toBe(1);
   });
 });

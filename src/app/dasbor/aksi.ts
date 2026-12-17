@@ -7,12 +7,16 @@ import { wajibPenerbit } from "@/lib/dal";
 import { ambilField, type KeadaanForm } from "@/lib/form";
 import { GalatLayanan } from "@/lib/layanan/galat";
 import { buatKegiatan, hapusKegiatan, ubahKegiatan } from "@/lib/layanan/kegiatan";
+import { cabutKunci, rotasiKunci } from "@/lib/layanan/kunci";
 import {
   cabutSertifikat,
   hapusSertifikat,
+  kirimUlangNotifikasi,
   koreksiSertifikat,
   terbitkanSertifikat,
 } from "@/lib/layanan/sertifikat";
+import { POLA_KID } from "@/lib/sertifikat/payload";
+import { kunciCabutSchema } from "@/lib/validasi/kunci";
 import { galatPerField } from "@/lib/validasi/galat";
 import { kegiatanBuatSchema } from "@/lib/validasi/kegiatan";
 import { sertifikatBuatSchema, sertifikatCabutSchema, sertifikatUbahSchema } from "@/lib/validasi/sertifikat";
@@ -105,15 +109,23 @@ export async function terbitkanAksi(
   const hasil = sertifikatBuatSchema.safeParse(nilai);
   if (!hasil.success) return { galat: galatPerField(hasil.error), nilai };
 
-  let kode: string;
+  let baru: Awaited<ReturnType<typeof terbitkanSertifikat>>;
   try {
-    kode = (await terbitkanSertifikat(aktor, kegiatanId, hasil.data)).kode;
+    baru = await terbitkanSertifikat(aktor, kegiatanId, hasil.data);
   } catch (galat) {
     return dariGalat(galat, nilai);
   }
   revalidatePath("/dasbor", "layout");
   // Formulir dikosongkan untuk penerima berikutnya; kode yang baru terbit ditampilkan.
-  return { galat: {}, pesan: `Sertifikat ${kode} untuk ${hasil.data.namaPenerima} telah terbit.` };
+  const pesan = `Sertifikat ${baru.kode} untuk ${hasil.data.namaPenerima} telah terbit.`;
+  if (baru.notifikasiStatus === "TERKIRIM") {
+    return { galat: {}, pesan: `${pesan} Email pemberitahuan terkirim ke penerima.` };
+  }
+  return {
+    galat: {},
+    pesan,
+    peringatan: `Email pemberitahuan belum terkirim: ${baru.notifikasiGalat ?? "layanan email tidak tersedia"}. Anda dapat mengirim ulang dari halaman sertifikat.`,
+  };
 }
 
 export async function koreksiAksi(idMentah: string, _sebelum: KeadaanForm, data: FormData): Promise<KeadaanForm> {
@@ -162,4 +174,42 @@ export async function hapusSertifikatAksi(idMentah: string): Promise<KeadaanForm
   }
   revalidatePath("/dasbor", "layout");
   redirect(`/dasbor/kegiatan/${kegiatanId}?pesan=sertifikat-dihapus`);
+}
+
+export async function kirimUlangNotifikasiAksi(idMentah: string): Promise<KeadaanForm> {
+  const aktor = await wajibPenerbit();
+  const id = idSah(idMentah);
+  if (!id) return TIDAK_DITEMUKAN;
+  let hasil: Awaited<ReturnType<typeof kirimUlangNotifikasi>>;
+  try {
+    hasil = await kirimUlangNotifikasi(aktor, id);
+  } catch (galat) {
+    return dariGalat(galat);
+  }
+  revalidatePath(`/dasbor/sertifikat/${id}`);
+  return hasil.notifikasiStatus === "TERKIRIM"
+    ? { galat: {}, pesan: "Email pemberitahuan terkirim." }
+    : { galat: { _form: `Gagal mengirim: ${hasil.notifikasiGalat ?? "layanan email tidak tersedia"}` } };
+}
+
+export async function rotasiKunciAksi(): Promise<KeadaanForm> {
+  const aktor = await wajibPenerbit();
+  await rotasiKunci(aktor.id);
+  revalidatePath("/dasbor", "layout");
+  redirect("/dasbor/kunci?pesan=kunci-dirotasi");
+}
+
+export async function cabutKunciAksi(kidMentah: string, _sebelum: KeadaanForm, data: FormData): Promise<KeadaanForm> {
+  const aktor = await wajibPenerbit();
+  if (!POLA_KID.test(kidMentah)) return TIDAK_DITEMUKAN;
+  const nilai = ambilField(data, ["alasan", "sejak"] as const);
+  const hasil = kunciCabutSchema.safeParse(nilai);
+  if (!hasil.success) return { galat: galatPerField(hasil.error), nilai };
+  try {
+    await cabutKunci(aktor.id, kidMentah, hasil.data);
+  } catch (galat) {
+    return dariGalat(galat, nilai);
+  }
+  revalidatePath("/dasbor", "layout");
+  redirect("/dasbor/kunci?pesan=kunci-dicabut");
 }

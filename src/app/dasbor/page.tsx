@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { KeadaanKosong, KepalaHalaman } from "@/components/kepala-halaman";
+import { KirimUlangVerifikasi } from "@/components/kirim-ulang-verifikasi";
 import { Pemberitahuan } from "@/components/pemberitahuan";
 import { TabelSertifikat } from "@/components/tabel-sertifikat";
 import { TautanTombol } from "@/components/ui/button";
@@ -35,7 +36,14 @@ async function DasborPenerbit({ aktor }: { aktor: Aktor }) {
         label={`Penerbit · ${aktor.nama}`}
         judul="Dasbor penerbit"
         keterangan="Kelola kegiatan, terbitkan sertifikat, dan pantau statusnya."
-        aksi={<TautanTombol href="/dasbor/kegiatan/baru">Kegiatan baru</TautanTombol>}
+        aksi={
+          <>
+            <TautanTombol href="/dasbor/kunci" varian="garis">
+              Kunci tanda tangan
+            </TautanTombol>
+            <TautanTombol href="/dasbor/kegiatan/baru">Kegiatan baru</TautanTombol>
+          </>
+        }
       />
 
       <dl className="mt-8 grid grid-cols-2 gap-px bg-line md:grid-cols-4">
@@ -54,7 +62,13 @@ async function DasborPenerbit({ aktor }: { aktor: Aktor }) {
         <div className="bg-bone p-5">
           <dt className="font-mono text-xs uppercase tracking-wider text-muted">Kunci aktif</dt>
           <dd className="mt-3 font-mono text-sm break-all">
-            {ringkasan.kunciAktif ?? <span className="text-muted">Dibuat saat sertifikat pertama terbit</span>}
+            {ringkasan.kunciAktif ? (
+              <Link href="/dasbor/kunci" className="underline decoration-line underline-offset-4 hover:decoration-ember">
+                {ringkasan.kunciAktif}
+              </Link>
+            ) : (
+              <span className="text-muted">Dibuat saat sertifikat pertama terbit</span>
+            )}
           </dd>
         </div>
       </dl>
@@ -126,11 +140,14 @@ async function DasborPenerima({ aktor }: { aktor: Aktor }) {
         keterangan={`Semua sertifikat yang diterbitkan untuk ${aktor.email}.`}
       />
       {!aktor.emailTerverifikasi ? (
-        <p role="status" className="mt-8 border-l-4 border-amber bg-paper px-4 py-3 text-sm">
-          Email Anda belum terverifikasi. Sertifikat baru ditampilkan setelah Anda membuka tautan verifikasi yang
-          dikirim ke {aktor.email}, agar tidak ada yang dapat melihat sertifikat orang lain hanya dengan mendaftarkan
-          email mereka.
-        </p>
+        <div className="mt-8 border-l-4 border-amber bg-paper px-4 py-3 text-sm">
+          <p>
+            Email Anda belum terverifikasi. Sertifikat baru ditampilkan setelah Anda membuka tautan verifikasi yang
+            dikirim ke {aktor.email}, agar tidak ada yang dapat melihat sertifikat orang lain hanya dengan mendaftarkan
+            email mereka.
+          </p>
+          <KirimUlangVerifikasi email={aktor.email} />
+        </div>
       ) : null}
       <div className="mt-8">
         {sertifikat.length > 0 ? (

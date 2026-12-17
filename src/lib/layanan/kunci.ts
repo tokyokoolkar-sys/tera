@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { buatKid } from "@/lib/kripto/acak";
 import { aadKunci, bukaKunciPrivat, bungkusKunciPrivat, buatPasanganKunci } from "@/lib/kripto/tanda";
 import type { KunciCabut } from "@/lib/validasi/kunci";
+import { catat } from "@/lib/log";
 import { GalatLayanan, tidakDitemukan } from "./galat";
 import { kek } from "./rahasia";
 
@@ -51,13 +52,15 @@ export async function kunciAktifUntukTanda(pemilikId: string): Promise<{ id: str
 }
 
 export async function rotasiKunci(pemilikId: string): Promise<KunciTanda> {
-  return db.$transaction(async (tx) => {
+  const baru = await db.$transaction(async (tx) => {
     await tx.kunciTanda.updateMany({
       where: { pemilikId, status: "AKTIF" },
       data: { status: "NONAKTIF", dinonaktifkanPada: new Date() },
     });
     return buatKunciBaru(tx, pemilikId);
   });
+  catat("kunci_dirotasi", { pengguna: pemilikId, kidBaru: baru.id });
+  return baru;
 }
 
 export async function cabutKunci(pemilikId: string, kid: string, masukan: KunciCabut): Promise<KunciTanda> {
@@ -73,10 +76,12 @@ export async function cabutKunci(pemilikId: string, kid: string, masukan: KunciC
       sejak: "Waktu dugaan bocor tidak boleh di masa depan",
     });
   }
-  return db.kunciTanda.update({
+  const dicabut = await db.kunciTanda.update({
     where: { id: kunci.id },
     data: { status: "DICABUT", dicabutPada: sekarang, dicabutSejak: sejak, alasanCabut: masukan.alasan },
   });
+  catat("kunci_dicabut", { pengguna: pemilikId, kid: kunci.id, sejak: sejak.toISOString() });
+  return dicabut;
 }
 
 export async function daftarKunciPemilik(pemilikId: string) {

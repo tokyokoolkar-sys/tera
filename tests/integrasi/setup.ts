@@ -1,11 +1,17 @@
 import { afterAll, beforeEach } from "vitest";
 import { db } from "@/lib/db";
+import { aturPengirimUji } from "@/lib/surel";
+import { kosongkanKotakSurel, pengirimPalsu } from "./surel-palsu";
 import { pastikanBasisDataUji } from "./global-setup";
 
 pastikanBasisDataUji(process.env.DATABASE_URL);
 
+// Email ditangkap di memori, tidak pernah dikirim ke layanan sungguhan saat uji.
+aturPengirimUji(pengirimPalsu);
+
 // Setiap uji mulai dari basis data kosong agar tidak bergantung pada urutan.
 beforeEach(async () => {
+  kosongkanKotakSurel();
   await db.$executeRawUnsafe(
     'TRUNCATE TABLE "sertifikat", "kunci_tanda", "kegiatan", "session", "account", "verification", "user" CASCADE',
   );
