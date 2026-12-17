@@ -113,6 +113,7 @@ Semua uji otomatis (Vitest) kecuali disebut manual. Status per uji pada eksekusi
 | 20 | Kata sandi yang ada di daftar bocor saat daftar | 400 `KATA_SANDI_BOCOR`; akun tidak dibuat; hanya awalan 5 karakter hash terkirim | Sesuai | LULUS | I-Au "kata sandi yang ada di daftar bocor…" |
 | 21 | 10 kata sandi salah dengan `X-Forwarded-For` berganti, lalu kata sandi benar (6 kali) | Semua percobaan sesudah ke-10 → 429; akun lain tetap dapat masuk | Sesuai | LULUS | I-Au "10 kata sandi salah untuk satu akun…" |
 | 21a | 30 kata sandi salah serentak untuk satu akun, masing-masing dengan IP palsu berbeda | Paling banyak 10 × 401, sisanya 429 | 10 × 401, 20 × 429 | LULUS | I-Au "30 percobaan kata sandi salah serentak…" |
+| 21b | Masuk dengan benar 12 kali berturut-turut; lalu 9 salah, 1 benar, 9 salah, 1 benar | Semua masuk yang benar → 200 (masuk berhasil tidak ikut terhitung dan menghapus hitungan) | Sesuai | LULUS | I-Au "masuk dengan benar tidak ikut terhitung…" |
 | 22 | Berkas unduhan memuat email penerima | Tidak | Tidak memuat | LULUS | I-S "berkas tidak memuat email penerima" |
 | 23 | Registri kunci memuat materi kunci privat | Tidak | Tidak memuat | LULUS | I-A "GET /kunci (publik) → JWK … tanpa materi kunci privat" |
 

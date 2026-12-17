@@ -92,6 +92,23 @@ describe("autentikasi", () => {
     expect((await kirim("/sign-in/email", { email: "dedi@tera.test", password: dedi.password })).status).toBe(200);
   });
 
+  it("masuk dengan benar tidak ikut terhitung: 12 kali berhasil → semua 200; 9 salah, 1 benar, 9 salah → masih dapat masuk", async () => {
+    const citra = await daftarDanMasuk("Citra Dewi", "citra@tera.test");
+    const masuk = (password: string, i: number) =>
+      auth.handler(
+        new Request(`${ASAL}/api/auth/sign-in/email`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: ASAL, "x-forwarded-for": `192.0.2.${i}` },
+          body: JSON.stringify({ email: "citra@tera.test", password }),
+        }),
+      );
+    for (let i = 1; i <= 12; i++) expect((await masuk(citra.password, i)).status).toBe(200);
+    for (let i = 1; i <= 9; i++) expect((await masuk("kata-sandi-salah-sekali", 20 + i)).status).toBe(401);
+    expect((await masuk(citra.password, 40)).status).toBe(200);
+    for (let i = 1; i <= 9; i++) expect((await masuk("kata-sandi-salah-sekali", 40 + i)).status).toBe(401);
+    expect((await masuk(citra.password, 60)).status).toBe(200);
+  });
+
   it("30 percobaan kata sandi salah serentak untuk satu akun → paling banyak 10 diperiksa (401), sisanya 429", async () => {
     await daftarDanMasuk("Citra Dewi", "citra@tera.test");
     const hasil = await Promise.all(

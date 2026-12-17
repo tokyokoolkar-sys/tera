@@ -3,9 +3,9 @@
 > Berkas ini dibuat otomatis oleh `npm run test:laporan` (`scripts/laporan-uji.mjs`) dari keluaran
 > reporter JSON Vitest. Jangan disunting manual; jalankan ulang perintah untuk memperbaruinya.
 
-- Waktu eksekusi: 2026-12-17T21:43:40.872Z
+- Waktu eksekusi: 2026-12-17T21:58:52.251Z
 - Node.js: v26.12.1
-- Ringkasan: **174 lulus**, 0 gagal, 0 dilewati, dari 174 uji dalam 12 berkas
+- Ringkasan: **175 lulus**, 0 gagal, 0 dilewati, dari 175 uji dalam 12 berkas
 - Uji unit berjalan tanpa basis data; uji integrasi berjalan terhadap PostgreSQL `tera_test` yang dikosongkan sebelum setiap uji.
 - Layanan eksternal (Mailtrap, Pwned Passwords) diganti tiruan dalam uji agar hasil dapat diulang tanpa jaringan.
 
@@ -14,7 +14,7 @@
 | Berkas | Lulus | Gagal | Total |
 |---|---:|---:|---:|
 | [`tests/integrasi/api.test.ts`](../../tests/integrasi/api.test.ts) | 26 | 0 | 26 |
-| [`tests/integrasi/auth.test.ts`](../../tests/integrasi/auth.test.ts) | 14 | 0 | 14 |
+| [`tests/integrasi/auth.test.ts`](../../tests/integrasi/auth.test.ts) | 15 | 0 | 15 |
 | [`tests/integrasi/kegiatan.test.ts`](../../tests/integrasi/kegiatan.test.ts) | 5 | 0 | 5 |
 | [`tests/integrasi/sertifikat.test.ts`](../../tests/integrasi/sertifikat.test.ts) | 20 | 0 | 20 |
 | [`tests/unit/kripto/aead.test.ts`](../../tests/unit/kripto/aead.test.ts) | 12 | 0 | 12 |
@@ -66,15 +66,16 @@
 | 3 | autentikasi | kata sandi tersimpan sebagai hash, bukan teks asli | Sesuai harapan; semua asersi terpenuhi | LULUS |
 | 4 | autentikasi › kata sandi salah | 401 dengan pesan yang tidak membedakan email tak terdaftar | Sesuai harapan; semua asersi terpenuhi | LULUS |
 | 5 | autentikasi › 10 kata sandi salah untuk satu akun | percobaan ke-11 ditolak 429 walau kata sandinya benar, juga dengan X-Forwarded-For berganti; akun lain tidak terdampak | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 6 | autentikasi › 30 percobaan kata sandi salah serentak untuk satu akun | paling banyak 10 diperiksa (401), sisanya 429 | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 7 | autentikasi › sesi dibaca dari cookie; tanpa cookie atau cookie palsu | tanpa aktor | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 8 | autentikasi | keluar mencabut sesi di server; cookie lama tidak berlaku lagi | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 9 | unduh berkas (Route Handler) › tanpa sesi | 401 | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 10 | unduh berkas (Route Handler) › penerima lain | 404; penerima pemilik dengan email terverifikasi → 200 | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 11 | verifikasi email (layanan email eksternal dalam alur pendaftaran) › daftar | email verifikasi terkirim → tautan dibuka → email terverifikasi → sertifikat untuk email itu tampil | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 12 | verifikasi email (layanan email eksternal dalam alur pendaftaran) › token verifikasi yang diubah | ditolak, email tetap belum terverifikasi | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 13 | pemeriksaan kata sandi bocor (Pwned Passwords) saat pendaftaran › kata sandi yang ada di daftar bocor | 400 KATA_SANDI_BOCOR, akun tidak dibuat, hanya awalan hash yang dikirim | Sesuai harapan; semua asersi terpenuhi | LULUS |
-| 14 | pemeriksaan kata sandi bocor (Pwned Passwords) saat pendaftaran › layanan Pwned Passwords tidak tersedia | pendaftaran tetap berjalan (fail-open, dicatat di log) | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 6 | autentikasi › masuk dengan benar tidak ikut terhitung: 12 kali berhasil | semua 200; 9 salah, 1 benar, 9 salah → masih dapat masuk | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 7 | autentikasi › 30 percobaan kata sandi salah serentak untuk satu akun | paling banyak 10 diperiksa (401), sisanya 429 | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 8 | autentikasi › sesi dibaca dari cookie; tanpa cookie atau cookie palsu | tanpa aktor | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 9 | autentikasi | keluar mencabut sesi di server; cookie lama tidak berlaku lagi | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 10 | unduh berkas (Route Handler) › tanpa sesi | 401 | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 11 | unduh berkas (Route Handler) › penerima lain | 404; penerima pemilik dengan email terverifikasi → 200 | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 12 | verifikasi email (layanan email eksternal dalam alur pendaftaran) › daftar | email verifikasi terkirim → tautan dibuka → email terverifikasi → sertifikat untuk email itu tampil | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 13 | verifikasi email (layanan email eksternal dalam alur pendaftaran) › token verifikasi yang diubah | ditolak, email tetap belum terverifikasi | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 14 | pemeriksaan kata sandi bocor (Pwned Passwords) saat pendaftaran › kata sandi yang ada di daftar bocor | 400 KATA_SANDI_BOCOR, akun tidak dibuat, hanya awalan hash yang dikirim | Sesuai harapan; semua asersi terpenuhi | LULUS |
+| 15 | pemeriksaan kata sandi bocor (Pwned Passwords) saat pendaftaran › layanan Pwned Passwords tidak tersedia | pendaftaran tetap berjalan (fail-open, dicatat di log) | Sesuai harapan; semua asersi terpenuhi | LULUS |
 
 ## `tests/integrasi/kegiatan.test.ts`
 

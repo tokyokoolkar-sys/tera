@@ -41,7 +41,7 @@ itu benar diterbitkan oleh panitia dan belum dicabut.
 |---|---|
 | v0.1 (Milestone 1) | Antarmuka, komponen reusable, validasi klien dengan Zod, komponen kriptografi dasar, verifikasi atas data tiruan yang ditandatangani sungguhan |
 | v0.2 (Milestone 2) | PostgreSQL + Prisma 7, akun dengan Better Auth, CRUD kegiatan dan sertifikat lewat Server Actions dengan validasi Zod di server, email penerima terenkripsi AES-256-GCM + indeks buta HMAC, penerbitan bertanda tangan Ed25519 dengan kunci per penerbit |
-| **v0.3 (Milestone 3)** | REST API `/api/v1` (19 operasi, ditambah `/api/health`) dengan galat RFC 9457 dan OpenAPI 3.1; layanan eksternal Mailtrap (verifikasi email, pemberitahuan sertifikat, kirim ulang) dan Pwned Passwords; halaman kunci tanda tangan (sidik jari, rotasi, pencabutan dengan waktu dugaan bocor); header keamanan; batas percobaan masuk per akun; log audit; 174 uji otomatis |
+| **v0.3 (Milestone 3)** | REST API `/api/v1` (19 operasi, ditambah `/api/health`) dengan galat RFC 9457 dan OpenAPI 3.1; layanan eksternal Mailtrap (verifikasi email, pemberitahuan sertifikat, kirim ulang) dan Pwned Passwords; halaman kunci tanda tangan (sidik jari, rotasi, pencabutan dengan waktu dugaan bocor); header keamanan; batas percobaan masuk per akun; log audit; 175 uji otomatis |
 
 ## Arsitektur
 
