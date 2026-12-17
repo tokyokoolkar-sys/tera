@@ -5,6 +5,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 import { catat } from "./log";
+import { pembatasMasuk } from "./batas-masuk";
 import { periksaKataSandiBocor } from "./pwned";
 import { pengirimSurel } from "./surel";
 import { surelVerifikasi } from "./surel/templat";
@@ -62,6 +63,18 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-in/email") {
+        // Batas per akun (lihat src/lib/batas-masuk.ts): tidak bergantung pada IP yang dapat dipalsukan.
+        const email = (ctx.body as { email?: unknown } | undefined)?.email;
+        const sisa = typeof email === "string" ? pembatasMasuk.sisaKunci(email) : 0;
+        if (sisa > 0) {
+          catat("login_dikunci", { sisaDetik: sisa });
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: `Terlalu banyak percobaan masuk untuk akun ini. Coba lagi dalam ${Math.ceil(sisa / 60)} menit.`,
+          });
+        }
+        return;
+      }
       if (ctx.path !== "/sign-up/email") return;
       // 1. Validasi dengan skema yang sama dengan formulir, sehingga permintaan langsung ke
       //    /api/auth/sign-up/email tidak dapat melewati aturan nama dan email.
@@ -87,9 +100,15 @@ export const auth = betterAuth({
       }
     }),
     after: createAuthMiddleware(async (ctx) => {
-      if (ctx.path === "/sign-in/email" && ctx.context.returned instanceof APIError) {
+      if (ctx.path !== "/sign-in/email") return;
+      const email = (ctx.body as { email?: unknown } | undefined)?.email;
+      const hasil = ctx.context.returned;
+      if (hasil instanceof APIError) {
         // Email tidak dicatat (data pribadi); cukup status untuk mendeteksi tebak-kata-sandi massal.
-        catat("login_gagal", { status: ctx.context.returned.statusCode });
+        catat("login_gagal", { status: hasil.statusCode });
+        if (hasil.statusCode === 401 && typeof email === "string") pembatasMasuk.catatGagal(email);
+      } else if (typeof email === "string") {
+        pembatasMasuk.bersihkan(email);
       }
     }),
   },

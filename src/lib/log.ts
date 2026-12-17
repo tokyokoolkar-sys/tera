@@ -4,6 +4,7 @@
 
 export type Peristiwa =
   | "login_gagal"
+  | "login_dikunci"
   | "akses_ditolak"
   | "daftar_ditolak"
   | "kunci_dirotasi"

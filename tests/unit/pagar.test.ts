@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { buatPembatasMasuk } from "@/lib/batas-masuk";
 import { dekodeSegmen, jalurKembaliAman } from "@/lib/navigasi";
 import { pastikanBasisDataUji } from "../integrasi/global-setup";
 
@@ -38,5 +39,47 @@ describe("dekodeSegmen", () => {
     expect(dekodeSegmen("TERA%2D0000")).toBe("TERA-0000");
     expect(dekodeSegmen("%E0%A4%A")).toBe("%E0%A4%A");
     expect(dekodeSegmen("TERA-0000-0000-0000-0000")).toBe("TERA-0000-0000-0000-0000");
+  });
+});
+
+describe("batas percobaan masuk per akun", () => {
+  function siapkan() {
+    let jam = 0;
+    const p = buatPembatasMasuk({ batas: 3, jendelaMs: 60_000, sekarang: () => jam });
+    return { p, maju: (ms: number) => (jam += ms) };
+  }
+
+  it("terkunci tepat setelah kegagalan ke-3 → sisaKunci > 0; sebelumnya 0", () => {
+    const { p } = siapkan();
+    p.catatGagal("citra@tera.test");
+    p.catatGagal("citra@tera.test");
+    expect(p.sisaKunci("citra@tera.test")).toBe(0);
+    p.catatGagal("citra@tera.test");
+    expect(p.sisaKunci("citra@tera.test")).toBe(60);
+  });
+
+  it("email dinormalkan (huruf besar dan spasi tidak membuat kunci baru)", () => {
+    const { p } = siapkan();
+    for (const e of ["Citra@Tera.test", " citra@tera.test", "CITRA@TERA.TEST"]) p.catatGagal(e);
+    expect(p.sisaKunci("citra@tera.test")).toBeGreaterThan(0);
+  });
+
+  it("akun lain tidak ikut terkunci; berhasil masuk menghapus hitungan", () => {
+    const { p } = siapkan();
+    p.catatGagal("citra@tera.test");
+    p.catatGagal("citra@tera.test");
+    p.bersihkan("citra@tera.test");
+    p.catatGagal("citra@tera.test");
+    expect(p.sisaKunci("citra@tera.test")).toBe(0);
+    expect(p.sisaKunci("dedi@tera.test")).toBe(0);
+  });
+
+  it("kunci lepas setelah jendela berakhir", () => {
+    const { p, maju } = siapkan();
+    for (let i = 0; i < 3; i++) p.catatGagal("citra@tera.test");
+    maju(59_000);
+    expect(p.sisaKunci("citra@tera.test")).toBe(1);
+    maju(1_000);
+    expect(p.sisaKunci("citra@tera.test")).toBe(0);
   });
 });

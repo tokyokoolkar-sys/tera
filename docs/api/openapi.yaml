@@ -1,0 +1,864 @@
+openapi: 3.1.0
+info:
+  title: Tera API
+  version: 0.3.0
+  summary: Penerbitan sertifikat kegiatan bertanda tangan Ed25519 dan verifikasi publiknya.
+  description: |
+    API REST Tera v0.3. Seluruh endpoint berada di bawah `/api/v1`, kecuali pemeriksaan kesehatan
+    `/api/health` dan autentikasi Better Auth di `/api/auth/*` (didokumentasikan oleh Better Auth, tidak di sini).
+
+    **Autentikasi.** Endpoint bertanda `cookieSesi` membutuhkan cookie sesi Better Auth yang didapat dari
+    `POST /api/auth/sign-in/email`. Cookie bersifat httpOnly dan SameSite=Lax; di HTTPS namanya diberi
+    awalan `__Secure-`.
+
+    **Peran.** `PENERBIT` mengelola kegiatan, sertifikat, dan kunci miliknya. `PENERIMA` hanya membaca
+    sertifikat yang ditujukan ke emailnya, setelah email terverifikasi. Verifikasi dan registri kunci publik
+    terbuka tanpa akun.
+
+    **Kepemilikan.** Objek milik pengguna lain dijawab `404`, sama dengan objek yang tidak ada, agar
+    keberadaannya tidak bocor.
+
+    **CSRF.** Permintaan POST/PATCH/DELETE yang membawa header `Origin` dari situs lain ditolak `403`
+    (`asal-ditolak`). Klien non-peramban tanpa header `Origin` tidak terpengaruh.
+
+    **Galat.** Semua galat memakai Problem Details (RFC 9457), `application/problem+json`.
+    Daftar jenisnya: [docs/api/masalah.md](https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md).
+
+    **Body.** Endpoint yang menerima body hanya menerima `application/json`, maksimum 16 KB; field yang
+    tidak dikenal ditolak `422` (mencegah mass assignment).
+  license:
+    name: Hak cipta pengembang (lihat README)
+servers:
+  - url: http://localhost:3000
+    description: Pengembangan lokal
+tags:
+  - name: Kegiatan
+    description: Kegiatan kampus milik penerbit (seminar, lomba, pelatihan, kepanitiaan).
+  - name: Sertifikat
+    description: Penerbitan, koreksi, pencabutan, dan pemberitahuan email sertifikat.
+  - name: Verifikasi
+    description: Pemeriksaan keaslian sertifikat tanpa akun.
+  - name: Kunci
+    description: Registri kunci publik Ed25519 dan siklus hidup kunci penanda tangan.
+  - name: Sistem
+    description: Pemeriksaan kesehatan layanan.
+
+paths:
+  /api/health:
+    get:
+      tags: [Sistem]
+      operationId: periksaKesehatan
+      summary: Status proses dan basis data
+      responses:
+        "200":
+          description: Proses hidup dan basis data terjangkau.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Kesehatan" }
+              example: { status: ok, basisData: ok }
+        "503":
+          description: Basis data tidak terjangkau.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Kesehatan" }
+              example: { status: galat, basisData: tidak-terjangkau }
+
+  /api/v1/kegiatan:
+    get:
+      tags: [Kegiatan]
+      operationId: daftarKegiatan
+      summary: Daftar kegiatan milik penerbit yang masuk
+      security: [{ cookieSesi: [] }]
+      responses:
+        "200":
+          description: Kegiatan milik penerbit, diurutkan dari tanggal mulai terbaru.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Kegiatan" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/Dilarang" }
+    post:
+      tags: [Kegiatan]
+      operationId: buatKegiatan
+      summary: Membuat kegiatan baru
+      security: [{ cookieSesi: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KegiatanBuat" }
+            example:
+              nama: Seminar Keamanan Siber 2026
+              kategori: SEMINAR
+              lokasi: Auditorium Kampus
+              tanggalMulai: "2026-10-14"
+      responses:
+        "201":
+          description: Kegiatan dibuat.
+          headers:
+            Location:
+              description: URL sumber daya baru.
+              schema: { type: string, example: /api/v1/kegiatan/0193f1a2-7c4b-7d2e-9a10-3b5c6d7e8f90 }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Kegiatan" }
+        "400": { $ref: "#/components/responses/PermintaanTidakSah" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "413": { $ref: "#/components/responses/TerlaluBesar" }
+        "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+        "422": { $ref: "#/components/responses/Validasi" }
+
+  /api/v1/kegiatan/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdKegiatan"
+    get:
+      tags: [Kegiatan]
+      operationId: ambilKegiatan
+      summary: Detail kegiatan milik penerbit
+      security: [{ cookieSesi: [] }]
+      responses:
+        "200":
+          description: Kegiatan.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Kegiatan" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/Dilarang" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+    patch:
+      tags: [Kegiatan]
+      operationId: ubahKegiatan
+      summary: Mengubah sebagian data kegiatan
+      description: |
+        Hanya field yang dikirim yang berubah; minimal satu field. Sertifikat yang sudah terbit **tidak**
+        berubah, karena isinya sudah ditandatangani pada saat terbit.
+      security: [{ cookieSesi: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KegiatanUbah" }
+            example: { lokasi: Ruang 2.01 }
+      responses:
+        "200":
+          description: Kegiatan setelah diubah.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Kegiatan" }
+        "400": { $ref: "#/components/responses/PermintaanTidakSah" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "413": { $ref: "#/components/responses/TerlaluBesar" }
+        "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+        "422": { $ref: "#/components/responses/Validasi" }
+    delete:
+      tags: [Kegiatan]
+      operationId: hapusKegiatan
+      summary: Menghapus kegiatan yang belum memiliki sertifikat
+      security: [{ cookieSesi: [] }]
+      responses:
+        "204": { description: Kegiatan dihapus. }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "409": { $ref: "#/components/responses/Konflik" }
+
+  /api/v1/kegiatan/{id}/sertifikat:
+    parameters:
+      - $ref: "#/components/parameters/IdKegiatan"
+    get:
+      tags: [Sertifikat]
+      operationId: daftarSertifikatKegiatan
+      summary: Sertifikat dalam satu kegiatan milik penerbit
+      security: [{ cookieSesi: [] }]
+      responses:
+        "200":
+          description: Sertifikat kegiatan, terbaru lebih dulu.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DaftarSertifikat" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/Dilarang" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+    post:
+      tags: [Sertifikat]
+      operationId: terbitkanSertifikat
+      summary: Menerbitkan sertifikat bertanda tangan dan memberi tahu penerima lewat email
+      description: |
+        Payload kanonis (tanpa email) ditandatangani Ed25519 dengan kunci aktif penerbit; kunci dibuat bila
+        belum ada. Email penerima disimpan terenkripsi AES-256-GCM. Setelah tersimpan, email pemberitahuan
+        dikirim lewat layanan eksternal (Mailtrap Email Sandbox). **Kegagalan email tidak membatalkan
+        penerbitan**; hasilnya tercatat di `notifikasi.status` (`TERKIRIM`, `GAGAL`, atau `NONAKTIF` bila
+        layanan belum dikonfigurasi).
+      security: [{ cookieSesi: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SertifikatBuat" }
+            example: { namaPenerima: Citra Dewi, emailPenerima: citra@tera.test, peran: PESERTA }
+      responses:
+        "201":
+          description: Sertifikat terbit.
+          headers:
+            Location:
+              description: URL sertifikat baru.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SertifikatPenerbit" }
+        "400": { $ref: "#/components/responses/PermintaanTidakSah" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "413": { $ref: "#/components/responses/TerlaluBesar" }
+        "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+        "422": { $ref: "#/components/responses/Validasi" }
+
+  /api/v1/sertifikat:
+    get:
+      tags: [Sertifikat]
+      operationId: daftarSertifikat
+      summary: Sertifikat yang dapat dilihat pengguna yang masuk
+      description: |
+        Penerbit: semua sertifikat yang ia terbitkan (dengan `notifikasi`). Penerima: sertifikat yang
+        ditujukan ke emailnya, **hanya bila email terverifikasi**; bila belum, daftar kosong.
+      security: [{ cookieSesi: [] }]
+      responses:
+        "200":
+          description: Daftar sertifikat.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DaftarSertifikat" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+
+  /api/v1/sertifikat/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdSertifikat"
+    get:
+      tags: [Sertifikat]
+      operationId: ambilSertifikat
+      summary: Detail sertifikat termasuk email terdekripsi dan tanda tangan
+      security: [{ cookieSesi: [] }]
+      responses:
+        "200":
+          description: Sertifikat milik penerbit, atau milik penerima dengan email terverifikasi.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SertifikatDetail" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+    patch:
+      tags: [Sertifikat]
+      operationId: koreksiSertifikat
+      summary: Mengoreksi nama penerima atau peran (ditandatangani ulang)
+      description: |
+        Membuat payload baru dan tanda tangan baru dengan kunci aktif. Kode tetap sama; berkas `.tera.json`
+        versi lama akan diperiksa `TIDAK_SAH`.
+      security: [{ cookieSesi: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SertifikatUbah" }
+            example: { namaPenerima: Citra Dewi Lestari }
+      responses:
+        "200":
+          description: Sertifikat setelah koreksi.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SertifikatPenerbit" }
+        "400": { $ref: "#/components/responses/PermintaanTidakSah" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "413": { $ref: "#/components/responses/TerlaluBesar" }
+        "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+        "422": { $ref: "#/components/responses/Validasi" }
+    delete:
+      tags: [Sertifikat]
+      operationId: hapusSertifikat
+      summary: Menghapus sertifikat yang salah terbit
+      description: Untuk sertifikat yang sudah dibagikan, gunakan pencabutan agar pemeriksa melihat statusnya.
+      security: [{ cookieSesi: [] }]
+      responses:
+        "204": { description: Sertifikat dihapus. }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+
+  /api/v1/sertifikat/{id}/cabut:
+    parameters:
+      - $ref: "#/components/parameters/IdSertifikat"
+    post:
+      tags: [Sertifikat]
+      operationId: cabutSertifikat
+      summary: Mencabut sertifikat beserta alasannya
+      security: [{ cookieSesi: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SertifikatCabut" }
+            example: { alasan: Peran yang tercantum salah }
+      responses:
+        "200":
+          description: Sertifikat berstatus DICABUT.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SertifikatPenerbit" }
+        "400": { $ref: "#/components/responses/PermintaanTidakSah" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "413": { $ref: "#/components/responses/TerlaluBesar" }
+        "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+        "422": { $ref: "#/components/responses/Validasi" }
+
+  /api/v1/sertifikat/{id}/notifikasi:
+    parameters:
+      - $ref: "#/components/parameters/IdSertifikat"
+    post:
+      tags: [Sertifikat]
+      operationId: kirimUlangNotifikasi
+      summary: Mengirim ulang email pemberitahuan ke penerima
+      security: [{ cookieSesi: [] }]
+      responses:
+        "200":
+          description: Email terkirim; `notifikasi.status` = TERKIRIM.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SertifikatPenerbit" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "502": { $ref: "#/components/responses/LayananEksternal" }
+
+  /api/v1/sertifikat/{id}/berkas:
+    parameters:
+      - $ref: "#/components/parameters/IdSertifikat"
+    get:
+      tags: [Sertifikat]
+      operationId: unduhBerkas
+      summary: Mengunduh berkas .tera.json (payload dan tanda tangan, tanpa email)
+      security: [{ cookieSesi: [] }]
+      responses:
+        "200":
+          description: Berkas sertifikat sebagai lampiran.
+          headers:
+            Content-Disposition:
+              schema: { type: string, example: 'attachment; filename="TERA-7QF3-M2KD-9XWB-4HNP.tera.json"' }
+            Cache-Control:
+              schema: { type: string, example: "private, no-store" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BerkasTera" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+
+  /api/v1/verifikasi/{kode}:
+    get:
+      tags: [Verifikasi]
+      operationId: verifikasiKode
+      summary: Memeriksa sertifikat berdasarkan kode (publik)
+      description: |
+        Hasil dihitung ulang setiap permintaan: tanda tangan Ed25519 diverifikasi dengan kunci publik
+        yang terdaftar, isi dibandingkan dengan catatan, lalu status sertifikat dan kunci diperiksa.
+        Setiap kegagalan bernilai tidak sah (gagal tertutup).
+      parameters:
+        - name: kode
+          in: path
+          required: true
+          schema: { type: string, pattern: "^TERA-[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$" }
+          example: TERA-7QF3-M2KD-9XWB-4HNP
+      responses:
+        "200":
+          description: Kode terdaftar; status ada di `status` (SAH, DICABUT, TIDAK_SAH, PALSU).
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HasilVerifikasi" }
+        "400": { $ref: "#/components/responses/PermintaanTidakSah" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+
+  /api/v1/verifikasi:
+    post:
+      tags: [Verifikasi]
+      operationId: verifikasiBerkas
+      summary: Memeriksa isi berkas .tera.json (publik)
+      description: Body adalah isi berkas `.tera.json` apa adanya, maksimum 8 KB.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BerkasTera" }
+      responses:
+        "200":
+          description: Berkas terbaca; status ada di `status`. Berkas yang isinya diubah bernilai PALSU.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HasilVerifikasi" }
+        "400": { $ref: "#/components/responses/PermintaanTidakSah" }
+        "403": { $ref: "#/components/responses/AsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "413": { $ref: "#/components/responses/TerlaluBesar" }
+        "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+
+  /api/v1/kunci:
+    get:
+      tags: [Kunci]
+      operationId: registriKunci
+      summary: Registri kunci publik Ed25519 (publik)
+      description: |
+        Mirip JWKS (RFC 7517, RFC 8037) ditambah status siklus hidup dan sidik jari SHA-256 dari kunci publik
+        mentah. Pemeriksa dapat memverifikasi tanda tangan sertifikat secara mandiri dengan daftar ini dan
+        mencocokkan sidik jari dengan yang diumumkan penerbit di kanal resminya.
+      responses:
+        "200":
+          description: Semua kunci publik, termasuk yang nonaktif dan dicabut.
+          headers:
+            Cache-Control:
+              schema: { type: string, example: "public, max-age=60" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [keys]
+                properties:
+                  keys:
+                    type: array
+                    items: { $ref: "#/components/schemas/KunciPublik" }
+
+  /api/v1/kunci/rotasi:
+    post:
+      tags: [Kunci]
+      operationId: rotasiKunci
+      summary: Rotasi kunci penanda tangan
+      description: Kunci aktif menjadi NONAKTIF (tetap memverifikasi sertifikat lama) dan kunci baru dibuat.
+      security: [{ cookieSesi: [] }]
+      responses:
+        "201":
+          description: Kunci baru yang aktif.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KunciPublik" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+
+  /api/v1/kunci/{kid}/cabut:
+    parameters:
+      - name: kid
+        in: path
+        required: true
+        schema: { type: string, pattern: "^kt_[0-9a-hjkmnp-tv-z]{16}$" }
+        example: kt_keng4wq0r2z1amms
+    post:
+      tags: [Kunci]
+      operationId: cabutKunci
+      summary: Mencabut kunci karena dugaan kompromi
+      description: |
+        `sejak` adalah waktu dugaan kunci bocor (default: sekarang; tidak boleh di masa depan). Sertifikat yang
+        ditandatangani sejak waktu itu menjadi TIDAK_SAH; yang lebih awal tetap SAH dengan catatan. Penerbitan
+        berikutnya otomatis memakai kunci baru.
+      security: [{ cookieSesi: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/KunciCabut" }
+            example: { alasan: Laptop panitia hilang, sejak: "2026-12-17T20:00:00Z" }
+      responses:
+        "200":
+          description: Kunci berstatus DICABUT.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/KunciPublik" }
+        "400": { $ref: "#/components/responses/PermintaanTidakSah" }
+        "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "409": { $ref: "#/components/responses/Konflik" }
+        "413": { $ref: "#/components/responses/TerlaluBesar" }
+        "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+        "422": { $ref: "#/components/responses/Validasi" }
+
+components:
+  securitySchemes:
+    cookieSesi:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
+      description: Cookie sesi Better Auth (httpOnly, SameSite=Lax). Di HTTPS bernama `__Secure-better-auth.session_token`.
+
+  parameters:
+    IdKegiatan:
+      name: id
+      in: path
+      required: true
+      description: UUID kegiatan. Nilai yang bukan UUID dijawab 404.
+      schema: { type: string, format: uuid }
+    IdSertifikat:
+      name: id
+      in: path
+      required: true
+      description: UUID sertifikat. Nilai yang bukan UUID dijawab 404.
+      schema: { type: string, format: uuid }
+
+  responses:
+    PermintaanTidakSah:
+      description: Body bukan JSON yang sah, atau format kode/berkas salah.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+    TidakTerautentikasi:
+      description: Tidak ada sesi yang sah.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+          example:
+            type: https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-terautentikasi
+            title: Perlu masuk
+            status: 401
+            detail: Masuk terlebih dahulu untuk mengakses sumber daya ini.
+    Dilarang:
+      description: Peran tidak berwenang (misalnya PENERIMA pada endpoint penerbit).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+          example:
+            type: https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#dilarang
+            title: Tidak berwenang
+            status: 403
+            detail: Hanya akun penerbit yang dapat melakukan tindakan ini.
+    AsalDitolak:
+      description: Header Origin dari situs lain pada permintaan yang mengubah data.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+    DilarangAtauAsalDitolak:
+      description: Peran tidak berwenang (`dilarang`) atau Origin dari situs lain (`asal-ditolak`).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+    TidakDitemukan:
+      description: Objek tidak ada, id tidak sah, atau objek milik pengguna lain.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+          example:
+            type: https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-ditemukan
+            title: Tidak ditemukan
+            status: 404
+            detail: Kegiatan tidak ditemukan
+            instance: /api/v1/kegiatan/0193f1a2-7c4b-7d2e-9a10-3b5c6d7e8f90
+    Konflik:
+      description: Bertentangan dengan keadaan objek (masih punya sertifikat, sudah dicabut).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+    TerlaluBesar:
+      description: Body melebihi 16 KB (atau berkas melebihi 8 KB).
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+    MediaTidakDidukung:
+      description: Content-Type bukan application/json.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+    Validasi:
+      description: Data melanggar aturan; rincian per field di `errors`.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+          example:
+            type: https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#validasi
+            title: Data tidak valid
+            status: 422
+            detail: Periksa kembali data yang dikirim.
+            errors:
+              - { field: tanggalMulai, pesan: Tanggal mulai wajib diisi }
+              - { field: penerbitId, pesan: Field ini tidak dikenal dan tidak boleh dikirim }
+    LayananEksternal:
+      description: Layanan email gagal atau tidak dapat dihubungi.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+          example:
+            type: https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#layanan-eksternal
+            title: Layanan eksternal gagal
+            status: 502
+            detail: Batas kiriman layanan email tercapai
+
+  schemas:
+    Masalah:
+      type: object
+      description: Problem Details (RFC 9457).
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        errors:
+          type: array
+          description: Ekstensi Tera untuk galat per field.
+          items:
+            type: object
+            required: [field, pesan]
+            properties:
+              field: { type: string }
+              pesan: { type: string }
+
+    Kesehatan:
+      type: object
+      required: [status, basisData]
+      properties:
+        status: { type: string, enum: [ok, galat] }
+        basisData: { type: string, enum: [ok, tidak-terjangkau] }
+
+    Kategori:
+      type: string
+      enum: [SEMINAR, LOMBA, PELATIHAN, KEPANITIAAN, LAINNYA]
+    PeranSertifikat:
+      type: string
+      enum: [PESERTA, PEMBICARA, PANITIA, PEMENANG]
+
+    KegiatanBuat:
+      type: object
+      additionalProperties: false
+      required: [nama, kategori, lokasi, tanggalMulai]
+      properties:
+        nama: { type: string, minLength: 5, maxLength: 120 }
+        deskripsi: { type: string, maxLength: 1000 }
+        kategori: { $ref: "#/components/schemas/Kategori" }
+        lokasi: { type: string, minLength: 3, maxLength: 120 }
+        tanggalMulai: { type: string, format: date }
+        tanggalSelesai:
+          type: string
+          format: date
+          description: Tidak boleh sebelum tanggalMulai.
+    KegiatanUbah:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        nama: { type: string, minLength: 5, maxLength: 120 }
+        deskripsi: { type: string, maxLength: 1000 }
+        kategori: { $ref: "#/components/schemas/Kategori" }
+        lokasi: { type: string, minLength: 3, maxLength: 120 }
+        tanggalMulai: { type: string, format: date }
+        tanggalSelesai: { type: string, format: date }
+    Kegiatan:
+      type: object
+      required: [id, nama, deskripsi, kategori, lokasi, tanggalMulai, tanggalSelesai, jumlahSertifikat, dibuatPada, diperbaruiPada]
+      properties:
+        id: { type: string, format: uuid }
+        nama: { type: string }
+        deskripsi: { type: [string, "null"] }
+        kategori: { $ref: "#/components/schemas/Kategori" }
+        lokasi: { type: string }
+        tanggalMulai: { type: string, format: date }
+        tanggalSelesai: { type: [string, "null"], format: date }
+        jumlahSertifikat: { type: integer, minimum: 0 }
+        dibuatPada: { type: string, format: date-time }
+        diperbaruiPada: { type: string, format: date-time }
+
+    SertifikatBuat:
+      type: object
+      additionalProperties: false
+      required: [namaPenerima, emailPenerima, peran]
+      properties:
+        namaPenerima:
+          type: string
+          minLength: 3
+          maxLength: 100
+          description: Huruf di awal, lalu huruf, spasi, titik, apostrof, atau tanda hubung.
+        emailPenerima:
+          type: string
+          format: email
+          maxLength: 254
+          description: Dinormalkan ke huruf kecil; disimpan terenkripsi, tidak masuk payload bertanda tangan.
+        peran: { $ref: "#/components/schemas/PeranSertifikat" }
+    SertifikatUbah:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        namaPenerima: { type: string, minLength: 3, maxLength: 100 }
+        peran: { $ref: "#/components/schemas/PeranSertifikat" }
+    SertifikatCabut:
+      type: object
+      additionalProperties: false
+      required: [alasan]
+      properties:
+        alasan: { type: string, minLength: 5, maxLength: 200 }
+    Sertifikat:
+      type: object
+      required: [id, kode, namaPenerima, peran, status, alasanCabut, dicabutPada, diterbitkanPada, sidikJari, kid, kegiatan]
+      properties:
+        id: { type: string, format: uuid }
+        kode: { type: string, example: TERA-7QF3-M2KD-9XWB-4HNP }
+        namaPenerima: { type: string }
+        peran: { $ref: "#/components/schemas/PeranSertifikat" }
+        status: { type: string, enum: [TERBIT, DICABUT] }
+        alasanCabut: { type: [string, "null"] }
+        dicabutPada: { type: [string, "null"], format: date-time }
+        diterbitkanPada: { type: string, format: date-time }
+        sidikJari:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+          description: SHA-256 payload kanonis (hex).
+        kid: { type: string, description: Kunci yang menandatangani. }
+        kegiatan:
+          type: object
+          required: [id, nama, kategori, penerbit]
+          properties:
+            id: { type: string, format: uuid }
+            nama: { type: string }
+            kategori: { $ref: "#/components/schemas/Kategori" }
+            penerbit: { type: string, description: Nama penerbit. }
+    SertifikatPenerbit:
+      description: Sertifikat dengan status pemberitahuan email (hanya untuk penerbit).
+      allOf:
+        - $ref: "#/components/schemas/Sertifikat"
+        - type: object
+          required: [notifikasi]
+          properties:
+            notifikasi: { $ref: "#/components/schemas/Notifikasi" }
+    Notifikasi:
+      type: object
+      required: [status, pada, galat]
+      properties:
+        status:
+          type: string
+          enum: [BELUM, TERKIRIM, GAGAL, NONAKTIF]
+          description: NONAKTIF berarti layanan email belum dikonfigurasi di server.
+        pada: { type: [string, "null"], format: date-time }
+        galat:
+          type: [string, "null"]
+          description: Ringkasan galat yang dapat dipahami penerbit, tanpa detail teknis.
+    SertifikatDetail:
+      allOf:
+        - $ref: "#/components/schemas/Sertifikat"
+        - type: object
+          required: [emailPenerima, payload, tandaTangan]
+          properties:
+            notifikasi: { $ref: "#/components/schemas/Notifikasi" }
+            emailPenerima: { type: string, format: email, description: Didekripsi di server untuk pemilik yang sah. }
+            payload: { type: string, description: JSON kanonis yang ditandatangani. }
+            tandaTangan: { type: string, description: Tanda tangan Ed25519 64 byte, base64url. }
+    DaftarSertifikat:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Sertifikat" }
+
+    BerkasTera:
+      type: object
+      additionalProperties: false
+      required: [format, versi, payload, tandaTangan]
+      properties:
+        format: { type: string, const: tera-sertifikat }
+        versi: { type: integer, const: 1 }
+        payload: { type: string, minLength: 2, maxLength: 4000, description: JSON kanonis (PayloadSertifikat). }
+        tandaTangan: { type: string, maxLength: 200 }
+    PayloadSertifikat:
+      type: object
+      description: Isi yang ditandatangani. Tidak memuat email penerima.
+      additionalProperties: false
+      required: [v, kode, kid, diterbitkan, peran, penerima, kegiatan, penerbit]
+      properties:
+        v: { type: string, const: tera/1 }
+        kode: { type: string }
+        kid: { type: string }
+        diterbitkan: { type: string, format: date-time }
+        peran: { $ref: "#/components/schemas/PeranSertifikat" }
+        penerima:
+          type: object
+          required: [nama]
+          properties:
+            nama: { type: string }
+        kegiatan:
+          type: object
+          required: [id, nama, kategori, tanggal]
+          properties:
+            id: { type: string, format: uuid }
+            nama: { type: string }
+            kategori: { $ref: "#/components/schemas/Kategori" }
+            tanggal: { type: string, format: date }
+        penerbit:
+          type: object
+          required: [id, nama]
+          properties:
+            id: { type: string }
+            nama: { type: string }
+    HasilVerifikasi:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [SAH, DICABUT, TIDAK_SAH, PALSU]
+          description: |
+            SAH: tanda tangan sah, isi sama dengan catatan, kunci berlaku.
+            DICABUT: asli tetapi dicabut penerbit.
+            TIDAK_SAH: tanda tangan cocok tetapi tidak dapat diterima (versi lama, tidak tercatat, atau kunci bocor).
+            PALSU: tanda tangan tidak cocok, kunci tidak dikenal, atau isi berbeda dari catatan.
+        alasan: { type: [string, "null"] }
+        catatanKunci:
+          type: [string, "null"]
+          description: Catatan bila kunci kemudian dicabut tetapi sertifikat terbit sebelum waktu dugaan bocor.
+        dicabutPada: { type: [string, "null"], format: date-time }
+        sertifikat: { $ref: "#/components/schemas/PayloadSertifikat" }
+        kunci:
+          type: [object, "null"]
+          required: [kid, status, sidikJari]
+          properties:
+            kid: { type: string }
+            status: { type: string, enum: [AKTIF, NONAKTIF, DICABUT] }
+            sidikJari: { type: string, description: SHA-256 kunci publik mentah, hex besar berkelompok 4. }
+
+    KunciCabut:
+      type: object
+      additionalProperties: false
+      required: [alasan]
+      properties:
+        alasan: { type: string, minLength: 5, maxLength: 200 }
+        sejak:
+          type: string
+          format: date-time
+          description: Waktu dugaan bocor, ISO 8601 dengan zona waktu. Default sekarang; tidak boleh di masa depan.
+    KunciPublik:
+      type: object
+      description: JWK OKP/Ed25519 (RFC 8037) dengan metadata siklus hidup Tera. Tidak pernah memuat kunci privat.
+      required: [kty, crv, x, kid, use, alg, status, sidikJari, dibuatPada, dicabutSejak]
+      properties:
+        kty: { type: string, const: OKP }
+        crv: { type: string, const: Ed25519 }
+        x: { type: string, description: Kunci publik 32 byte, base64url. }
+        kid: { type: string, pattern: "^kt_[0-9a-hjkmnp-tv-z]{16}$" }
+        use: { type: string, const: sig }
+        alg: { type: string, const: EdDSA }
+        status: { type: string, enum: [AKTIF, NONAKTIF, DICABUT] }
+        sidikJari: { type: string, example: 488A D3A6 8AB2 1808 1F88 4CA0 1C83 E244 5FEF 5F95 BA78 E08F 9FD8 061E E4E9 F4EB }
+        dibuatPada: { type: string, format: date-time }
+        dicabutSejak: { type: [string, "null"], format: date-time }
+        penerbit:
+          type: object
+          properties:
+            id: { type: string }
+            nama: { type: string }

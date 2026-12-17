@@ -7,6 +7,22 @@ kepanitiaan) yang **ditandatangani secara digital**, dan untuk memeriksa keaslia
 Produk bersama mata kuliah Pengembangan Aplikasi Web, Praktikum Pengembangan Aplikasi Web, dan
 Kriptografi, Universitas Pertamina. Seluruh data contoh bersifat sintetis.
 
+## Dokumen Milestone 3 (v0.3)
+
+| Mata kuliah | Bagian | Dokumen |
+|---|---|---|
+| Pengembangan Aplikasi Web | A1 Desain API | [`docs/api/README.md`](docs/api/README.md) (resource, alasan desain), [`docs/api/masalah.md`](docs/api/masalah.md) (RFC 9457) |
+| | A2 Endpoint dan pengujian | `src/app/api/v1/`, [`tests/integrasi/api.test.ts`](tests/integrasi/api.test.ts), [`docs/evaluasi/laporan-uji.md`](docs/evaluasi/laporan-uji.md) |
+| | A3 Integrasi layanan | [`docs/api/README.md` § Layanan eksternal](docs/api/README.md#layanan-eksternal), `src/lib/surel/`, `src/lib/pwned.ts` |
+| | A4 Dokumentasi API | [`docs/api/openapi.yaml`](docs/api/openapi.yaml), keterlacakan di [`docs/api/README.md`](docs/api/README.md#keterlacakan-endpoint--uji) dan [`tests/unit/openapi.test.ts`](tests/unit/openapi.test.ts) |
+| | B1–B4 Autentikasi, OWASP, uji keamanan, dokumentasi | [`docs/keamanan.md`](docs/keamanan.md) |
+| Kriptografi | A1–A2 Mekanisme kunci publik, peran kunci, alur data | [`docs/kriptografi.md` Bagian A](docs/kriptografi.md#bagian-a--mekanisme-kunci-publik-pada-alur-utama) |
+| | A3 Skenario uji alur utama | [`EVALUASI.md` §A3](EVALUASI.md#a3-skenario-uji-alur-utama) |
+| | B1, B3 Rancangan fitur dan siklus hidup kunci | [`docs/kriptografi.md` Bagian B](docs/kriptografi.md#bagian-b--fitur-siklus-hidup-kunci-penanda-tangan-dan-penanganan-kompromi) |
+| | B2 Keputusan dan alternatif | [`KEPUTUSAN.md`](KEPUTUSAN.md) |
+| | B4 Uji fitur (sebelum/sesudah) | [`EVALUASI.md` §B4](EVALUASI.md#b4-uji-fitur-sebelum-dan-sesudah) |
+| Keduanya | Penggunaan AI | [`AI_LOG.md`](AI_LOG.md) |
+
 ## Masalah dan pengguna
 
 Sertifikat kegiatan kampus biasanya berupa PDF atau gambar. Nama, peran, atau tanggalnya mudah diedit,
@@ -15,103 +31,154 @@ itu benar diterbitkan oleh panitia dan belum dicabut.
 
 | Pengguna | Kebutuhan |
 |---|---|
-| **Penerbit** (panitia, himpunan, dosen) | Menerbitkan sertifikat untuk banyak penerima, mencabut sertifikat yang salah |
+| **Penerbit** (panitia, himpunan, dosen) | Menerbitkan sertifikat untuk banyak penerima, mencabut sertifikat yang salah, menangani kunci yang bocor |
 | **Penerima** (mahasiswa) | Menyimpan dan membagikan sertifikat yang dapat dibuktikan keasliannya |
 | **Pemeriksa** (siapa pun, tanpa akun) | Memastikan sertifikat asli, isinya tidak diubah, dan masih berlaku |
-
-## Kebutuhan kriptografi
-
-| Data | Tujuan keamanan | Prioritas | Mekanisme |
-|---|---|---|---|
-| Isi sertifikat (nama, peran, kegiatan, tanggal, penerbit) | Integritas dan keaslian asal | Tinggi | Tanda tangan Ed25519 atas JSON kanonis |
-| Kode sertifikat | Tidak dapat ditebak (mencegah enumerasi penerima) | Tinggi | 80 bit CSPRNG, base32 Crockford |
-| Email penerima | Kerahasiaan dan integritas saat tersimpan; pencarian tanpa dekripsi | Sedang | AES-256-GCM dengan AAD terikat id baris; indeks buta HMAC-SHA256 |
-| Kunci privat penerbit | Kerahasiaan, dapat dirotasi dan dicabut | Tinggi | Dibungkus AES-256-GCM dengan KEK turunan HKDF; AAD memuat kid dan pemilik |
-| Kata sandi akun | Tidak dapat dibalik bila basis data bocor | Tinggi | scrypt (bawaan Better Auth) |
 
 ## Status fitur
 
 | Versi | Isi |
 |---|---|
-| v0.1 (Milestone 1) | Antarmuka statis, komponen reusable, validasi klien dengan Zod, komponen kriptografi dasar, verifikasi atas data tiruan yang ditandatangani sungguhan |
-| v0.2 (Milestone 2) | PostgreSQL + Prisma 7 (migrasi, seed sintetis), akun dengan Better Auth, CRUD kegiatan dan sertifikat lewat Server Actions dengan validasi Zod di server, email penerima terenkripsi AES-256-GCM + indeks buta HMAC, penerbitan bertanda tangan Ed25519 dengan kunci per penerbit, uji integrasi |
-| v0.3 (Milestone 3) | Direncanakan: REST API `/api/v1` + OpenAPI, rotasi dan pencabutan kunci dari dasbor, verifikasi email lewat layanan eksternal, pengujian keamanan |
+| v0.1 (Milestone 1) | Antarmuka, komponen reusable, validasi klien dengan Zod, komponen kriptografi dasar, verifikasi atas data tiruan yang ditandatangani sungguhan |
+| v0.2 (Milestone 2) | PostgreSQL + Prisma 7, akun dengan Better Auth, CRUD kegiatan dan sertifikat lewat Server Actions dengan validasi Zod di server, email penerima terenkripsi AES-256-GCM + indeks buta HMAC, penerbitan bertanda tangan Ed25519 dengan kunci per penerbit |
+| **v0.3 (Milestone 3)** | REST API `/api/v1` (19 operasi, ditambah `/api/health`) dengan galat RFC 9457 dan OpenAPI 3.1; layanan eksternal Mailtrap (verifikasi email, pemberitahuan sertifikat, kirim ulang) dan Pwned Passwords; halaman kunci tanda tangan (sidik jari, rotasi, pencabutan dengan waktu dugaan bocor); header keamanan; batas percobaan masuk per akun; log audit; 171 uji otomatis |
 
-### Aturan akses (v0.2)
+## Arsitektur
 
-| Peran | Boleh | Ditolak dengan |
+```mermaid
+flowchart TB
+  subgraph Klien
+    UI[Peramban<br/>halaman React]
+    K3[Klien API lain]
+  end
+  subgraph "Next.js 16 (satu proses)"
+    PX[proxy.ts<br/>pengalihan optimistik]
+    PG[Halaman Server Component<br/>wajibMasuk / wajibPenerbit]
+    SA[Server Actions<br/>dasbor/aksi.ts]
+    API["Route Handler /api/v1<br/>rute(): sesi, peran, Origin, RFC 9457"]
+    BA[Better Auth /api/auth<br/>sesi, verifikasi email, batas laju]
+    L[Lapisan layanan src/lib/layanan<br/>kepemilikan, validasi, tanda tangan]
+    KR[src/lib/kripto<br/>Ed25519, AES-GCM, HKDF, HMAC]
+  end
+  DB[(PostgreSQL 18<br/>Prisma 7)]
+  MT[Mailtrap Email Sandbox]
+  HB[Pwned Passwords]
+  UI --> PX --> PG
+  UI --> SA
+  UI --> BA
+  K3 --> API
+  PG --> L
+  SA --> L
+  API --> L
+  L --> KR
+  L --> DB
+  BA --> DB
+  L -->|pemberitahuan sertifikat| MT
+  BA -->|email verifikasi| MT
+  BA -->|awalan hash SHA-1| HB
+```
+
+Halaman, Server Actions, dan API memanggil **lapisan layanan yang sama**, sehingga aturan kepemilikan,
+validasi, dan penandatanganan hanya ditulis sekali. Antarmuka web memakai Server Actions; API melayani klien
+lain dan pengujian.
+
+## Kebutuhan kriptografi
+
+| Data | Tujuan keamanan | Mekanisme |
 |---|---|---|
-| Pemeriksa (tanpa akun) | Memeriksa kode atau berkas `.tera.json` | — |
-| Penerima | Melihat dan mengunduh sertifikat yang ditujukan ke emailnya, **setelah email terverifikasi** | Objek orang lain: 404 |
-| Penerbit | CRUD kegiatan dan sertifikat **miliknya**; koreksi (tanda tangan ulang), cabut, hapus | Objek penerbit lain: 404; halaman penerbit oleh penerima: dialihkan |
+| Isi sertifikat | Integritas dan keaslian asal | Tanda tangan Ed25519 atas JSON kanonis, kunci per penerbit |
+| Kunci privat penerbit | Kerahasiaan; dapat dirotasi dan dicabut | Dibungkus AES-256-GCM dengan KEK turunan HKDF; AAD memuat kid dan pemilik |
+| Keaslian kunci publik | Pemeriksa tahu kunci itu milik penerbit | Registri publik JWK + sidik jari SHA-256 yang diumumkan penerbit |
+| Kode sertifikat | Tidak dapat ditebak | 80 bit CSPRNG, base32 Crockford |
+| Email penerima | Kerahasiaan saat tersimpan; pencarian tanpa dekripsi | AES-256-GCM (AAD terikat id baris); indeks buta HMAC-SHA256 |
+| Kata sandi akun | Tidak dapat dibalik bila basis data bocor | scrypt (Better Auth); ditolak bila pernah bocor |
 
-Akun penerbit tidak dapat dibuat lewat pendaftaran publik agar nama lembaga tidak dapat ditiru; pendaftaran
-selalu menghasilkan peran PENERIMA (field `role` dari klien diabaikan, diuji di `tests/integrasi/auth.test.ts`).
+Rincian: [`docs/kriptografi.md`](docs/kriptografi.md).
 
-## Rancangan komponen kriptografi
+## Integrasi layanan eksternal
 
-| Komponen | Masukan | Proses | Keluaran |
-|---|---|---|---|
-| `kanonis()` | Objek berisi string | Urutkan kunci (subset RFC 8785), tanpa spasi; angka/boolean/larik ditolak | String JSON tunggal untuk data yang sama |
-| `buatKodeSertifikat()` | — | 10 byte dari `crypto.randomBytes` (CSPRNG) → base32 Crockford | `TERA-XXXX-XXXX-XXXX-XXXX` |
-| `sha256Hex()` | Payload kanonis | SHA-256 | Sidik jari 64 karakter hex |
-| `tandatangani()` / `verifikasiTanda()` | Payload kanonis, kunci Ed25519 | `"tera-sertifikat-v1\0" ‖ payload` ditandatangani Ed25519 | Tanda tangan 64 byte (base64url) / `true`–`false` |
-| `enkripsi()` / `dekripsi()` | Kunci 32 byte, teks, AAD | AES-256-GCM, nonce 96 bit acak, tag 128 bit | `v1.<nonce>.<ciphertext‖tag>` (base64url) |
-| `turunkanSubkunci()` | Kunci induk 32 byte | HKDF-SHA256 dengan label `info` per tujuan | Subkunci 32 byte |
+| Layanan | Untuk apa | Bila gagal |
+|---|---|---|
+| [Mailtrap Email Sandbox](https://docs.mailtrap.io/) | Email verifikasi akun penerima; pemberitahuan "sertifikat Anda terbit"; kirim ulang | Sertifikat tetap terbit; dasbor menampilkan status GAGAL beserta alasan dan tombol kirim ulang; API kirim ulang → 502 |
+| [Pwned Passwords](https://haveibeenpwned.com/API/v3#PwnedPasswords) | Menolak kata sandi yang pernah bocor saat pendaftaran (hanya 5 karakter awal hash SHA-1 yang dikirim) | Pendaftaran tetap berjalan; peristiwa dicatat |
 
-Sumber keacakan: `node:crypto.randomBytes` dan `generateKeyPairSync("ed25519")` (CSPRNG sistem operasi).
+Indikator proses tampil di setiap tombol yang memanggil layanan ("Memeriksa dan membuat akun…", "Mengirim
+tautan…", "Menandatangani dan mengirim email…"). Rincian: [`docs/api/README.md`](docs/api/README.md#layanan-eksternal).
 
-## Teknologi
+## Konfigurasi
 
-Next.js 16 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS 4, Zod 4, PostgreSQL 18,
-Prisma ORM 7, Better Auth 1.7, Vitest 5, `node:crypto`.
+Salin `.env.example` menjadi `.env` dan isi; `.env` tidak pernah di-commit. Daftar lengkap dan fungsinya:
+[`docs/keamanan.md` §5](docs/keamanan.md#5-konfigurasi-keamanan).
+
+| Variabel | Wajib | Keterangan |
+|---|---|---|
+| `POSTGRES_PASSWORD`, `DATABASE_URL` | Ya | PostgreSQL lokal (Docker) |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Ya | Rahasia cookie sesi; asal aplikasi |
+| `TERA_MASTER_KEY` | Ya | 32 byte acak base64; sumber kunci enkripsi email, indeks, dan KEK |
+| `SEED_PASSWORD` | Untuk seed | Kata sandi akun sintetis |
+| `MAILTRAP_API_TOKEN`, `MAILTRAP_SANDBOX_ID`, `SUREL_PENGIRIM` | Tidak | Tanpa nilai ini, mode pengembangan mencetak email ke konsol server (termasuk tautan verifikasi) |
+
+Token Mailtrap: akun gratis di mailtrap.io → Settings → API Tokens. `MAILTRAP_SANDBOX_ID` adalah angka
+pengenal sandbox Anda di bagian Email Sandbox.
 
 ## Menjalankan secara lokal
 
 Prasyarat: Node.js 24+, Docker (untuk PostgreSQL).
 
 ```bash
-npm install
+npm install                   # juga menjalankan prisma generate
 npm run kunci:baru            # cetak nilai acak untuk BETTER_AUTH_SECRET dan TERA_MASTER_KEY
-cp .env.example .env          # isi nilainya; .env tidak pernah di-commit
+cp .env.example .env          # isi nilainya
 cp .env.test.example .env.test
-docker compose up -d          # PostgreSQL di 127.0.0.1:5432 (membuat basis data tera dan tera_test)
-npx prisma migrate deploy     # terapkan migrasi ke basis data tera
+docker compose up -d          # PostgreSQL di 127.0.0.1:5432 (basis data tera dan tera_test)
+npm run db:migrate            # terapkan migrasi
 npm run db:seed               # akun dan data sintetis (kata sandi dari SEED_PASSWORD)
 npm run dev                   # http://localhost:3000
 ```
 
 Akun seed (semua sintetis, domain `tera.test`): `andi.penerbit@tera.test` dan `bunga.penerbit@tera.test`
-(penerbit), `citra@tera.test` dan `dedi@tera.test` (penerima). Kata sandinya adalah nilai `SEED_PASSWORD`
-di `.env` Anda.
+(penerbit), `citra@tera.test` dan `dedi@tera.test` (penerima). Kata sandinya adalah nilai `SEED_PASSWORD`.
 
 ## Pengujian
 
 ```bash
-npm run test:unit       # tanpa basis data: kriptografi, validasi, penilaian verifikasi, pagar keamanan
-npm run test:integrasi  # basis data tera_test: layanan, kepemilikan, autentikasi, siklus kunci
+npm run test:unit       # tanpa basis data: kriptografi, validasi, verifikasi, layanan eksternal (fetch tiruan), keterlacakan OpenAPI
+npm run test:integrasi  # basis data tera_test: API, keamanan akses, autentikasi, siklus kunci, email
 npm test                # keduanya
+npm run test:laporan    # keduanya + menulis docs/evaluasi/laporan-uji.md (skenario, harapan, aktual, status)
 npm run typecheck && npm run lint
+uvx --from openapi-spec-validator openapi-spec-validator docs/api/openapi.yaml   # validasi OpenAPI 3.1 (opsional)
+node scripts/ukur-tanda.mjs                                                      # ukuran pembanding K1 di KEPUTUSAN.md
 ```
 
-Uji integrasi menolak berjalan bila nama basis data tidak berakhiran `_test`, karena setiap uji
-mengosongkan tabel (`TRUNCATE`).
+Uji integrasi menolak berjalan bila nama basis data tidak berakhiran `_test`, karena setiap uji mengosongkan
+tabel. Layanan email dan Pwned Passwords diganti tiruan dalam uji.
 
 ## Struktur
 
 ```
 prisma/               schema, migrasi (termasuk indeks unik parsial), seed sintetis
-src/app/              halaman, Server Actions (dasbor/aksi.ts), Route Handlers
+src/app/              halaman, Server Actions (dasbor/aksi.ts)
+src/app/api/v1/       REST API (Route Handler)
 src/components/       komponen antarmuka reusable
+src/lib/api/          pembungkus rute, Problem Details, DTO
 src/lib/kripto/       komponen kriptografi murni (node:crypto)
 src/lib/sertifikat/   payload kanonis dan penilaian verifikasi
 src/lib/layanan/      logika bisnis: kegiatan, sertifikat, kunci, perlindungan email
+src/lib/surel/        pengirim email (Mailtrap, konsol) dan templat
 src/lib/validasi/     skema Zod (dipakai klien dan server)
 src/lib/dal.ts        pembacaan sesi dan pemeriksaan peran
 src/proxy.ts          pengalihan optimistik /dasbor (bukan kontrol akses)
+scripts/              laporan uji, ukuran algoritma tanda tangan
 tests/unit/           uji unit Vitest
 tests/integrasi/      uji integrasi terhadap PostgreSQL
+docs/                 API, keamanan, kriptografi, laporan uji
 ```
+
+## Teknologi
+
+Next.js 16 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS 4, Zod 4, PostgreSQL 18,
+Prisma ORM 7, Better Auth 1.7, Vitest 5, `node:crypto`.
 
 ## Penggunaan AI
 

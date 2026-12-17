@@ -1,4 +1,5 @@
 import { afterAll, beforeEach } from "vitest";
+import { pembatasMasuk } from "@/lib/batas-masuk";
 import { db } from "@/lib/db";
 import { aturPengirimUji } from "@/lib/surel";
 import { kosongkanKotakSurel, pengirimPalsu } from "./surel-palsu";
@@ -12,6 +13,7 @@ aturPengirimUji(pengirimPalsu);
 // Setiap uji mulai dari basis data kosong agar tidak bergantung pada urutan.
 beforeEach(async () => {
   kosongkanKotakSurel();
+  pembatasMasuk.kosongkan();
   await db.$executeRawUnsafe(
     'TRUNCATE TABLE "sertifikat", "kunci_tanda", "kegiatan", "session", "account", "verification", "user" CASCADE',
   );

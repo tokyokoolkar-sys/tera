@@ -1,6 +1,6 @@
 {
   "name": "tera",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -15,7 +15,8 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
     "test:integrasi": "vitest run --project integrasi",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:laporan": "vitest run --reporter=default --reporter=json --outputFile.json=test-results/vitest.json && node scripts/laporan-uji.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

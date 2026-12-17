@@ -130,6 +130,53 @@ describe("siklus hidup kunci", () => {
     expect((await periksaKode(sumberVerifikasi, akhir.kode)).status).toBe("TIDAK_SAH");
   });
 
+  it("manfaat penanganan kompromi (sebelum → sesudah): sertifikat penyusup tak terbedakan sebelum pencabutan, TIDAK_SAH sesudahnya; yang sah tetap SAH dan penerbit dapat lanjut dengan kunci baru", async () => {
+    const { andi, kegiatan, sertifikat: sah } = await siapkan();
+    await new Promise((r) => setTimeout(r, 20));
+    const waktuBocor = new Date();
+    await new Promise((r) => setTimeout(r, 20));
+    // Penyusup memakai akun/kunci Andi yang bocor untuk menerbitkan sertifikat palsu.
+    const penyusup = await terbitkanSertifikat(andi, kegiatan.id, {
+      namaPenerima: "Penyusup",
+      emailPenerima: "penyusup@tera.test",
+      peran: "PEMENANG",
+    });
+
+    // SEBELUM fitur dipakai: pemeriksa tidak dapat membedakan keduanya.
+    expect((await periksaKode(sumberVerifikasi, sah.kode)).status).toBe("SAH");
+    expect((await periksaKode(sumberVerifikasi, penyusup.kode)).status).toBe("SAH");
+
+    await cabutKunci(andi.id, sah.kunciId, { alasan: "Akun panitia dibobol", sejak: waktuBocor.toISOString() });
+
+    // SESUDAH: hanya sertifikat dalam jendela kompromi yang gugur.
+    const hasilSah = await periksaKode(sumberVerifikasi, sah.kode);
+    expect(hasilSah.status).toBe("SAH");
+    expect(hasilSah.status === "SAH" && hasilSah.catatanKunci).toMatch(/sudah dicabut/);
+    const hasilPenyusup = await periksaKode(sumberVerifikasi, penyusup.kode);
+    expect(hasilPenyusup.status).toBe("TIDAK_SAH");
+    expect("alasan" in hasilPenyusup && hasilPenyusup.alasan).toMatch(/bocor sejak/);
+
+    // Penerbitan berikutnya otomatis memakai kunci baru dan sah.
+    const baru = await terbitkanSertifikat(andi, kegiatan.id, { ...CITRA, emailPenerima: "fajar@tera.test" });
+    expect(baru.kunciId).not.toBe(sah.kunciId);
+    expect((await periksaKode(sumberVerifikasi, baru.kode)).status).toBe("SAH");
+  });
+
+  it("pemulihan: sertifikat sah yang terbit dalam jendela kompromi ditandatangani ulang tanpa mengubah isi → SAH dengan kunci baru", async () => {
+    const { andi, kegiatan, sertifikat: awal } = await siapkan();
+    await new Promise((r) => setTimeout(r, 20));
+    const waktuBocor = new Date();
+    await new Promise((r) => setTimeout(r, 20));
+    const dalamJendela = await terbitkanSertifikat(andi, kegiatan.id, { ...CITRA, emailPenerima: "gita@tera.test" });
+    await cabutKunci(andi.id, awal.kunciId, { alasan: "Akun panitia dibobol", sejak: waktuBocor.toISOString() });
+    expect((await periksaKode(sumberVerifikasi, dalamJendela.kode)).status).toBe("TIDAK_SAH");
+
+    const pulih = await koreksiSertifikat(andi, dalamJendela.id, {});
+    expect(pulih.kunciId).not.toBe(awal.kunciId);
+    expect(pulih.namaPenerima).toBe(dalamJendela.namaPenerima);
+    expect((await periksaKode(sumberVerifikasi, dalamJendela.kode)).status).toBe("SAH");
+  });
+
   it("kunci yang sudah dicabut tidak dapat dicabut lagi (KONFLIK) dan waktu bocor di masa depan ditolak", async () => {
     const { andi, sertifikat } = await siapkan();
     const besok = new Date(Date.now() + 86_400_000).toISOString();

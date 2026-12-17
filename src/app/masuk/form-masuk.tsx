@@ -14,8 +14,11 @@ const masukSchema = z.object({
 });
 
 /** Pesan galat masuk. Sengaja tidak membedakan "email tidak terdaftar" dari "kata sandi salah". */
-function pesanGalat(status: number): string {
-  if (status === 429) return "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi.";
+function pesanGalat(status: number, pesanServer?: string): string {
+  // 429 berasal dari batas per IP (1 menit) atau batas per akun (15 menit); pesan server memuat lamanya.
+  if (status === 429) {
+    return pesanServer?.startsWith("Terlalu banyak") ? pesanServer : "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
+  }
   if (status === 401 || status === 400) return "Email atau kata sandi salah.";
   return "Layanan masuk sedang bermasalah. Coba beberapa saat lagi.";
 }
@@ -36,7 +39,7 @@ export function FormMasuk({ kembali }: { kembali: string }) {
     mulai(async () => {
       const { error } = await authClient.signIn.email(hasil.data);
       if (error) {
-        setGalat({ _form: pesanGalat(error.status) });
+        setGalat({ _form: pesanGalat(error.status, error.message) });
         return;
       }
       router.replace(kembali);

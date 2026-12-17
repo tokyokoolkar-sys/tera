@@ -69,6 +69,25 @@ describe("autentikasi", () => {
     expect((await salah.json()).message).toBe((await takAda.json()).message);
   });
 
+  it("10 kata sandi salah untuk satu akun → percobaan ke-11 ditolak 429 walau kata sandinya benar, juga dengan X-Forwarded-For berganti; akun lain tidak terdampak", async () => {
+    const citra = await daftarDanMasuk("Citra Dewi", "citra@tera.test");
+    const dedi = await daftarDanMasuk("Dedi Kurniawan", "dedi@tera.test");
+    for (let i = 0; i < 10; i++) {
+      const res = await auth.handler(
+        new Request(`${ASAL}/api/auth/sign-in/email`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: ASAL, "x-forwarded-for": `203.0.113.${i + 1}` },
+          body: JSON.stringify({ email: "citra@tera.test", password: "kata-sandi-salah-sekali" }),
+        }),
+      );
+      expect(res.status).toBe(401);
+    }
+    const terkunci = await kirim("/sign-in/email", { email: "citra@tera.test", password: citra.password });
+    expect(terkunci.status).toBe(429);
+    expect((await terkunci.json()).message).toMatch(/Terlalu banyak percobaan masuk untuk akun ini/);
+    expect((await kirim("/sign-in/email", { email: "dedi@tera.test", password: dedi.password })).status).toBe(200);
+  });
+
   it("sesi dibaca dari cookie; tanpa cookie atau cookie palsu → tanpa aktor", async () => {
     const { cookie } = await daftarDanMasuk("Citra Dewi", "citra@tera.test");
     const aktor = await aktorDariHeader(new Headers({ cookie }));

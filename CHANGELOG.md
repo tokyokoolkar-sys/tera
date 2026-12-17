@@ -6,6 +6,34 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 > (Tera). Milestone 1 sebelumnya dikerjakan di repositori lain. Tag di sini dibuat pada tanggal sebenarnya
 > dan tidak dimundurkan; rentang waktu yang rapat antar-tag mencerminkan pengerjaan ulang tersebut.
 
+## [0.3.0] — 2026-12-18
+
+### Ditambahkan
+- REST API `/api/v1` (19 operasi): kegiatan, sertifikat (terbit, koreksi, cabut, hapus, kirim ulang
+  pemberitahuan, unduh berkas), verifikasi publik (kode dan berkas), registri kunci publik (JWK), rotasi dan
+  pencabutan kunci; `/api/health`. Galat RFC 9457 Problem Details; `docs/api/openapi.yaml` (OpenAPI 3.1).
+- Layanan eksternal: Mailtrap Email Sandbox untuk verifikasi email penerima dan pemberitahuan sertifikat
+  terbit (status TERKIRIM/GAGAL/NONAKTIF, kirim ulang); Pwned Passwords (k-anonymity) saat pendaftaran.
+- Halaman `/dasbor/kunci`: daftar kunci dengan sidik jari SHA-256, rotasi, pencabutan dengan waktu dugaan bocor.
+- Sidik jari kunci publik pada hasil verifikasi.
+- Batas percobaan masuk per akun (10 kegagalan / 15 menit), karena batas per IP dapat diakali dengan
+  `X-Forwarded-For` palsu.
+- Header keamanan (CSP, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP, HSTS di produksi).
+- Log audit JSON untuk penolakan akses, kegagalan masuk, penguncian, rotasi/pencabutan kunci, dan sertifikat.
+- Uji: API dan keamanan akses (`tests/integrasi/api.test.ts`), verifikasi email dan Pwned Passwords,
+  layanan eksternal dengan `fetch` tiruan, keterlacakan OpenAPI ↔ kode, manfaat penanganan kompromi
+  (sebelum/sesudah). Laporan uji otomatis `docs/evaluasi/laporan-uji.md` (`npm run test:laporan`).
+- Dokumen: `docs/keamanan.md`, `docs/kriptografi.md`, `docs/api/`, `KEPUTUSAN.md`, `EVALUASI.md`;
+  `scripts/ukur-tanda.mjs` (ukuran pembanding algoritma tanda tangan).
+
+### Diubah
+- Unduh berkas dipindah dari `/dasbor/sertifikat/{id}/berkas` ke `/api/v1/sertifikat/{id}/berkas`.
+- Alasan TIDAK_SAH karena kunci bocor kini menampilkan waktu dalam WIB.
+- Pesan penerbitan menyebut status email pemberitahuan.
+
+### Diperbaiki
+- `GET /api/v1/verifikasi/{kode}` dengan `%` yatim di URL menghasilkan 500; kini 400.
+
 ## [0.2.0] — 2026-12-18
 
 ### Ditambahkan
