@@ -85,7 +85,29 @@ describe("autentikasi", () => {
     const terkunci = await kirim("/sign-in/email", { email: "citra@tera.test", password: citra.password });
     expect(terkunci.status).toBe(429);
     expect((await terkunci.json()).message).toMatch(/Terlalu banyak percobaan masuk untuk akun ini/);
+    // Penolakan berulang tidak melemahkan kunci.
+    for (let i = 0; i < 5; i++) {
+      expect((await kirim("/sign-in/email", { email: "citra@tera.test", password: citra.password })).status).toBe(429);
+    }
     expect((await kirim("/sign-in/email", { email: "dedi@tera.test", password: dedi.password })).status).toBe(200);
+  });
+
+  it("30 percobaan kata sandi salah serentak untuk satu akun → paling banyak 10 diperiksa (401), sisanya 429", async () => {
+    await daftarDanMasuk("Citra Dewi", "citra@tera.test");
+    const hasil = await Promise.all(
+      Array.from({ length: 30 }, (_, i) =>
+        auth.handler(
+          new Request(`${ASAL}/api/auth/sign-in/email`, {
+            method: "POST",
+            headers: { "content-type": "application/json", origin: ASAL, "x-forwarded-for": `198.51.100.${i + 1}` },
+            body: JSON.stringify({ email: "citra@tera.test", password: "kata-sandi-salah-sekali" }),
+          }),
+        ),
+      ),
+    );
+    const status = hasil.map((r) => r.status);
+    expect(status.filter((s) => s === 401).length).toBeLessThanOrEqual(10);
+    expect(status.filter((s) => s === 429).length).toBeGreaterThanOrEqual(20);
   });
 
   it("sesi dibaca dari cookie; tanpa cookie atau cookie palsu → tanpa aktor", async () => {

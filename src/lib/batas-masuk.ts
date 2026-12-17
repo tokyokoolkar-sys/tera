@@ -5,6 +5,11 @@
 // percobaan dan lolos dari batas (diuji manual pada server produksi lokal, 18 Des 2026). Batas per
 // email tidak bergantung pada IP, sehingga tebak-kata-sandi terhadap satu akun tetap terhenti.
 //
+// Pemeriksaan dan penghitungan terjadi dalam satu langkah sinkron (`mulai`) SEBELUM kata sandi
+// diperiksa. Bila dihitung sesudahnya, permintaan serentak semuanya lolos pemeriksaan sebelum ada
+// yang tercatat (30 percobaan serentak → 30 × 401; ditemukan lewat uji, 18 Des 2026). Percobaan yang
+// ternyata bukan kata sandi salah dikembalikan (`batalkan`), dan masuk yang berhasil menghapus hitungan.
+//
 // Selama terkunci, semua percobaan untuk email itu ditolak, termasuk yang kata sandinya benar;
 // bila tidak, jawaban 200 vs 429 menjadi petunjuk bagi penebak. Email yang tidak terdaftar
 // diperlakukan sama sehingga penguncian tidak membocorkan keberadaan akun.
@@ -17,13 +22,16 @@ export const JENDELA_MS = 15 * 60 * 1000;
 const MAKS_ENTRI = 10_000;
 
 interface Catatan {
-  gagal: number;
+  percobaan: number;
   berakhir: number;
 }
 
-export function buatPembatasMasuk(opsi: { batas?: number; jendelaMs?: number; sekarang?: () => number } = {}) {
+export function buatPembatasMasuk(
+  opsi: { batas?: number; jendelaMs?: number; maksEntri?: number; sekarang?: () => number } = {},
+) {
   const batas = opsi.batas ?? BATAS_GAGAL;
   const jendelaMs = opsi.jendelaMs ?? JENDELA_MS;
+  const maksEntri = opsi.maksEntri ?? MAKS_ENTRI;
   const sekarang = opsi.sekarang ?? Date.now;
   const peta = new Map<string, Catatan>();
 
@@ -38,23 +46,55 @@ export function buatPembatasMasuk(opsi: { batas?: number; jendelaMs?: number; se
     return c;
   }
 
-  return {
-    /** Detik sampai akun dapat dicoba lagi; 0 bila tidak terkunci. */
-    sisaKunci(email: string): number {
-      const c = ambil(kunci(email));
-      return c && c.gagal >= batas ? Math.ceil((c.berakhir - sekarang()) / 1000) : 0;
-    },
-    /** Dipanggil setelah kata sandi salah. Jendela dimulai pada kegagalan pertama. */
-    catatGagal(email: string): void {
-      const k = kunci(email);
-      const c = ambil(k);
-      if (c) {
-        c.gagal += 1;
+  function sisaDetik(c: Catatan | undefined): number {
+    return c && c.percobaan >= batas ? Math.ceil((c.berakhir - sekarang()) / 1000) : 0;
+  }
+
+  /**
+   * Memberi ruang untuk entri baru tanpa membuang kunci yang masih berlaku: entri kedaluwarsa dibuang
+   * lebih dulu, lalu entri tertua yang belum terkunci. Bila semua entri terkunci, entri tertua dibuang.
+   */
+  function sediakanRuang(): void {
+    if (peta.size < maksEntri) return;
+    const t = sekarang();
+    for (const [k, c] of peta) if (c.berakhir <= t) peta.delete(k);
+    if (peta.size < maksEntri) return;
+    for (const [k, c] of peta) {
+      if (c.percobaan < batas) {
+        peta.delete(k);
         return;
       }
-      // Batasi memori: buang entri tertua (Map menjaga urutan penyisipan).
-      if (peta.size >= MAKS_ENTRI) peta.delete(peta.keys().next().value as string);
-      peta.set(k, { gagal: 1, berakhir: sekarang() + jendelaMs });
+    }
+    peta.delete(peta.keys().next().value as string);
+  }
+
+  return {
+    /** Detik sampai akun dapat dicoba lagi; 0 bila tidak terkunci. Tidak mengubah hitungan. */
+    sisaKunci(email: string): number {
+      return sisaDetik(ambil(kunci(email)));
+    },
+    /**
+     * Dipanggil sebelum kata sandi diperiksa. Bila terkunci, mengembalikan sisa detik dan tidak
+     * menghitung. Bila tidak, mencatat satu percobaan dan mengembalikan 0. Jendela dimulai pada
+     * percobaan pertama.
+     */
+    mulai(email: string): number {
+      const k = kunci(email);
+      const c = ambil(k);
+      const sisa = sisaDetik(c);
+      if (sisa > 0) return sisa;
+      if (c) {
+        c.percobaan += 1;
+      } else {
+        sediakanRuang();
+        peta.set(k, { percobaan: 1, berakhir: sekarang() + jendelaMs });
+      }
+      return 0;
+    },
+    /** Mengembalikan satu percobaan yang ternyata bukan kata sandi salah (mis. masukan tidak valid). */
+    batalkan(email: string): void {
+      const c = ambil(kunci(email));
+      if (c && c.percobaan > 0) c.percobaan -= 1;
     },
     /** Dipanggil setelah berhasil masuk. */
     bersihkan(email: string): void {

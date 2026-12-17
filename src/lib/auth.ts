@@ -66,7 +66,8 @@ export const auth = betterAuth({
       if (ctx.path === "/sign-in/email") {
         // Batas per akun (lihat src/lib/batas-masuk.ts): tidak bergantung pada IP yang dapat dipalsukan.
         const email = (ctx.body as { email?: unknown } | undefined)?.email;
-        const sisa = typeof email === "string" ? pembatasMasuk.sisaKunci(email) : 0;
+        // Periksa-dan-hitung sinkron sebelum kata sandi diperiksa, agar percobaan serentak ikut terhitung.
+        const sisa = typeof email === "string" ? pembatasMasuk.mulai(email) : 0;
         if (sisa > 0) {
           catat("login_dikunci", { sisaDetik: sisa });
           throw new APIError("TOO_MANY_REQUESTS", {
@@ -106,7 +107,10 @@ export const auth = betterAuth({
       if (hasil instanceof APIError) {
         // Email tidak dicatat (data pribadi); cukup status untuk mendeteksi tebak-kata-sandi massal.
         catat("login_gagal", { status: hasil.statusCode });
-        if (hasil.statusCode === 401 && typeof email === "string") pembatasMasuk.catatGagal(email);
+        // Percobaan sudah dihitung di hook before; hanya kata sandi salah (401) yang tetap dihitung.
+        // 429 tidak dikembalikan: penolakan karena terkunci tidak pernah dihitung, jadi tidak boleh mengurangi.
+        const dikembalikan = hasil.statusCode !== 401 && hasil.statusCode !== 429;
+        if (dikembalikan && typeof email === "string") pembatasMasuk.batalkan(email);
       } else if (typeof email === "string") {
         pembatasMasuk.bersihkan(email);
       }

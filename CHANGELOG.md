@@ -33,6 +33,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 
 ### Diperbaiki
 - `GET /api/v1/verifikasi/{kode}` dengan `%` yatim di URL menghasilkan 500; kini 400.
+- Batas masuk per akun dapat dilewati dengan percobaan serentak (versi pertama menghitung kegagalan setelah
+  kata sandi diperiksa); kini dihitung sebelumnya dalam satu langkah.
 
 ## [0.2.0] — 2026-12-18
 

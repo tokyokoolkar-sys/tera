@@ -43,43 +43,57 @@ describe("dekodeSegmen", () => {
 });
 
 describe("batas percobaan masuk per akun", () => {
-  function siapkan() {
+  function siapkan(maksEntri?: number) {
     let jam = 0;
-    const p = buatPembatasMasuk({ batas: 3, jendelaMs: 60_000, sekarang: () => jam });
+    const p = buatPembatasMasuk({ batas: 3, jendelaMs: 60_000, maksEntri, sekarang: () => jam });
     return { p, maju: (ms: number) => (jam += ms) };
   }
 
-  it("terkunci tepat setelah kegagalan ke-3 → sisaKunci > 0; sebelumnya 0", () => {
+  it("3 percobaan dihitung lalu terkunci: percobaan ke-4 → sisa 60 detik dan tidak dihitung", () => {
     const { p } = siapkan();
-    p.catatGagal("citra@tera.test");
-    p.catatGagal("citra@tera.test");
-    expect(p.sisaKunci("citra@tera.test")).toBe(0);
-    p.catatGagal("citra@tera.test");
+    expect([p.mulai("citra@tera.test"), p.mulai("citra@tera.test"), p.mulai("citra@tera.test")]).toEqual([0, 0, 0]);
+    expect(p.mulai("citra@tera.test")).toBe(60);
     expect(p.sisaKunci("citra@tera.test")).toBe(60);
+  });
+
+  it("percobaan yang dibatalkan (bukan kata sandi salah) tidak ikut menghitung", () => {
+    const { p } = siapkan();
+    for (let i = 0; i < 5; i++) {
+      expect(p.mulai("citra@tera.test")).toBe(0);
+      p.batalkan("citra@tera.test");
+    }
+    expect(p.sisaKunci("citra@tera.test")).toBe(0);
   });
 
   it("email dinormalkan (huruf besar dan spasi tidak membuat kunci baru)", () => {
     const { p } = siapkan();
-    for (const e of ["Citra@Tera.test", " citra@tera.test", "CITRA@TERA.TEST"]) p.catatGagal(e);
+    for (const e of ["Citra@Tera.test", " citra@tera.test", "CITRA@TERA.TEST"]) p.mulai(e);
     expect(p.sisaKunci("citra@tera.test")).toBeGreaterThan(0);
   });
 
   it("akun lain tidak ikut terkunci; berhasil masuk menghapus hitungan", () => {
     const { p } = siapkan();
-    p.catatGagal("citra@tera.test");
-    p.catatGagal("citra@tera.test");
+    p.mulai("citra@tera.test");
+    p.mulai("citra@tera.test");
     p.bersihkan("citra@tera.test");
-    p.catatGagal("citra@tera.test");
+    p.mulai("citra@tera.test");
     expect(p.sisaKunci("citra@tera.test")).toBe(0);
     expect(p.sisaKunci("dedi@tera.test")).toBe(0);
   });
 
   it("kunci lepas setelah jendela berakhir", () => {
     const { p, maju } = siapkan();
-    for (let i = 0; i < 3; i++) p.catatGagal("citra@tera.test");
+    for (let i = 0; i < 3; i++) p.mulai("citra@tera.test");
     maju(59_000);
     expect(p.sisaKunci("citra@tera.test")).toBe(1);
     maju(1_000);
     expect(p.sisaKunci("citra@tera.test")).toBe(0);
+  });
+
+  it("penyimpanan penuh oleh email acak tidak membuang kunci yang masih berlaku", () => {
+    const { p } = siapkan(5);
+    for (let i = 0; i < 3; i++) p.mulai("citra@tera.test");
+    for (let i = 0; i < 50; i++) p.mulai(`acak${i}@tera.test`);
+    expect(p.sisaKunci("citra@tera.test")).toBe(60);
   });
 });

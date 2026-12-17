@@ -41,7 +41,7 @@ itu benar diterbitkan oleh panitia dan belum dicabut.
 |---|---|
 | v0.1 (Milestone 1) | Antarmuka, komponen reusable, validasi klien dengan Zod, komponen kriptografi dasar, verifikasi atas data tiruan yang ditandatangani sungguhan |
 | v0.2 (Milestone 2) | PostgreSQL + Prisma 7, akun dengan Better Auth, CRUD kegiatan dan sertifikat lewat Server Actions dengan validasi Zod di server, email penerima terenkripsi AES-256-GCM + indeks buta HMAC, penerbitan bertanda tangan Ed25519 dengan kunci per penerbit |
-| **v0.3 (Milestone 3)** | REST API `/api/v1` (19 operasi, ditambah `/api/health`) dengan galat RFC 9457 dan OpenAPI 3.1; layanan eksternal Mailtrap (verifikasi email, pemberitahuan sertifikat, kirim ulang) dan Pwned Passwords; halaman kunci tanda tangan (sidik jari, rotasi, pencabutan dengan waktu dugaan bocor); header keamanan; batas percobaan masuk per akun; log audit; 171 uji otomatis |
+| **v0.3 (Milestone 3)** | REST API `/api/v1` (19 operasi, ditambah `/api/health`) dengan galat RFC 9457 dan OpenAPI 3.1; layanan eksternal Mailtrap (verifikasi email, pemberitahuan sertifikat, kirim ulang) dan Pwned Passwords; halaman kunci tanda tangan (sidik jari, rotasi, pencabutan dengan waktu dugaan bocor); header keamanan; batas percobaan masuk per akun; log audit; 174 uji otomatis |
 
 ## Arsitektur
 
@@ -129,12 +129,16 @@ Prasyarat: Node.js 24+, Docker (untuk PostgreSQL).
 npm install                   # juga menjalankan prisma generate
 npm run kunci:baru            # cetak nilai acak untuk BETTER_AUTH_SECRET dan TERA_MASTER_KEY
 cp .env.example .env          # isi nilainya
-cp .env.test.example .env.test
+cp .env.test.example .env.test   # jalankan kunci:baru sekali lagi untuk nilai yang berbeda dari .env
 docker compose up -d          # PostgreSQL di 127.0.0.1:5432 (basis data tera dan tera_test)
 npm run db:migrate            # terapkan migrasi
 npm run db:seed               # akun dan data sintetis (kata sandi dari SEED_PASSWORD)
 npm run dev                   # http://localhost:3000
 ```
+
+Kata sandi di dalam `DATABASE_URL` (baik di `.env` maupun `.env.test`) harus sama dengan `POSTGRES_PASSWORD`
+di `.env`, karena keduanya memakai satu kontainer PostgreSQL. `BETTER_AUTH_SECRET` dan `TERA_MASTER_KEY` diisi
+dari keluaran `npm run kunci:baru`.
 
 Akun seed (semua sintetis, domain `tera.test`): `andi.penerbit@tera.test` dan `bunga.penerbit@tera.test`
 (penerbit), `citra@tera.test` dan `dedi@tera.test` (penerima). Kata sandinya adalah nilai `SEED_PASSWORD`.

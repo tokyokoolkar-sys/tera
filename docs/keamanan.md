@@ -29,7 +29,7 @@ Pustaka: **Better Auth 1.7** (`src/lib/auth.ts`), email dan kata sandi, sesi ter
 | Keluar | Menghapus sesi di server; cookie lama tidak berlaku lagi (diuji) |
 | Pesan galat masuk | Sama untuk email tidak terdaftar dan kata sandi salah: "Email atau kata sandi salah." |
 | Pembatasan laju per IP | Better Auth, di memori: masuk 5/menit, daftar 5/menit, kirim ulang verifikasi 3/menit, lainnya 100/menit |
-| Pembatasan per akun | 10 kata sandi salah dalam 15 menit mengunci email itu selama sisa jendela (`src/lib/batas-masuk.ts`); tidak bergantung pada IP |
+| Pembatasan per akun | 10 kata sandi salah dalam 15 menit mengunci email itu selama sisa jendela (`src/lib/batas-masuk.ts`); tidak bergantung pada IP. Setiap percobaan dihitung sebelum kata sandi diperiksa, sehingga permintaan serentak tidak dapat melewatinya |
 | Halaman | `src/lib/dal.ts`: `wajibMasuk()` mengalihkan ke `/masuk?kembali=…`; `wajibPenerbit()` mengalihkan ke `/dasbor?pesan=peran`. Parameter `kembali` disaring (`jalurKembaliAman`) agar tidak menjadi open redirect |
 | `src/proxy.ts` | Hanya pengalihan optimistik bila cookie tidak ada; **bukan** kontrol akses. Setiap halaman, Server Action, dan endpoint memeriksa sesi sendiri |
 
@@ -111,7 +111,8 @@ Semua uji otomatis (Vitest) kecuali disebut manual. Status per uji pada eksekusi
 | 18 | Kata sandi salah vs email tidak terdaftar | 401 dengan pesan identik | Sesuai | LULUS | I-Au "kata sandi salah → 401…" |
 | 19 | Keluar lalu memakai cookie lama | Sesi tidak berlaku | Sesuai | LULUS | I-Au "keluar mencabut sesi di server…" |
 | 20 | Kata sandi yang ada di daftar bocor saat daftar | 400 `KATA_SANDI_BOCOR`; akun tidak dibuat; hanya awalan 5 karakter hash terkirim | Sesuai | LULUS | I-Au "kata sandi yang ada di daftar bocor…" |
-| 21 | 10 kata sandi salah dengan `X-Forwarded-For` berganti, lalu kata sandi benar | Percobaan ke-11 → 429; akun lain tetap dapat masuk | Sesuai | LULUS | I-Au "10 kata sandi salah untuk satu akun…" |
+| 21 | 10 kata sandi salah dengan `X-Forwarded-For` berganti, lalu kata sandi benar (6 kali) | Semua percobaan sesudah ke-10 → 429; akun lain tetap dapat masuk | Sesuai | LULUS | I-Au "10 kata sandi salah untuk satu akun…" |
+| 21a | 30 kata sandi salah serentak untuk satu akun, masing-masing dengan IP palsu berbeda | Paling banyak 10 × 401, sisanya 429 | 10 × 401, 20 × 429 | LULUS | I-Au "30 percobaan kata sandi salah serentak…" |
 | 22 | Berkas unduhan memuat email penerima | Tidak | Tidak memuat | LULUS | I-S "berkas tidak memuat email penerima" |
 | 23 | Registri kunci memuat materi kunci privat | Tidak | Tidak memuat | LULUS | I-A "GET /kunci (publik) → JWK … tanpa materi kunci privat" |
 
@@ -127,6 +128,13 @@ Semua uji otomatis (Vitest) kecuali disebut manual. Status per uji pada eksekusi
   (`src/lib/batas-masuk.ts`). Setelah perbaikan, 12 percobaan dengan IP palsu berganti: 10 × 401 lalu 429
   dengan pesan "Terlalu banyak percobaan masuk untuk akun ini. Coba lagi dalam 15 menit."; diuji otomatis
   (no. 21). Sisa risiko: lihat §6.
+- **Temuan 1b (diperbaiki): batas per akun versi pertama lolos bila percobaan dikirim serentak.** Versi
+  pertama memeriksa kunci sebelum kata sandi diperiksa tetapi baru menghitung kegagalan sesudahnya, sehingga
+  semua permintaan serentak lolos pemeriksaan sebelum ada yang tercatat: uji otomatis dengan 30 percobaan
+  serentak menghasilkan 30 × 401. Perbaikan: pemeriksaan dan penghitungan menjadi satu langkah sinkron
+  sebelum kata sandi diperiksa; percobaan yang ternyata bukan kata sandi salah dikembalikan, dan masuk yang
+  berhasil menghapus hitungan. Setelah perbaikan: uji otomatis 10 × 401 dan 20 × 429 (no. 21a); hasil yang
+  sama pada server produksi lokal dengan 30 `curl` paralel ber-IP palsu berbeda.
 - **Temuan 2 (diperbaiki): URL dengan `%` yatim menyebabkan 500.** `GET /api/v1/verifikasi/%25E0%25A4%25A`
   menghasilkan 500 karena parameter didekode dua kali. Diperbaiki dengan `dekodeSegmen()`; kini 400. Diuji
   di `tests/unit/pagar.test.ts`.
@@ -173,7 +181,7 @@ basis data tidak berakhiran `_test`; respons API berisi data pengguna memakai `C
 |---:|---|---|---|---|
 | 1 | Batas per IP Better Auth mempercayai `X-Forwarded-For` satu-IP; tanpa reverse proxy tepercaya dapat diakali | Daftar akun massal dan *password spraying* (satu kata sandi ke banyak akun) tidak tertahan batas IP; tebak ke satu akun tetap tertahan batas per akun | Sedang | Deploy di balik reverse proxy yang menimpa header IP; atur `advanced.ipAddress.trustedProxies`/`ipAddressHeaders` |
 | 2 | Batas per akun dapat dipakai mengunci akun orang lain selama 15 menit | Gangguan ketersediaan bagi satu akun | Rendah | Kunci per pasangan (akun, IP) setelah IP tepercaya tersedia |
-| 3 | Penyimpanan batas laju di memori proses | Hilang saat restart; tidak dibagi bila ada banyak instans | Rendah | Penyimpanan bersama (basis data atau Redis) saat skala lebih dari satu instans |
+| 3 | Penyimpanan batas laju di memori proses, paling banyak 10.000 email | Hilang saat restart; tidak dibagi bila ada banyak instans. Bila penuh, entri kedaluwarsa dan yang belum terkunci dibuang lebih dulu, sehingga kunci aktif bertahan kecuali 10.000 akun terkunci bersamaan | Rendah | Penyimpanan bersama (basis data atau Redis) saat skala lebih dari satu instans |
 | 4 | CSP memakai `'unsafe-inline'` untuk skrip | XSS yang berhasil menyuntik tag `<script>` tidak dihentikan CSP; React tetap meng-escape keluaran | Rendah–sedang | CSP berbasis nonce lewat proxy, dengan konsekuensi halaman statis menjadi dinamis |
 | 5 | Tidak ada halaman ganti kata sandi, lupa kata sandi, kelola sesi, atau MFA | Pengguna yang akunnya dibobol butuh bantuan pengelola | Sedang | Halaman akun dengan ganti kata sandi + cabut semua sesi; reset lewat email |
 | 6 | Pwned Passwords gagal terbuka | Saat layanan tidak tersedia, kata sandi bocor dapat lolos saat pendaftaran | Rendah | Dipertahankan (ketersediaan); peristiwa dicatat |
