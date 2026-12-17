@@ -1,6 +1,6 @@
 {
   "name": "tera",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,7 +10,11 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",
-    "kunci:baru": "node -e \"const c=require('node:crypto');console.log('TERA_MASTER_KEY='+c.randomBytes(32).toString('base64'));console.log('BETTER_AUTH_SECRET='+c.randomBytes(32).toString('base64url'))\""
+    "kunci:baru": "node -e \"const c=require('node:crypto');console.log('TERA_MASTER_KEY='+c.randomBytes(32).toString('base64'));console.log('BETTER_AUTH_SECRET='+c.randomBytes(32).toString('base64url'))\"",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
+    "test:integrasi": "vitest run --project integrasi"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

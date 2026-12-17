@@ -9,7 +9,8 @@ import type { PayloadSertifikat } from "./payload";
 //   1. kunci `kid` dikenal                     → bila tidak: PALSU
 //   2. tanda tangan Ed25519 sah                → bila tidak: PALSU
 //   3. sertifikat terdaftar di Tera            → bila tidak: TIDAK_SAH (tanda tangan sah tapi tidak tercatat)
-//   4. payload, tanda tangan, dan kolom basis data cocok → bila tidak: PALSU
+//   4a. berkas sama dengan versi terdaftar             → bila berbeda: TIDAK_SAH (versi lama yang sudah dikoreksi)
+//   4b. kolom basis data cocok dengan payload           → bila tidak: PALSU (baris diubah tanpa tanda tangan baru)
 //   5. kunci tidak dicabut sejak sebelum/saat terbit    → bila dicabut: TIDAK_SAH
 //   6. sertifikat tidak dicabut penerbit                → bila dicabut: DICABUT
 //   7. selain itu                                        → SAH
@@ -63,10 +64,19 @@ export function nilaiSertifikat(masukan: {
       alasan: "Tanda tangan cocok, tetapi sertifikat tidak terdaftar atau sudah dihapus penerbit",
     };
   }
-  if (!cocokDenganCatatan(payloadTeks, payload, tandaTangan, catatan)) {
+  if (catatan.payload !== payloadTeks || catatan.tandaTangan !== tandaTangan) {
+    // Tanda tangan sudah terbukti sah, jadi berkas ini memang pernah diterbitkan penerbit,
+    // tetapi bukan versi yang kini terdaftar (penerbit telah mengoreksinya).
+    return {
+      status: "TIDAK_SAH",
+      payload,
+      alasan: "Berkas ini versi lama; penerbit telah mengoreksi sertifikat. Minta berkas terbaru kepada penerima.",
+    };
+  }
+  if (!kolomCocok(payload, catatan)) {
     return {
       status: "PALSU",
-      alasan: "Isi sertifikat berbeda dengan data yang terdaftar dan ditandatangani",
+      alasan: "Data tersimpan berbeda dengan isi yang ditandatangani penerbit",
     };
   }
   if (kunci.status === "DICABUT" && kunci.dicabutSejak && kunci.dicabutSejak <= catatan.diterbitkanPada) {
@@ -95,15 +105,8 @@ export function nilaiSertifikat(masukan: {
  * Basis data dipakai untuk kueri, payload untuk tanda tangan. Bila keduanya berbeda
  * (misalnya nama diubah langsung di basis data), sertifikat tidak boleh dianggap sah.
  */
-function cocokDenganCatatan(
-  payloadTeks: string,
-  payload: PayloadSertifikat,
-  tandaTangan: string,
-  catatan: DataSertifikat,
-): boolean {
+function kolomCocok(payload: PayloadSertifikat, catatan: DataSertifikat): boolean {
   return (
-    catatan.payload === payloadTeks &&
-    catatan.tandaTangan === tandaTangan &&
     catatan.kode === payload.kode &&
     catatan.kunciId === payload.kid &&
     catatan.namaPenerima === payload.penerima.nama &&

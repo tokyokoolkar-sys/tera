@@ -1,5 +1,14 @@
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { parse } from "dotenv";
 import { defineConfig } from "vitest/config";
+
+// Uji integrasi membaca .env.test (lokal) atau variabel lingkungan CI. Nilainya tidak pernah
+// dicetak; tests/integrasi/global-setup.ts menolak berjalan bila nama basis data tidak berakhiran _test.
+const envUji = {
+  ...(existsSync(".env.test") ? parse(readFileSync(".env.test")) : {}),
+  TERA_UJI: "1",
+};
 
 const alias = {
   "@": path.resolve(import.meta.dirname, "src"),
@@ -30,6 +39,8 @@ export default defineConfig({
           name: "integrasi",
           include: ["tests/integrasi/**/*.test.ts"],
           environment: "node",
+          env: envUji,
+          globalSetup: ["tests/integrasi/global-setup.ts"],
           setupFiles: ["tests/integrasi/setup.ts"],
           // Setiap berkas mengosongkan tabel yang sama; menjalankannya bersamaan akan saling merusak.
           fileParallelism: false,

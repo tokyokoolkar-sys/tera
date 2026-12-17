@@ -1,24 +1,47 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition, type FormEvent } from "react";
 import { z } from "zod";
 import { Tombol } from "@/components/ui/button";
 import { KolomTeks } from "@/components/ui/field";
+import { authClient } from "@/lib/auth-client";
 import { galatPerField, type GalatField } from "@/lib/validasi/galat";
 
 const masukSchema = z.object({
-  email: z.string().trim().pipe(z.email("Format email tidak valid")),
-  password: z.string().min(1, "Kata sandi wajib diisi"),
+  email: z.string("Email wajib diisi").trim().pipe(z.email("Format email tidak valid")),
+  password: z.string("Kata sandi wajib diisi").min(1, "Kata sandi wajib diisi"),
 });
 
-export function FormMasuk() {
+/** Pesan galat masuk. Sengaja tidak membedakan "email tidak terdaftar" dari "kata sandi salah". */
+function pesanGalat(status: number): string {
+  if (status === 429) return "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi.";
+  if (status === 401 || status === 400) return "Email atau kata sandi salah.";
+  return "Layanan masuk sedang bermasalah. Coba beberapa saat lagi.";
+}
+
+export function FormMasuk({ kembali }: { kembali: string }) {
+  const router = useRouter();
   const [galat, setGalat] = useState<GalatField>({});
+  const [sedangKirim, mulai] = useTransition();
 
   function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
-    const hasil = masukSchema.safeParse({ email: data.get("email"), password: data.get("password") });
-    setGalat(hasil.success ? { _form: "Autentikasi aktif mulai v0.3." } : galatPerField(hasil.error));
+    const hasil = masukSchema.safeParse({ email: data.get("email") || undefined, password: data.get("password") || undefined });
+    if (!hasil.success) {
+      setGalat(galatPerField(hasil.error));
+      return;
+    }
+    mulai(async () => {
+      const { error } = await authClient.signIn.email(hasil.data);
+      if (error) {
+        setGalat({ _form: pesanGalat(error.status) });
+        return;
+      }
+      router.replace(kembali);
+      router.refresh();
+    });
   }
 
   return (
@@ -33,11 +56,13 @@ export function FormMasuk() {
         galat={galat.password}
       />
       {galat._form ? (
-        <p role="alert" className="text-sm text-clay">
+        <p role="alert" className="text-sm font-medium text-clay">
           {galat._form}
         </p>
       ) : null}
-      <Tombol type="submit">Masuk</Tombol>
+      <Tombol type="submit" disabled={sedangKirim}>
+        {sedangKirim ? "Memeriksa…" : "Masuk"}
+      </Tombol>
     </form>
   );
 }

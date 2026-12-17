@@ -6,7 +6,7 @@ export function SiteFooter() {
           <span className="font-serif text-ink">Tera</span> — produk mata kuliah Kriptografi dan Pengembangan
           Aplikasi Web, Universitas Pertamina. Data contoh bersifat sintetis.
         </p>
-        <p className="font-mono text-xs">Ed25519 · AES-256-GCM · HKDF-SHA256</p>
+        <p className="shrink-0 font-mono text-xs whitespace-nowrap">Ed25519 · AES-256-GCM · HKDF-SHA256</p>
       </div>
     </footer>
   );

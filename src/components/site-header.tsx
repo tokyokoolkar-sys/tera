@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AreaAkun } from "./area-akun";
 import { TautanNav } from "./tautan-nav";
 
 export function SiteHeader() {
@@ -13,8 +14,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label="Navigasi utama" className="flex flex-wrap items-center gap-x-5">
           <TautanNav href="/verifikasi">Verifikasi</TautanNav>
-          <TautanNav href="/dasbor">Dasbor</TautanNav>
-          <TautanNav href="/masuk">Masuk</TautanNav>
+          <AreaAkun />
         </nav>
       </div>
     </header>

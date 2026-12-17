@@ -77,6 +77,19 @@ describe("nilaiSertifikat", () => {
     expect(nilai({ catatan: { ...catatan, namaPenerima: "Mallory" } })).toMatchObject({ status: "PALSU" });
   });
 
+  it("berkas versi lama (penerbit sudah mengoreksi dan menandatangani ulang) → TIDAK_SAH", () => {
+    const koreksi = kanonis({ ...JSON.parse(payloadTeks), penerima: { nama: "Citra Dewi Lestari" } });
+    const catatanBaru = {
+      ...catatan,
+      payload: koreksi,
+      tandaTangan: tandatangani(pasangan.kunciPrivat, koreksi),
+      namaPenerima: "Citra Dewi Lestari",
+    };
+    const hasil = nilai({ catatan: catatanBaru });
+    expect(hasil.status).toBe("TIDAK_SAH");
+    expect(hasil.status === "TIDAK_SAH" && hasil.alasan).toMatch(/versi lama/);
+  });
+
   it("tanda tangan sah tetapi tidak tercatat (dihapus atau dibuat dengan kunci curian) → TIDAK_SAH", () => {
     expect(nilai({ catatan: null })).toMatchObject({ status: "TIDAK_SAH" });
   });

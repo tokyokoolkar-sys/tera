@@ -17,7 +17,9 @@ export const emailPenerimaSchema = z
   .toLowerCase()
   .pipe(z.email("Format email tidak valid").max(254, "Email terlalu panjang"));
 
-export const peranSertifikatSchema = z.enum(PERAN_SERTIFIKAT, "Peran tidak dikenal");
+export const peranSertifikatSchema = z.enum(PERAN_SERTIFIKAT, {
+  error: (isu) => (isu.input === undefined ? "Peran wajib dipilih" : "Peran tidak dikenal"),
+});
 
 /**
  * Masukan penerbitan sertifikat. `strictObject` menolak kunci tambahan sehingga klien tidak

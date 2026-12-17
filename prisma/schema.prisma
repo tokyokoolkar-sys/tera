@@ -1,0 +1,185 @@
+// Skema basis data Tera (Prisma ORM 7, PostgreSQL).
+// Tabel user, session, account, dan verification mengikuti skema inti Better Auth 1.x.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Peran {
+  PENERBIT
+  PENERIMA
+}
+
+enum KategoriKegiatan {
+  SEMINAR
+  LOMBA
+  PELATIHAN
+  KEPANITIAAN
+  LAINNYA
+}
+
+enum PeranSertifikat {
+  PESERTA
+  PEMBICARA
+  PANITIA
+  PEMENANG
+}
+
+enum StatusSertifikat {
+  TERBIT
+  DICABUT
+}
+
+enum StatusKunci {
+  AKTIF
+  NONAKTIF
+  DICABUT
+}
+
+// ---------- Better Auth ----------
+
+model User {
+  id            String       @id
+  name          String
+  email         String       @unique
+  emailVerified Boolean      @default(false)
+  image         String?
+  role          Peran        @default(PENERIMA)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @default(now()) @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  kegiatan      Kegiatan[]
+  kunci         KunciTanda[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------- Domain Tera ----------
+
+/// Kegiatan yang menjadi dasar penerbitan sertifikat. Dimiliki satu penerbit.
+model Kegiatan {
+  id             String           @id @default(uuid(7)) @db.Uuid
+  nama           String           @db.VarChar(120)
+  deskripsi      String?          @db.VarChar(1000)
+  kategori       KategoriKegiatan
+  lokasi         String           @db.VarChar(120)
+  tanggalMulai   DateTime         @db.Date
+  tanggalSelesai DateTime?        @db.Date
+  penerbitId     String
+  penerbit       User             @relation(fields: [penerbitId], references: [id], onDelete: Restrict)
+  sertifikat     Sertifikat[]
+  dibuatPada     DateTime         @default(now())
+  diperbaruiPada DateTime         @updatedAt
+
+  @@index([penerbitId])
+  @@map("kegiatan")
+}
+
+/// Sertifikat bertanda tangan Ed25519. `payload` adalah JSON kanonis yang ditandatangani;
+/// kolom lain disimpan untuk kueri dan dicocokkan ulang dengan payload saat verifikasi.
+model Sertifikat {
+  id               String           @id @db.Uuid
+  kode             String           @unique @db.VarChar(24)
+  kegiatanId       String           @db.Uuid
+  kegiatan         Kegiatan         @relation(fields: [kegiatanId], references: [id], onDelete: Restrict)
+  namaPenerima     String           @db.VarChar(100)
+  peran            PeranSertifikat
+  /// AES-256-GCM: "v1.<nonce base64url>.<ciphertext‖tag base64url>", AAD terikat pada id baris.
+  emailTerenkripsi String
+  /// HMAC-SHA256(email ternormalisasi), hex. Untuk mencari sertifikat milik penerima tanpa mendekripsi.
+  emailIndeks      String           @db.Char(64)
+  status           StatusSertifikat @default(TERBIT)
+  alasanCabut      String?          @db.VarChar(200)
+  dicabutPada      DateTime?
+  diterbitkanPada  DateTime
+  payload          String
+  /// Tanda tangan Ed25519 (64 byte) dalam base64url.
+  tandaTangan      String           @db.VarChar(100)
+  /// SHA-256 payload kanonis, hex.
+  sidikJari        String           @db.Char(64)
+  kunciId          String           @db.VarChar(40)
+  kunci            KunciTanda       @relation(fields: [kunciId], references: [id], onDelete: Restrict)
+  dibuatPada       DateTime         @default(now())
+  diperbaruiPada   DateTime         @updatedAt
+
+  @@index([kegiatanId])
+  @@index([emailIndeks])
+  @@index([kunciId])
+  @@map("sertifikat")
+}
+
+/// Kunci tanda tangan Ed25519 milik penerbit. Kunci privat hanya disimpan terbungkus
+/// AES-256-GCM dengan KEK turunan TERA_MASTER_KEY. Satu penerbit hanya boleh punya satu kunci AKTIF
+/// (indeks unik parsial pada migrasi).
+model KunciTanda {
+  id                    String       @id @db.VarChar(40)
+  pemilikId             String
+  pemilik               User         @relation(fields: [pemilikId], references: [id], onDelete: Restrict)
+  /// Kunci publik Ed25519 mentah (32 byte) dalam base64url.
+  kunciPublik           String       @db.VarChar(64)
+  kunciPrivatTerbungkus String
+  status                StatusKunci  @default(AKTIF)
+  dibuatPada            DateTime     @default(now())
+  dinonaktifkanPada     DateTime?
+  dicabutPada           DateTime?
+  /// Waktu dugaan kunci bocor. Sertifikat yang terbit sejak waktu ini dianggap tidak sah.
+  dicabutSejak          DateTime?
+  alasanCabut           String?      @db.VarChar(200)
+  sertifikat            Sertifikat[]
+
+  @@index([pemilikId, status])
+  @@map("kunci_tanda")
+}

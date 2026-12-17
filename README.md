@@ -25,18 +25,28 @@ itu benar diterbitkan oleh panitia dan belum dicabut.
 |---|---|---|---|
 | Isi sertifikat (nama, peran, kegiatan, tanggal, penerbit) | Integritas dan keaslian asal | Tinggi | Tanda tangan Ed25519 atas JSON kanonis |
 | Kode sertifikat | Tidak dapat ditebak (mencegah enumerasi penerima) | Tinggi | 80 bit CSPRNG, base32 Crockford |
-| Email penerima | Kerahasiaan dan integritas saat tersimpan | Sedang | AES-256-GCM dengan AAD terikat baris (v0.2) |
-| Kunci privat penerbit | Kerahasiaan, dapat dirotasi dan dicabut | Tinggi | Dibungkus AES-256-GCM dengan KEK turunan HKDF (v0.3) |
+| Email penerima | Kerahasiaan dan integritas saat tersimpan; pencarian tanpa dekripsi | Sedang | AES-256-GCM dengan AAD terikat id baris; indeks buta HMAC-SHA256 |
+| Kunci privat penerbit | Kerahasiaan, dapat dirotasi dan dicabut | Tinggi | Dibungkus AES-256-GCM dengan KEK turunan HKDF; AAD memuat kid dan pemilik |
+| Kata sandi akun | Tidak dapat dibalik bila basis data bocor | Tinggi | scrypt (bawaan Better Auth) |
 
-## Fitur v0.1 (Milestone 1)
+## Status fitur
 
-- Beranda, halaman verifikasi (kode atau berkas `.tera.json`), hasil verifikasi, dasbor penerbit, dan masuk.
-- Komponen reusable: `Tombol`, `KolomTeks`/`KolomPilihan`/`KolomArea`, `StatusCap`, `Lencana`,
-  `KepalaHalaman`, `HasilVerifikasi`, `TautanNav`.
-- Formulir dengan validasi sisi klien memakai skema Zod yang sama dengan server.
-- Data tiruan (`src/lib/contoh.ts`) yang **ditandatangani sungguhan** dengan kunci Ed25519 sementara,
-  sehingga verifikasi di halaman `/verifikasi/[kode]` sudah memakai kriptografi yang sebenarnya.
-- Komponen kriptografi dasar pada `src/lib/kripto/` (hanya `node:crypto`, tanpa pustaka tambahan).
+| Versi | Isi |
+|---|---|
+| v0.1 (Milestone 1) | Antarmuka statis, komponen reusable, validasi klien dengan Zod, komponen kriptografi dasar, verifikasi atas data tiruan yang ditandatangani sungguhan |
+| v0.2 (Milestone 2) | PostgreSQL + Prisma 7 (migrasi, seed sintetis), akun dengan Better Auth, CRUD kegiatan dan sertifikat lewat Server Actions dengan validasi Zod di server, email penerima terenkripsi AES-256-GCM + indeks buta HMAC, penerbitan bertanda tangan Ed25519 dengan kunci per penerbit, uji integrasi |
+| v0.3 (Milestone 3) | Direncanakan: REST API `/api/v1` + OpenAPI, rotasi dan pencabutan kunci dari dasbor, verifikasi email lewat layanan eksternal, pengujian keamanan |
+
+### Aturan akses (v0.2)
+
+| Peran | Boleh | Ditolak dengan |
+|---|---|---|
+| Pemeriksa (tanpa akun) | Memeriksa kode atau berkas `.tera.json` | — |
+| Penerima | Melihat dan mengunduh sertifikat yang ditujukan ke emailnya, **setelah email terverifikasi** | Objek orang lain: 404 |
+| Penerbit | CRUD kegiatan dan sertifikat **miliknya**; koreksi (tanda tangan ulang), cabut, hapus | Objek penerbit lain: 404; halaman penerbit oleh penerima: dialihkan |
+
+Akun penerbit tidak dapat dibuat lewat pendaftaran publik agar nama lembaga tidak dapat ditiru; pendaftaran
+selalu menghasilkan peran PENERIMA (field `role` dari klien diabaikan, diuji di `tests/integrasi/auth.test.ts`).
 
 ## Rancangan komponen kriptografi
 
@@ -53,27 +63,54 @@ Sumber keacakan: `node:crypto.randomBytes` dan `generateKeyPairSync("ed25519")` 
 
 ## Teknologi
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Zod 4, Vitest 5, `node:crypto`.
+Next.js 16 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS 4, Zod 4, PostgreSQL 18,
+Prisma ORM 7, Better Auth 1.7, Vitest 5, `node:crypto`.
 
-## Menjalankan
+## Menjalankan secara lokal
 
-Prasyarat: Node.js 24 atau lebih baru.
+Prasyarat: Node.js 24+, Docker (untuk PostgreSQL).
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
-npm run test:unit    # uji unit (kriptografi, validasi, verifikasi)
+npm run kunci:baru            # cetak nilai acak untuk BETTER_AUTH_SECRET dan TERA_MASTER_KEY
+cp .env.example .env          # isi nilainya; .env tidak pernah di-commit
+cp .env.test.example .env.test
+docker compose up -d          # PostgreSQL di 127.0.0.1:5432 (membuat basis data tera dan tera_test)
+npx prisma migrate deploy     # terapkan migrasi ke basis data tera
+npm run db:seed               # akun dan data sintetis (kata sandi dari SEED_PASSWORD)
+npm run dev                   # http://localhost:3000
 ```
+
+Akun seed (semua sintetis, domain `tera.test`): `andi.penerbit@tera.test` dan `bunga.penerbit@tera.test`
+(penerbit), `citra@tera.test` dan `dedi@tera.test` (penerima). Kata sandinya adalah nilai `SEED_PASSWORD`
+di `.env` Anda.
+
+## Pengujian
+
+```bash
+npm run test:unit       # tanpa basis data: kriptografi, validasi, penilaian verifikasi, pagar keamanan
+npm run test:integrasi  # basis data tera_test: layanan, kepemilikan, autentikasi, siklus kunci
+npm test                # keduanya
+npm run typecheck && npm run lint
+```
+
+Uji integrasi menolak berjalan bila nama basis data tidak berakhiran `_test`, karena setiap uji
+mengosongkan tabel (`TRUNCATE`).
 
 ## Struktur
 
 ```
-src/app/            halaman (App Router)
-src/components/     komponen antarmuka reusable
-src/lib/kripto/     komponen kriptografi murni (node:crypto)
-src/lib/sertifikat/ payload kanonis dan penilaian verifikasi
-src/lib/validasi/   skema Zod (dipakai klien dan server)
-tests/unit/         uji unit Vitest
+prisma/               schema, migrasi (termasuk indeks unik parsial), seed sintetis
+src/app/              halaman, Server Actions (dasbor/aksi.ts), Route Handlers
+src/components/       komponen antarmuka reusable
+src/lib/kripto/       komponen kriptografi murni (node:crypto)
+src/lib/sertifikat/   payload kanonis dan penilaian verifikasi
+src/lib/layanan/      logika bisnis: kegiatan, sertifikat, kunci, perlindungan email
+src/lib/validasi/     skema Zod (dipakai klien dan server)
+src/lib/dal.ts        pembacaan sesi dan pemeriksaan peran
+src/proxy.ts          pengalihan optimistik /dasbor (bukan kontrol akses)
+tests/unit/           uji unit Vitest
+tests/integrasi/      uji integrasi terhadap PostgreSQL
 ```
 
 ## Penggunaan AI
