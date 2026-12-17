@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* Tera: kertas (bone), tinta (ink), dan satu warna cap (ember) untuk status dan aksi utama.
+   Semua pasangan teks/latar di bawah lolos WCAG AA (rasio terendah 4,9:1). */
+@theme {
+  --color-bone: #f4efe6;
+  --color-paper: #fbf8f2;
+  --color-ink: #16181d;
+  --color-muted: #5c5a55;
+  --color-line: #d9d2c3;
+  --color-ember: #b3431b;
+  --color-ember-dark: #8f3313;
+  --color-sage: #3d6b4f;
+  --color-clay: #9e3527;
+  --color-amber: #8a5a00;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    /* Butiran kertas halus; tidak memuat informasi, hanya tekstur permukaan. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-ember) 25%, transparent);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cap-masuk {
+    animation: cap-masuk 520ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  @keyframes cap-masuk {
+    from {
+      transform: scale(1.35) rotate(-14deg);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1) rotate(-6deg);
+      opacity: 1;
+    }
+  }
+}

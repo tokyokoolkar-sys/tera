@@ -1,0 +1,41 @@
+# Dependensi
+/node_modules
+
+# Next.js dan build
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Prisma Client hasil generate (dibuat ulang dengan `npm run db:generate`)
+/src/generated/
+
+# Pengujian
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/tests/e2e/.auth/
+
+# Rahasia dan konfigurasi lokal: hanya contoh yang di-commit
+.env*
+!.env.example
+!.env.test.example
+*.pem
+*.key
+
+# Alat dan editor lokal
+.claude/
+.agents/
+.windsurf/
+.vscode/
+.idea/
+.DS_Store
+.vercel
+npm-debug.log*
+
+# Berkas panduan agen yang dibuat ulang otomatis oleh `next dev`
+AGENTS.md
+CLAUDE.md
