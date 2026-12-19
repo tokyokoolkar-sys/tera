@@ -6,6 +6,17 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 > (Tera). Milestone 1 sebelumnya dikerjakan di repositori lain. Tag di sini dibuat pada tanggal sebenarnya
 > dan tidak dimundurkan; rentang waktu yang rapat antar-tag mencerminkan pengerjaan ulang tersebut.
 
+## [Belum dirilis]
+
+### Ditambahkan
+- Bukti susulan Milestone 1 dan 2, dibuat 19 Desember 2026 dari ekspor bersih tag `v0.1` dan `v0.2`; kode dan
+  tag kedua versi tidak diubah. `docs/evaluasi/milestone-1.md`: Lighthouse Accessibility 100 di lima halaman
+  (seluler dan desktop), tangkapan layar tiga ukuran, validasi sisi klien. `docs/evaluasi/milestone-2.md`:
+  sepuluh skenario CRUD dan relasi, tiga bukti validasi server, 118 uji v0.2 lulus.
+- `KEPUTUSAN.md` K6: perlindungan email penerima (AES-256-GCM dengan AAD per baris + indeks buta HMAC), keputusan
+  v0.2 yang sebelumnya belum dicatat.
+- `scripts/tangkap-layar.mjs`: tangkapan layar bukti lewat Chrome DevTools Protocol, tanpa dependensi tambahan.
+
 ## [0.3.0] — 2026-12-18
 
 ### Ditambahkan

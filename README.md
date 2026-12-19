@@ -23,6 +23,19 @@ Kriptografi, Universitas Pertamina. Seluruh data contoh bersifat sintetis.
 | | B4 Uji fitur (sebelum/sesudah) | [`EVALUASI.md` §B4](EVALUASI.md#b4-uji-fitur-sebelum-dan-sesudah) |
 | Keduanya | Penggunaan AI | [`AI_LOG.md`](AI_LOG.md) |
 
+## Bukti Milestone 1 dan 2 (susulan)
+
+Produk berganti ke Tera di tengah semester dengan izin dosen. Bukti yang belum ada di tag `v0.1` dan `v0.2`
+dibuat pada 19 Desember 2026 dari ekspor bersih kedua tag itu, lalu ditambahkan di sini. Kode dan tag kedua
+versi tidak diubah.
+
+| Mata kuliah | Tugas (tag) | Dokumen |
+|---|---|---|
+| Pengembangan Aplikasi Web | Tugas 1 (`v0.1`) | [`docs/evaluasi/milestone-1.md`](docs/evaluasi/milestone-1.md): Lighthouse Accessibility, tangkapan layar ponsel/tablet/desktop, validasi sisi klien |
+| | Tugas 2 (`v0.2`) | [`docs/evaluasi/milestone-2.md`](docs/evaluasi/milestone-2.md): sepuluh skenario CRUD dan relasi, tiga bukti validasi server, hasil uji v0.2 |
+| Kriptografi | Tugas 1 (`v0.1`) | [`README.md` pada tag `v0.1`](https://github.com/tokyokoolkar-sys/tera/blob/v0.1/README.md): kebutuhan kriptografi, rancangan komponen; uji `tests/unit/kripto/` |
+| | Tugas 2 (`v0.2`) | [`KEPUTUSAN.md` K6](KEPUTUSAN.md#k6-perlindungan-email-penerima-aes-256-gcm-dengan-aad-per-baris--indeks-buta-hmac): kebutuhan → mekanisme → alasan, parameter AES-256-GCM |
+
 ## Masalah dan pengguna
 
 Sertifikat kegiatan kampus biasanya berupa PDF atau gambar. Nama, peran, atau tanggalnya mudah diedit,
@@ -173,10 +186,10 @@ src/lib/surel/        pengirim email (Mailtrap, konsol) dan templat
 src/lib/validasi/     skema Zod (dipakai klien dan server)
 src/lib/dal.ts        pembacaan sesi dan pemeriksaan peran
 src/proxy.ts          pengalihan optimistik /dasbor (bukan kontrol akses)
-scripts/              laporan uji, ukuran algoritma tanda tangan
+scripts/              laporan uji, ukuran algoritma tanda tangan, tangkapan layar bukti milestone
 tests/unit/           uji unit Vitest
 tests/integrasi/      uji integrasi terhadap PostgreSQL
-docs/                 API, keamanan, kriptografi, laporan uji
+docs/                 API, keamanan, kriptografi, laporan uji, bukti Milestone 1 dan 2
 ```
 
 ## Teknologi
