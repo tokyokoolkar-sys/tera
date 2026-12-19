@@ -14,7 +14,7 @@ Bukti untuk Tugas 1 Pengembangan Aplikasi Web ("Antarmuka Web Responsif dan Akse
 | Minimal tiga halaman yang saling terkait | Lima halaman: beranda `/`, verifikasi `/verifikasi`, hasil verifikasi `/verifikasi/[kode]`, dasbor penerbit `/dasbor`, masuk `/masuk` ([tangkapan layar](#tangkapan-layar-tiga-ukuran)) |
 | Minimal lima komponen reusable | `Tombol`, `KolomTeks`/`KolomPilihan`/`KolomArea`, `StatusCap`, `Lencana`, `KepalaHalaman`, `HasilVerifikasi`, `TautanNav` (`src/components/` pada tag `v0.1`) |
 | Formulir dengan validasi sisi klien dan pesan galat yang jelas | Formulir penerbitan sertifikat dan formulir masuk, skema Zod yang sama dengan server ([bukti](#validasi-sisi-klien)) |
-| Responsif di ponsel, tablet, desktop | [Tangkapan layar tiga ukuran](#tangkapan-layar-tiga-ukuran) |
+| Responsif di ponsel, tablet, desktop | [Tangkapan layar tiga ukuran](#tangkapan-layar-tiga-ukuran), dengan satu cacat di `/dasbor` pada lebar ponsel ([temuan](#temuan-dari-tangkapan-layar)) |
 | Lighthouse Accessibility minimal 85 beserta kondisinya | Skor 100 di kelima halaman, seluler dan desktop ([laporan](#lighthouse-accessibility)) |
 | README | [`README.md` pada tag `v0.1`](https://github.com/tokyokoolkar-sys/tera/blob/v0.1/README.md): nama, masalah, pengguna, fitur awal, teknologi, struktur, cara menjalankan |
 
@@ -67,6 +67,19 @@ Beranda pada ponsel dan desktop:
   <img src="milestone-1/beranda-ponsel.webp" alt="Beranda Tera v0.1 pada lebar ponsel 390 piksel" width="220">
   <img src="milestone-1/beranda-desktop.webp" alt="Beranda Tera v0.1 pada lebar desktop 1440 piksel" width="560">
 </p>
+
+### Temuan dari tangkapan layar
+
+Setiap gambar dibuka dan ukurannya diperiksa. Kode v0.1 tidak diperbaiki; temuan dicatat apa adanya.
+
+| Halaman dan ukuran | Temuan | Penyebab |
+|---|---|---|
+| `/dasbor`, ponsel 390 px | **Cacat.** Halaman lebih lebar dari layar (gambar 564 px) sehingga bergulir ke samping; kolom status dan jumlah sertifikat terpotong di tepi kanan | Tabel "Sertifikat terbaru" memakai `min-w-[34rem]` di dalam `overflow-x-auto`, tetapi pembungkusnya adalah anak grid tanpa `min-w-0`, sehingga kolom grid melebar mengikuti tabel dan pengguliran internal tidak pernah aktif |
+| Beranda, ponsel 390 px | Sesuai rancangan. Tabel "Apa yang tertangkap" bergulir ke samping di dalam kotaknya sendiri; kolom ketiga ("Sertifikat Tera") berada di luar layar pada tangkapan | `overflow-x-auto` dengan `min-w-[36rem]`; halaman sendiri tetap 390 px |
+| Beranda, tablet 820 px | Kosmetik. Teks contoh di kolom kode pada kartu "Periksa sertifikat" terpotong ("TERA-XXXX-XXXX-XXXX-X") | Kartu di sisi kanan tata letak dua kolom lebih sempit dari teks contoh berhuruf monospace |
+
+Gambar lain di folder ini (12 tangkapan halaman dan 3 tangkapan validasi) sesuai ukuran yang diminta dan tidak
+menunjukkan konten terpotong.
 
 ## Validasi sisi klien
 

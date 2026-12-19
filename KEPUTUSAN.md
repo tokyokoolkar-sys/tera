@@ -239,11 +239,14 @@ acak); satu email per sertifikat membuat jumlah itu kecil.
 | Ciphertext terikat ke baris | Ya (AAD) | Tidak relevan | Bisa, tetapi AAD per baris menghilangkan sifat deterministiknya | Tidak secara bawaan |
 | Pencarian sertifikat milik penerima | Ya, lewat indeks | Ya | Ya, karena email sama menghasilkan ciphertext sama | Harus mendekripsi di kueri |
 | Kunci keluar dari proses aplikasi | Tidak | Tidak ada kunci | Tidak | Ya: kunci dikirim ke server basis data di setiap kueri dan dapat tercatat di log |
-| Ketersediaan | `node:crypto`, tanpa pustaka tambahan | — | Percobaan `createCipheriv("aes-256-siv", …)` di Node 26 gagal; butuh API atau pustaka lain | Ekstensi PostgreSQL |
+| Ketersediaan | `node:crypto`, tanpa pustaka tambahan | — | `node:crypto` (diuji 19 Des 2026 di Node 26.12.1 / OpenSSL 3.5.9: kunci 64 byte, IV `null`; bulat-balik berhasil dan hasilnya deterministik) | Ekstensi PostgreSQL |
 
-**Keputusan.** Alternatif A. B gagal pada kebutuhan pertama. C menggabungkan pencarian dan enkripsi, tetapi
-kesamaan email tetap terlihat (sama seperti indeks buta) dan tidak tersedia lewat API AEAD yang sama di Node.
-D memindahkan kunci ke server basis data, padahal tujuannya justru melindungi dari kebocoran di sisi itu.
+**Keputusan.** Alternatif A. B gagal pada kebutuhan pertama. C menggabungkan pencarian dan enkripsi dalam satu
+kolom, tetapi hanya selama AAD-nya sama untuk semua baris. Begitu AAD memuat id baris agar ciphertext tidak dapat
+dipindah, email yang sama tidak lagi menghasilkan ciphertext yang sama dan pencarian hilang. A memisahkan kedua
+kebutuhan itu: AAD per baris untuk keterikatan, indeks HMAC untuk pencarian. Kesamaan email tetap terlihat di
+kedua alternatif. D memindahkan kunci ke server basis data, padahal tujuannya justru melindungi dari kebocoran di
+sisi itu.
 AES-256-GCM dipilih di antara mode AEAD karena standar NIST, tersedia di `node:crypto`, dan dipercepat
 perangkat keras (AES-NI); ChaCha20-Poly1305 juga layak dan akan dipilih bila server tanpa AES-NI.
 
