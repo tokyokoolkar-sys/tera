@@ -17,6 +17,7 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-miring: var(--font-fraunces-miring), ui-serif, Georgia, serif;
 }
 
 @layer base {
