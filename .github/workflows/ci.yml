@@ -107,7 +107,12 @@ jobs:
         run: docker compose --profile penuh build
 
       - name: Ukuran image
-        run: docker image ls --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}" | grep -E "^(REPOSITORY|tera)"
+        run: |
+          docker image ls --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}" | grep -E "^(REPOSITORY|tera)"
+          echo "== tera-app: ukuran di disk dan ukuran konten (yang diunduh dari registry)"
+          docker image ls tera-app
+          echo "== Lapisan tera-app (docker history)"
+          docker history --format "table {{.Size}}\t{{.CreatedBy}}" tera-app:lokal | cut -c1-150
 
       - name: Image tidak memuat .env atau kode sumber
         run: |
@@ -125,6 +130,7 @@ jobs:
           done
           echo "HTTP $kode"; cat /tmp/sehat.json; echo
           test "$kode" = "200"
+          curl -s -D - -o /dev/null http://localhost:3000/api/health | grep -i -E "^(HTTP|cache-control|content-type)"
 
       - name: Uji asap container (header, endpoint terlindungi, pengalihan dasbor)
         run: |
@@ -139,7 +145,7 @@ jobs:
           echo "HTTP $tujuan"
           case "$tujuan" in 307\ */masuk\?kembali=%2Fdasbor) ;; *) exit 1 ;; esac
 
-      - name: Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)
+      - name: Uji asap autentikasi (daftar, sesi, tanda tangan cookie)
         run: |
           asal=http://localhost:3000
           sandi="$(openssl rand -hex 16)"; echo "::add-mask::$sandi"
@@ -153,10 +159,38 @@ jobs:
           kode="$(curl -s -o /tmp/sesi.json -w '%{http_code}' -b /tmp/kuki.txt "$asal/api/auth/get-session")"
           echo "HTTP $kode"; grep -o -E '"(name|role|emailVerified)":("[^"]*"|true|false)' /tmp/sesi.json | tr '\n' ' '; echo
           grep -q '"name":"Uji Asap"' /tmp/sesi.json
-          echo "== Cookie dengan satu karakter token diubah (tanda tangan HMAC tidak cocok)"
-          awk -F'\t' -v OFS='\t' '/session_token/ { c = substr($7, 1, 1); $7 = (c == "A" ? "B" : "A") substr($7, 2) } { print }' /tmp/kuki.txt > /tmp/kuki-rusak.txt
+          echo "== Token tetap, tanda tangan diubah satu karakter (harus ditolak: token ini ada di basis data)"
+          awk -F'\t' -v OFS='\t' '/session_token/ { i = index($7, "."); s = substr($7, i + 1, 1); $7 = substr($7, 1, i) (s == "A" ? "B" : "A") substr($7, i + 2) } { print }' /tmp/kuki.txt > /tmp/kuki-rusak.txt
           hasil="$(curl -s -b /tmp/kuki-rusak.txt "$asal/api/auth/get-session")"
           echo "$hasil"; test "$hasil" = "null"
+
+      - name: BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak
+        run: |
+          echo "== Baris sesi di basis data sebelum app dijalankan ulang"
+          docker compose exec -T db psql -U tera -d tera -tAc 'select count(*) from session'
+          baru="$(openssl rand -base64 32)"; echo "::add-mask::$baru"
+          # Variabel shell menang atas .env saat compose menyusun environment; hanya app yang dibuat ulang.
+          BETTER_AUTH_SECRET="$baru" docker compose --profile penuh up -d --no-deps app
+          for i in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/health || true)" = "200" ] && break
+            sleep 2
+          done
+          echo "== GET /api/auth/get-session dengan cookie yang sama, app kini memakai rahasia lain"
+          hasil="$(curl -s -b /tmp/kuki.txt http://localhost:3000/api/auth/get-session)"
+          echo "$hasil"
+          echo "== Baris sesi di basis data sesudahnya (masih ada)"
+          docker compose exec -T db psql -U tera -d tera -tAc 'select count(*) from session'
+          test "$hasil" = "null"
+
+      - name: HEALTHCHECK image menandai app healthy
+        run: |
+          id="$(docker compose --profile penuh ps -q app)"
+          for i in $(seq 1 30); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
+            [ "$status" = "healthy" ] && break
+            sleep 2
+          done
+          echo "State.Health.Status: $status"; test "$status" = "healthy"
 
       - name: docker compose ps -a dan log migrasi
         run: |
@@ -168,8 +202,21 @@ jobs:
           docker compose stop db
           kode="$(curl -s -o /tmp/sakit.json -w '%{http_code}' http://localhost:3000/api/health || true)"
           echo "HTTP $kode"; cat /tmp/sakit.json; echo
-          docker compose --profile penuh ps -a
           test "$kode" = "503"
+
+      - name: HEALTHCHECK image menandai app unhealthy setelah basis data mati
+        run: |
+          id="$(docker compose --profile penuh ps -q app)"
+          for i in $(seq 1 45); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
+            [ "$status" = "unhealthy" ] && break
+            sleep 2
+          done
+          echo "State.Health.Status: $status"
+          echo "== Empat pemeriksaan terakhir (kode keluar, waktu mulai)"
+          docker inspect --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Start}}{{println}}{{end}}' "$id" | tail -4
+          docker compose --profile penuh ps -a
+          test "$status" = "unhealthy"
 
       - name: Bersihkan
         if: always()
