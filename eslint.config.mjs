@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "playwright-report/**",
     "test-results/**",
+    // Bukti praktikum: rekaman hasil run, termasuk skrip pengambilnya apa adanya. Bukan kode produk.
+    "docs/praktikum/bukti/**",
   ]),
 ]);
 
