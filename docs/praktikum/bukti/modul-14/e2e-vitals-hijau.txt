@@ -1,0 +1,7 @@
+Running 5 tests using 1 worker
+  ok 1 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Andi Pratama (883ms)
+  ok 2 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Bunga Lestari (488ms)
+  ok 3 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Citra Dewi (492ms)
+  ok 4 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Dedi Kurniawan (492ms)
+  ok 5 [chrome] › tests\e2e\vitals.spec.ts:7:1 › laporan web-vital dari muatan penuh dan navigasi klien semuanya diterima (204) (1.8s)
+  5 passed (12.6s)

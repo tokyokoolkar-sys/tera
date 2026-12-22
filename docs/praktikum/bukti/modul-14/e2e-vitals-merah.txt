@@ -1,0 +1,35 @@
+Running 5 tests using 1 worker
+  ok 1 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Andi Pratama (864ms)
+  ok 2 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Bunga Lestari (492ms)
+  ok 3 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Citra Dewi (492ms)
+  ok 4 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Dedi Kurniawan (495ms)
+  x  5 [chrome] › tests\e2e\vitals.spec.ts:7:1 › laporan web-vital dari muatan penuh dan navigasi klien semuanya diterima (204) (1.8s)
+  1) [chrome] › tests\e2e\vitals.spec.ts:7:1 › laporan web-vital dari muatan penuh dan navigasi klien semuanya diterima (204) 
+    Error: status /api/vitals: 204, 204, 204, 422, 204, 204, 422
+    expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 4
+    - Array []
+    + Array [
+    +   422,
+    +   422,
+    + ]
+      23 |   await expect.poll(() => status.length, { timeout: 5000 }).toBeGreaterThanOrEqual(4);
+      24 |
+    > 25 |   expect(status.filter((s) => s !== 204), `status /api/vitals: ${status.join(", ")}`).toEqual([]);
+         |                                                                                       ^
+      26 | });
+      27 |
+        at E:\ataspace\playground\Kampus\tera\tests\e2e\vitals.spec.ts:25:87
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\vitals-laporan-web-vital-d-fd27c-lien-semuanya-diterima-204--chrome\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results\vitals-laporan-web-vital-d-fd27c-lien-semuanya-diterima-204--chrome\error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\vitals-laporan-web-vital-d-fd27c-lien-semuanya-diterima-204--chrome\trace.zip
+    Usage:
+        npx playwright show-trace test-results\vitals-laporan-web-vital-d-fd27c-lien-semuanya-diterima-204--chrome\trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  1 failed
+    [chrome] › tests\e2e\vitals.spec.ts:7:1 › laporan web-vital dari muatan penuh dan navigasi klien semuanya diterima (204) 
+  4 passed (12.7s)

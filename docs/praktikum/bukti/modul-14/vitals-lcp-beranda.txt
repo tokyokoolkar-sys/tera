@@ -1,5 +1,6 @@
 # Apakah LCP muatan pertama beranda terlapor? Build produksi ac11009, Chrome 159 headless (Playwright),
-# konteks peramban baru per varian, viewport 1280x800. Skrip: lcp-beranda.cjs (tidak di repo).
+# satu peluncuran peramban untuk A–C dan satu untuk D1–D2 (D1 = konteks pertama peramban yang baru diluncurkan),
+# konteks baru per varian, viewport 1280x800. Skrip: lcp-beranda.cjs (tidak di repo).
 # Jeda = waktu antara selesainya goto("/") (event load) dan input pertama.
 #
 #   A  jeda 1,5 s, klik area kosong, tanpa navigasi
@@ -7,9 +8,13 @@
 #   C  jeda 1,5 s, klik kolom kode, ketik kode, klik "Periksa keaslian" (navigasi klien ke /verifikasi/[kode])
 #   D1, D2  seperti C tanpa jeda (jeda 0), sama dengan sesi bukti vitals-log-lokal.txt
 #
-# Hasil: LCP "/" navigate terlapor di A, B, C, D2; hilang di D1 (TTFB juga hilang). Di sesi bukti
-# (vitals-log-lokal.txt, juga tanpa jeda) dan sesi pertama sebelum perbaikan, LCP "/" navigate juga hilang.
-# Ringkas: tanpa jeda 3 dari 4 sesi kehilangan LCP beranda; dengan jeda 1,5 s 0 dari 3.
+# Hasil A–D: LCP "/" navigate terlapor di A, B, C, D2; hilang di D1 (TTFB juga hilang).
+#
+# Kesimpulan setelah uji E/F di bawah: ARTEFAK UJI, bukan cacat pustaka. Tanpa jeda, Playwright mengetik saat event
+# load, yang di Chrome headless baru terjadi sebelum paint pertama (input pada 85–93 ms, FCP sekitar 370–400 ms).
+# Peramban berhenti mencatat kandidat LCP pada input pertama; bila input mendahului semua paint, tidak ada LCP untuk
+# dilaporkan. Interaksi pertama itu juga menunggu frame pertama, sehingga INP-nya membengkak (144–224 ms).
+# Pengguna tidak dapat mengetik di kolom yang belum tergambar.
 
 2026-12-22T12:32:34.902Z mulai A klik kosong
 {"waktu":"2026-12-22T12:32:35.007Z","peristiwa":"web_vital","nama":"TTFB","nilai":2.9,"rating":"good","rute":"/","navigasi":"navigate"}
@@ -48,3 +53,42 @@
 {"waktu":"2026-12-22T12:33:20.878Z","peristiwa":"web_vital","nama":"INP","nilai":32,"rating":"good","rute":"/","navigasi":"navigate"}
 {"waktu":"2026-12-22T12:33:22.325Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/verifikasi/[kode]","navigasi":"soft-navigation"}
 {"waktu":"2026-12-22T12:33:22.327Z","peristiwa":"web_vital","nama":"LCP","nilai":53.1,"rating":"good","rute":"/verifikasi/[kode]","navigasi":"soft-navigation"}
+
+# Uji E/F: setiap sesi di peramban yang baru diluncurkan. Skrip: lcp-gerbang.cjs (tidak di repo).
+#   E1–E3  langsung mengetik setelah goto() selesai (tanpa gerbang)
+#   F1–F3  menunggu entri first-contentful-paint dulu, lalu mengetik
+# Keadaan tepat sebelum input pertama (dari peramban):
+2026-12-22T12:42:55.072Z E1 input pertama pada 85 ms SEBELUM paint pertama
+2026-12-22T12:43:00.480Z E2 input pertama pada 93 ms SEBELUM paint pertama
+2026-12-22T12:43:05.878Z E3 input pertama pada 91 ms SEBELUM paint pertama
+2026-12-22T12:43:11.284Z F1 input pertama pada 491 ms FCP 404 ms
+2026-12-22T12:43:16.895Z F2 input pertama pada 456 ms FCP 368 ms
+2026-12-22T12:43:22.437Z F3 input pertama pada 467 ms FCP 380 ms
+# Log server, hanya baris "/" navigate. E: LCP 0 dari 3, INP 144–208. F: LCP 3 dari 3 (sama dengan FCP), INP 48.
+{"waktu":"2026-12-22T12:42:55.168Z","peristiwa":"web_vital","nama":"TTFB","nilai":3.8,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:42:55.541Z","peristiwa":"web_vital","nama":"FCP","nilai":392,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:42:56.335Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:42:56.336Z","peristiwa":"web_vital","nama":"INP","nilai":152,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:00.583Z","peristiwa":"web_vital","nama":"TTFB","nilai":4,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:00.951Z","peristiwa":"web_vital","nama":"FCP","nilai":396,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:01.637Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:01.637Z","peristiwa":"web_vital","nama":"INP","nilai":208,"rating":"needs-improvement","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:05.978Z","peristiwa":"web_vital","nama":"TTFB","nilai":4.6,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:06.314Z","peristiwa":"web_vital","nama":"FCP","nilai":364,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:07.035Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:07.036Z","peristiwa":"web_vital","nama":"INP","nilai":144,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:11.376Z","peristiwa":"web_vital","nama":"TTFB","nilai":2.6,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:11.759Z","peristiwa":"web_vital","nama":"FCP","nilai":404,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:11.829Z","peristiwa":"web_vital","nama":"LCP","nilai":404,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:12.640Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:12.640Z","peristiwa":"web_vital","nama":"INP","nilai":48,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:16.995Z","peristiwa":"web_vital","nama":"TTFB","nilai":2.6,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:17.336Z","peristiwa":"web_vital","nama":"FCP","nilai":368,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:17.406Z","peristiwa":"web_vital","nama":"LCP","nilai":368,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:18.215Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:18.215Z","peristiwa":"web_vital","nama":"INP","nilai":48,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:22.548Z","peristiwa":"web_vital","nama":"TTFB","nilai":3.5,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:22.891Z","peristiwa":"web_vital","nama":"FCP","nilai":380,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:22.958Z","peristiwa":"web_vital","nama":"LCP","nilai":380,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:23.767Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:43:23.767Z","peristiwa":"web_vital","nama":"INP","nilai":48,"rating":"good","rute":"/","navigasi":"navigate"}

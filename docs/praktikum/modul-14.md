@@ -113,6 +113,8 @@ terbesar yang dipindahkan oleh optimasi no. 7 adalah `@better-fetch/fetch` (11,4
 - `tests/e2e/kepala-situs.spec.ts`: halaman publik tidak mengunduh skrip berisi `better-auth`; klik Keluar mengunduh
   chunk itu dan benar-benar mengakhiri sesi. Merah sebelum `9be8a26`:
   [`e2e-kepala-merah.txt`](bukti/modul-14/e2e-kepala-merah.txt).
+- `tests/e2e/vitals.spec.ts`: laporan web-vital dari muatan penuh dan navigasi klien semuanya diterima (204).
+  Merah dengan enum lama dari `2185ec7`: [`e2e-vitals-merah.txt`](bukti/modul-14/e2e-vitals-merah.txt) (§6.1).
 - Streaming tidak mengubah status: `/dasbor` dengan cookie sesi palsu tetap **307** ke `/masuk?kembali=%2Fdasbor`,
   sebelum dan sesudah ([`status-sebelum-streaming.txt`](bukti/modul-14/status-sebelum-streaming.txt),
   [`status-sesudah-streaming.txt`](bukti/modul-14/status-sesudah-streaming.txt)). Pemeriksaan sesi tetap di luar
@@ -262,7 +264,7 @@ sebagai pendekatan lab untuk INP):
 
 | Halaman | LCP | CLS | TBT (INP) | INP lapangan |
 |---|---|---|---|---|
-| semua lima halaman, sebelum dan sesudah | baik (maks semua ulangan 0,93 s) | baik (≤ 0,004) | baik (maks semua ulangan 24 ms) | lokal 0–152 ms (baik); satu sesi peramban dingin yang langsung mengetik: 224 ms (perlu perbaikan) (§6.1); produksi [perlu diisi setelah deploy] |
+| semua lima halaman, sebelum dan sesudah | baik (maks semua ulangan 0,93 s) | baik (≤ 0,004) | baik (maks semua ulangan 24 ms) | lokal baik: 8–48 ms untuk klik dan ketik setelah paint pertama (§6.1); produksi [perlu diisi setelah deploy] |
 
 ### 5.2 Waktu server (50 permintaan, p50 dari tiga putaran)
 
@@ -345,7 +347,7 @@ Endpoint ini jalur tulis publik tanpa autentikasi, jadi dibatasi:
 | Ancaman | Kontrol | Uji (`tests/integrasi/vitals.test.ts`) |
 |---|---|---|
 | Data pribadi atau kode sertifikat masuk log | rute dikirim sebagai **pola** (`/verifikasi/[kode]`), divalidasi dengan `z.enum(POLA_RUTE)`; tidak ada URL, IP, user agent, atau id metrik | jalur asli → 422; isi log hanya tujuh field |
-| Isi sembarang atau besar | `z.strictObject`, enum untuk nama dan rating, angka 0–600.000; body maksimal 512 byte | field asing, nilai negatif atau teks → 422; 513 byte → 413 |
+| Isi sembarang atau besar | `z.strictObject`; enum untuk nama, rating, dan rute; `navigasi` hanya token huruf kecil `^[a-z-]{1,32}$` (satu-satunya string bebas yang sampai ke log); angka 0–600.000; body maksimal 512 byte | field asing, nilai negatif atau teks, `navigasi` `Navigate <script>` atau 33 karakter → 422; 513 byte → 413 |
 | Kiriman dari situs lain | pemeriksaan `Origin` yang sama dengan seluruh API (`rute()`) | Origin lain → 403 |
 | Banjir log | maksimal 300 laporan per menit per proses, lalu 429 + `Retry-After: 60` | laporan ke-301 → 429; menit berikutnya diterima; jam mundur memulai jendela baru |
 
@@ -368,9 +370,11 @@ Analisis bundel (mentah): JS awal `/dasbor` 569,4 → 580,3 KiB (+10,9 KiB, seki
 `next/dist/compiled/web-vitals/web-vitals.js` 9,1 KiB (3,4 KiB gzip), sisanya hook Next, kode pelapor, dan pola rute
 (masing-masing 0,6 KiB). Dua permintaan beacon (1,6 KiB) terkirim selama muatan Lighthouse dan ikut terhitung di total.
 
-Kenaikan TTI di kelima halaman **tidak dapat dipisahkan** antara pelapor dan beban mesin: beban CPU awal set ini 79 %,
-set sesudah 40 %, dan Lantern menyimulasikan CPU dari durasi tugas yang terukur di trace. TBT tidak naik konsisten
-(beranda 8 → 15 ms, empat halaman lain sama atau turun). Biaya pasti yang dapat dinyatakan adalah bytenya. Perbaikan
+TTI median naik +162 s.d. +166 ms di empat halaman dan +112 ms di beranda. Kenaikan yang seragam ini kemungkinan
+sistematis, bukan derau, tetapi **penyebabnya belum dipastikan**: pelapor menambah skrip yang dievaluasi, sementara
+beban CPU awal set ini 79 % (set sesudah 40 %) dan Lantern menyimulasikan CPU dari durasi tugas yang terukur di trace.
+TBT tidak naik konsisten (beranda 8 → 15 ms, empat halaman lain sama atau turun). Biaya pasti yang dapat dinyatakan
+adalah bytenya; TTI perlu diukur ulang dengan beban mesin yang setara sebelum dijadikan klaim. Perbaikan
 `ac11009` hanya mengubah logika di komponen dan validasi yang sama; bytenya tidak diukur ulang.
 
 Ringkasan p75 per rute, jenis navigasi, dan metrik dari log: `scripts/ringkas-vitals.mjs` (baris yang bukan `web_vital` diabaikan,
@@ -394,10 +398,13 @@ setiap angka adalah satu pengamatan, bukan p75 yang bermakna (ms, CLS tanpa satu
 
 | Rute | TTFB | FCP | LCP | CLS | INP |
 |---|---|---|---|---|---|
-| `/` | 6 | 404 | **tidak terlapor** | 0 | 152 |
+| `/` | 6 | 404 | tidak terlapor\* | 0 | 152\* |
 | `/verifikasi` | 3 | 52 | 52 | 0 | – |
 | `/masuk` | 54 | 96 | 96 | 0 | 32 |
 | `/dasbor` | 12 | 52 | 52 | 0,001 | 32 |
+
+\* Artefak skrip uji: input pertama terjadi sebelum paint pertama (lihat di bawah). Dengan menunggu FCP dulu, LCP
+beranda 368–404 ms (sama dengan FCP) dan INP 48 ms.
 
 Navigasi klien dilaporkan sebagai baris terpisah (`soft-navigation`): LCP 38–227 ms untuk `/verifikasi/[kode]`,
 `/dasbor`, `/dasbor/kegiatan/[id]`, dan `/`. Ringkasan mengelompokkan per jenis navigasi, karena LCP navigasi klien
@@ -420,14 +427,28 @@ memakai isi yang ditulis tangan; yang menemukannya adalah peramban nyata.
    `/verifikasi/[kode]` dengan `navigasi: "navigate"`, padahal halaman itu tidak pernah dimuat penuh
    (`bukti/modul-14/vitals-log-sebelum-perbaikan.txt`). Rute kini diambil dari `navigationURL` milik metrik.
 
-**Keterbatasan yang belum diperbaiki: LCP muatan pertama dapat hilang.** Pada sesi yang langsung mengetik di beranda
-setelah event load lalu berpindah lewat navigasi klien, LCP muatan pertama beranda tidak terlapor di 3 dari 4 sesi
-yang diperiksa (satu di antaranya juga kehilangan TTFB). Dengan jeda 1,5 s sebelum input, ketiga sesi melaporkannya
-(`bukti/modul-14/vitals-lcp-beranda.txt`). Ketiga sesi yang kehilangan LCP memiliki FCP 404–664 ms, yang terlapor
-92–380 ms. Sampelnya terlalu kecil untuk memastikan, tetapi bila pola ini berlaku, sampel yang hilang adalah muatan
-yang lambat dan p75 LCP lapangan beranda akan terlalu optimistis. Penyebabnya di dalam pustaka belum ditelusuri.
-Deteksi di produksi: bandingkan n LCP dengan n FCP untuk baris `navigate` per rute di keluaran `ringkas-vitals.mjs`;
-selisihnya adalah LCP yang hilang.
+Penjaga regresi untuk cacat pertama: `tests/e2e/vitals.spec.ts` memuat beranda, menunggu FCP, lalu berpindah dua kali
+lewat tautan kepala situs; semua respons `/api/vitals` harus 204. Uji ini merah dengan enum lama dari `2185ec7`
+(2 dari 7 laporan 422, `bukti/modul-14/e2e-vitals-merah.txt`) dan hijau sesudahnya
+(`bukti/modul-14/e2e-vitals-hijau.txt`).
+
+**LCP beranda yang tidak terlapor ternyata artefak uji, bukan keterbatasan pelapor.** Uji terpisah
+(`bukti/modul-14/vitals-lcp-beranda.txt`, setiap sesi di peramban yang baru diluncurkan) menunjukkan penyebabnya.
+Playwright mengetik begitu event load selesai, yang di Chrome headless baru terjadi pada 85–93 ms, sebelum paint
+pertama (FCP 364–396 ms). Peramban berhenti mencatat kandidat LCP pada input pertama, jadi bila input mendahului semua
+paint tidak ada LCP yang dapat dilaporkan; interaksi itu juga menunggu frame pertama sehingga INP membengkak.
+
+| Sesi | Input pertama | LCP beranda terlapor | INP beranda |
+|---|---|---|---|
+| tanpa gerbang (3 sesi) | 85–93 ms, sebelum paint | 0 dari 3 | 144–208 ms |
+| menunggu FCP dulu (3 sesi) | setelah FCP 368–404 ms | 3 dari 3, sama dengan FCP | 48 ms |
+
+Pengguna tidak dapat mengetik di kolom yang belum tergambar. Bila di produksi n LCP jauh di bawah n FCP untuk baris
+`navigate` suatu rute (keluaran `ringkas-vitals.mjs`), hal ini perlu diperiksa lagi.
+
+INP bernilai 0 juga dilaporkan untuk halaman yang ditinggalkan tanpa interaksi sama sekali (sesi B di berkas yang
+sama). `ringkas-vitals.mjs` tidak menghitungnya dalam p75 agar tidak menarik INP ke bawah, dan mencetak jumlahnya
+terpisah.
 
 **Produksi:** [perlu diisi setelah deploy] (log `web_vital` dari server produksi dan keluaran `ringkas-vitals.mjs`).
 
@@ -478,6 +499,9 @@ Setiap optimasi adalah commit terpisah (tabel §3), jadi rollback dilakukan per 
   - Pelapor web-vital buatan AI (`2185ec7`) lolos semua uji integrasi, tetapi di Chrome nyata membuang 10 dari 24
     laporan dan mencatat sebagian pada rute yang salah (§6.1). Ditemukan oleh uji interaksi Playwright terhadap build
     produksi dan diperbaiki di `ac11009`.
+  - Kesimpulan awal bahwa LCP muatan pertama beranda dapat hilang di pelapor ternyata keliru. Penasihat menduga
+    input skrip yang mendahului paint pertama; uji dengan gerbang FCP membuktikannya (§6.1), dan angka INP 152–224 ms
+    dari sesi tanpa gerbang tidak lagi dipakai sebagai INP lokal.
   - Kenaikan LCP simulasi `/dasbor` dijelaskan dengan membaca konstanta simulator di paket Lighthouse yang terpasang
     (`TCPConnection.js`), bukan ditebak.
 - **Cara verifikasi:**
@@ -491,4 +515,4 @@ Setiap optimasi adalah commit terpisah (tabel §3), jadi rollback dilakukan per 
     jumlah stylesheet dan font di laporan Lighthouse, streaming lewat potongan respons dan status 307. Perilaku
     Lighthouse dicek di kode sumbernya.
 - **Belum diverifikasi:** angka produksi (belum ada URL produksi), tangkapan layar panel Performance (perlu dibuat
-  sendiri di DevTools), perilaku pelapor web-vital di peramban selain Chromium, dan penyebab hilangnya LCP muatan pertama beranda (§6.1).
+  sendiri di DevTools), perilaku pelapor web-vital di peramban selain Chromium, dan penyebab kenaikan TTI pada set `vitals` (§6.1).
