@@ -13,7 +13,7 @@ import { pengirimSurel } from "@/lib/surel";
 import { surelSertifikatTerbit } from "@/lib/surel/templat";
 import type { SertifikatBuat } from "@/lib/validasi/sertifikat";
 import { GalatLayanan, pastikanId, tidakDitemukan } from "./galat";
-import { hilangJadiTidakDitemukan } from "./galat-prisma";
+import { hilangJadiTidakDitemukan, kodeGalatPrisma } from "./galat-prisma";
 import { argumenHalaman, type Halaman, kursorTidakDikenal, potongHalaman } from "./halaman";
 import { keIsoTanggal } from "./kegiatan";
 import { kunciAktifUntukTanda } from "./kunci";
@@ -280,9 +280,12 @@ async function buatSertifikatBertanda(penerbit: Aktor, kegiatanId: string, data:
         select: ringkas,
       });
     } catch (galat) {
+      const kodeGalat = kodeGalatPrisma(galat);
+      // Kegiatan dihapus (tab lain) setelah pemeriksaan di atas: foreign key kegiatanId menolak INSERT. Kunci dan
+      // pengguna tidak pernah dihapus, jadi P2003 di sini berarti kegiatannya sudah tidak ada.
+      if (kodeGalat === "P2003") throw tidakDitemukan("Kegiatan");
       // Tabrakan kode 80 bit praktis mustahil, tetapi bila terjadi cukup ulangi dengan kode baru.
-      const tabrakan = galat instanceof Prisma.PrismaClientKnownRequestError && galat.code === "P2002";
-      if (!tabrakan || percobaan >= PERCOBAAN_KODE) throw galat;
+      if (kodeGalat !== "P2002" || percobaan >= PERCOBAAN_KODE) throw galat;
     }
   }
 }

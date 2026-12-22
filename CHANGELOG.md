@@ -87,7 +87,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 ### Diperbaiki
 - Galat Prisma di celah antara pemeriksaan dan penulisan tidak lagi menjadi 500 (Modul 6): P2025 → 404, P2003
   (menghapus kegiatan yang mendapat sertifikat di celah itu) → 409, P2002 (rotasi kunci bersamaan) → 409, juga pada
-  aksi rotasi di dasbor.
+  aksi rotasi di dasbor. Menerbitkan sertifikat untuk kegiatan yang terhapus sesudah diperiksa (P2003 pada INSERT) kini
+  menjadi 404 "Kegiatan tidak ditemukan", bukan 500.
 - CI gagal pada lint karena skrip bukti Modul 6 ikut diperiksa; `docs/praktikum/bukti/**` kini dikecualikan dari ESLint.
 - `/api/health` menjawab 503 dalam 2 detik bila basis data tidak menjawab sama sekali. Sebelumnya pemeriksaan itu
   menggantung saat host basis data hilang dari jaringan, sehingga probe HEALTHCHECK Docker habis waktu (job container CI).

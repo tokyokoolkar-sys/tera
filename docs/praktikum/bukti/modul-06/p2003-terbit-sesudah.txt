@@ -1,0 +1,8 @@
+$ npx vitest run --project integrasi tests/integrasi/transaksi.test.ts   # sesudah: P2003 saat INSERT → TIDAK_DITEMUKAN
+npm notice run tera@0.3.0 npx
+npm notice run vitest run --project integrasi tests/integrasi/transaksi.test.ts
+ RUN  v5.1.2 <repo>
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  21:21:47
+   Duration  5.38s (tests 71%, transform 12%, setup 8%, import 8%)

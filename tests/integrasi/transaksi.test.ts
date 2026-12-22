@@ -52,6 +52,18 @@ describe("ON DELETE RESTRICT", () => {
 });
 
 describe("baris hilang di tengah jalan (P2025)", () => {
+  it("kegiatan dihapus dari tab lain saat sertifikat diterbitkan → TIDAK_DITEMUKAN, bukan P2003 mentah", async () => {
+    const andi = await buatPengguna("Andi Pratama", "PENERBIT");
+    const k = await buatKegiatanUji(andi);
+    // Pemeriksaan kepemilikan menemukan kegiatan; kegiatan (tanpa sertifikat) dihapus tepat sebelum INSERT.
+    sisipkanSetelahBaca(db.kegiatan, () => db.kegiatan.delete({ where: { id: k.id } }));
+
+    await expect(terbitkanSertifikat(andi, k.id, CITRA, { beritahu: false })).rejects.toMatchObject({
+      jenis: "TIDAK_DITEMUKAN",
+    });
+    expect(await db.sertifikat.count({ where: { kegiatanId: k.id } })).toBe(0);
+  });
+
   it("kegiatan dihapus dari tab lain saat formulir ubah dikirim → TIDAK_DITEMUKAN", async () => {
     const andi = await buatPengguna("Andi Pratama", "PENERBIT");
     const k = await buatKegiatanUji(andi);

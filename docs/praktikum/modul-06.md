@@ -282,7 +282,7 @@ syaratnya dibuktikan di bawah.
 | Kegiatan | Baca: `/dasbor`, `/dasbor/kegiatan/{id}`, `GET /api/v1/kegiatan[/{id}]` | `findMany`, `findFirst({ id, penerbitId })` | `null` (tidak ada atau milik penerbit lain) → 404; id bukan UUID → 404, tidak diteruskan ke PostgreSQL |
 | Kegiatan | Ubah: `/dasbor/kegiatan/{id}/ubah`, `PATCH /api/v1/kegiatan/{id}` | `findFirst` lalu `kegiatan.update` | Tanggal selesai < mulai → VALIDASI; **P2025** → 404 |
 | Kegiatan | Hapus: tombol di `/dasbor/kegiatan/{id}`, `DELETE /api/v1/kegiatan/{id}` | `findFirst` (dengan `_count`) lalu `kegiatan.delete` | Masih punya sertifikat → 409; **P2003** (RESTRICT) → 409; **P2025** → 404 |
-| Sertifikat | Terbitkan: formulir di `/dasbor/kegiatan/{id}`, `POST /api/v1/kegiatan/{id}/sertifikat` | `sertifikat.create` | **P2002** pada `kode` → ulangi dengan kode baru (maks. 3) |
+| Sertifikat | Terbitkan: formulir di `/dasbor/kegiatan/{id}`, `POST /api/v1/kegiatan/{id}/sertifikat` | `findFirst` kegiatan lalu `sertifikat.create` | **P2002** pada `kode` → coba lagi dengan kode baru (maks. 3 percobaan); **P2003** (kegiatan terhapus sebelum INSERT) → 404 |
 | Sertifikat | Koreksi, cabut: `/dasbor/sertifikat/{id}`, `PATCH`, `POST .../cabut` | `findFirst` lalu `sertifikat.update` | Sudah dicabut → 409; **P2025** → 404 |
 | Sertifikat | Hapus: `/dasbor/sertifikat/{id}`, `DELETE /api/v1/sertifikat/{id}` | `findFirst` lalu `sertifikat.delete` | **P2025** → 404 |
 | KunciTanda | Rotasi: `/dasbor/kunci`, `POST /api/v1/kunci/rotasi` | `$transaction(updateMany + create)` | **P2002** (indeks unik parsial) → 409, seluruh transaksi dibatalkan |
@@ -294,7 +294,9 @@ misalnya dihapus dari tab lain atau mendapat sertifikat baru. Sebelum commit `af
 sampai ke pengguna sebagai 500. Kini [`src/lib/layanan/galat-prisma.ts`](../../src/lib/layanan/galat-prisma.ts)
 menerjemahkannya:
 - P2025 menjadi TIDAK_DITEMUKAN (404, atau pesan formulir);
-- P2003 dan P2002 menjadi KONFLIK (409).
+- P2003 saat DELETE kegiatan, dan P2002 pada rotasi kunci, menjadi KONFLIK (409);
+- P2003 saat INSERT sertifikat (kegiatannya terhapus sesudah diperiksa) menjadi TIDAK_DITEMUKAN (404). Jalur ini terlewat
+  di `afd2e89` dan baru ditutup sesudah dokumen ini pertama ditulis (skenario 15, §7).
 
 Celah itu diuji secara pasti di [`tests/integrasi/transaksi.test.ts`](../../tests/integrasi/transaksi.test.ts). Uji
 itu menyisipkan perubahan tepat setelah `findFirst` membaca dan sebelum layanan menulis (§6).
@@ -395,9 +397,11 @@ Uji otomatis berjalan pada `tera_test`: `npm test` 19 berkas, 227 uji lulus (22 
 | 12 | Rotasi dengan transaksi, langkah 2 gagal | Seluruhnya dibatalkan | Kunci lama tetap AKTIF, tidak ada kunci baru (SQL dan aplikasi) | sama | `psql-demo.txt` §3, `transaksi.test.ts` | ✓ |
 | 13 | Menyisipkan kunci AKTIF kedua | Ditolak indeks unik parsial | `duplicate key value violates unique constraint "kunci_tanda_satu_aktif_per_pemilik"` | sama | `psql-demo.txt` §4 | ✓ |
 | 14 | Empat rotasi bersamaan | Penolakan berupa KONFLIK; tepat satu AKTIF | Sesuai harapan; di UI tertangkap pada percobaan ke-7 | **gagal**: P2002 mentah (500 / error boundary) | `transaksi.test.ts`, `form-rotasi-bersamaan.png` | ✓ |
+| 15 | Kegiatan terhapus di antara pemeriksaan kepemilikan dan INSERT sertifikat | TIDAK_DITEMUKAN (404), tidak ada sertifikat | TIDAK_DITEMUKAN, 0 sertifikat | **gagal**: P2003 mentah (500), juga sesudah `afd2e89` | [`p2003-terbit-sebelum.txt`](bukti/modul-06/p2003-terbit-sebelum.txt), [`-sesudah.txt`](bukti/modul-06/p2003-terbit-sesudah.txt) | ✓ |
 
-**Kelulusan: 14 dari 14 (100%).** Pada layanan sebelum `afd2e89`: 11 dari 14 (78,6%). Tiga skenario yang gagal semuanya
-berasal dari celah antara pemeriksaan dan penulisan.
+**Kelulusan: 15 dari 15 (100%).** Pada layanan sebelum `afd2e89`: 11 dari 15 (73,3%). Keempat skenario yang gagal
+berasal dari celah antara pemeriksaan dan penulisan. Skenario 15 ditambahkan kemudian; sesudah perbaikannya,
+`npm test` 20 berkas, 241 uji lulus, dan E2E 21/21.
 
 ## 7. Kendala dan Penyelesaian
 
@@ -405,6 +409,11 @@ berasal dari celah antara pemeriksaan dan penulisan.
   Uji ditulis lebih dulu dan gagal pada kode lama (4 gagal, 2 lulus). Pemetaan di `galat-prisma.ts` kemudian membuat
   keenamnya lulus. Aksi rotasi kunci juga belum menangkap galat layanan, sehingga konflik jatuh ke error boundary;
   kini aksi itu mengembalikannya ke formulir.
+- **Satu jalur P2003 terlewat.** Pemetaan pertama hanya menangani P2003 pada DELETE kegiatan. Pemeriksaan ulang draf
+  Tugas Pendahuluan Modul 7 terhadap kode menemukan arah sebaliknya: kegiatan dihapus tepat sebelum sertifikat
+  disisipkan, sehingga foreign key menolak INSERT dan pengguna mendapat 500. Uji skenario 15 ditulis lebih dulu dan gagal
+  dengan `P2003` mentah; `buatSertifikatBertanda` kini menerjemahkannya menjadi "Kegiatan tidak ditemukan". Kunci dan
+  pengguna tidak pernah dihapus, jadi P2003 pada INSERT itu hanya dapat berasal dari kegiatan.
 - **Celah yang bergantung pada waktu sulit diuji.** Benturan dua tab hanya tertangkap sekali dalam tujuh percobaan.
   Uji otomatis karena itu tidak mengandalkan waktu: `findFirst` dibungkus agar perubahan (hapus atau terbitkan)
   terjadi tepat setelah pembacaan.
@@ -421,4 +430,4 @@ berasal dari celah antara pemeriksaan dan penulisan.
 
 | Alat | Perintah utama | Bagian yang digunakan | Cara memverifikasi |
 |---|---|---|---|
-| Claude Code (Claude Opus 5.5) | Permintaan pengguna (asli, bahasa Inggris): "Write it for all modul please, and draft the tugas pendahuluan" | `galat-prisma.ts` dan pemakaiannya di layanan, aksi rotasi, `transaksi.test.ts`, skrip `demo.sql` dan `tangkap-form.cjs`, teks dokumen ini. Skema, migrasi, dan seed dibuat pada milestone sebelumnya (lihat `AI_LOG.md`). | Uji baru dijalankan pada layanan lama (4 gagal) dan baru (6 lulus); `npm test` 227/227; E2E 21/21. Setiap keluaran di dokumen ini disalin dari berkas bukti hasil run hari ini, setelah penyamaran id. Tiga tangkapan layar dibuka dan diperiksa isinya. Klaim "seed gagal tanpa kondisi react-server" dibuktikan dengan menjalankannya, bukan dari dokumentasi. |
+| Claude Code (Claude Opus 5.5) | Permintaan pengguna (asli, bahasa Inggris): "Write it for all modul please, and draft the tugas pendahuluan" | `galat-prisma.ts` dan pemakaiannya di layanan, aksi rotasi, `transaksi.test.ts`, skrip `demo.sql` dan `tangkap-form.cjs`, teks dokumen ini. Skema, migrasi, dan seed dibuat pada milestone sebelumnya (lihat `AI_LOG.md`). | Uji baru dijalankan pada layanan lama (4 gagal) dan baru (6 lulus); `npm test` 227/227; E2E 21/21. Setiap keluaran di dokumen ini disalin dari berkas bukti hasil run hari ini, setelah penyamaran id. Tiga tangkapan layar dibuka dan diperiksa isinya. Klaim "seed gagal tanpa kondisi react-server" dibuktikan dengan menjalankannya, bukan dari dokumentasi. Jalur P2003 pada INSERT (skenario 15) dilaporkan subagen yang mencocokkan draf Tugas Pendahuluan dengan kode; laporan itu diperiksa dengan membaca `buatSertifikatBertanda` dan dengan uji yang gagal sebelum perbaikan. |

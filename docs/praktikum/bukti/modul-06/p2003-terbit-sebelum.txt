@@ -1,0 +1,66 @@
+$ git rev-parse --short HEAD   # layanan belum menangkap P2003 saat INSERT
+03f2245
+$ npx vitest run --project integrasi tests/integrasi/transaksi.test.ts
+npm notice run tera@0.3.0 npx
+npm notice run vitest run --project integrasi tests/integrasi/transaksi.test.ts
+ RUN  v5.1.2 <repo>
+prisma:error 
+Invalid `db.sertifikat.create()` invocation in
+<repo>/src/lib/layanan/sertifikat.ts:267:34
+  264   penerbit: { id: penerbit.id, nama: penerbit.nama },
+  265 });
+  266 try {
+→ 267   return await db.sertifikat.create(
+Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`
+ ❯ |integrasi| tests/integrasi/transaksi.test.ts (7 tests | 1 failed) 402ms
+   ❯ baris hilang di tengah jalan (P2025) (3)
+     × kegiatan dihapus dari tab lain saat sertifikat diterbitkan → TIDAK_DITEMUKAN, bukan P2003 mentah 37ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |integrasi| tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > kegiatan dihapus dari tab lain saat sertifikat diterbitkan → TIDAK_DITEMUKAN, bukan P2003 mentah
+AssertionError: expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'TIDAK_DITEMUKAN' }
+(6 matching properties omitted from actual)
+- Expected
++ Received
+- {
+-   "jenis": "TIDAK_DITEMUKAN",
++ PrismaClientKnownRequestError {
++   "message": "
++ Invalid `db.sertifikat.create()` invocation in
++ <repo>/src/lib/layanan/sertifikat.ts:267:34
++
++   264   penerbit: { id: penerbit.id, nama: penerbit.nama },
++   265 });
++   266 try {
++ → 267   return await db.sertifikat.create(
++ Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`",
++   "code": "P2003",
++   "meta": {
++     "driverAdapterError": DriverAdapterError {
++       "message": "ForeignKeyConstraintViolation",
++       "cause": {
++         "constraint": {
++           "index": "sertifikat_kegiatanId_fkey",
++         },
++         "kind": "ForeignKeyConstraintViolation",
++         "originalCode": "23503",
++         "originalMessage": "insert or update on table \"sertifikat\" violates foreign key constraint \"sertifikat_kegiatanId_fkey\"",
++       },
++       "name": "DriverAdapterError",
++     },
++     "modelName": "Sertifikat",
++   },
++   "clientVersion": "7.10.1",
++   "name": "PrismaClientKnownRequestError",
+  }
+ ❯ tests/integrasi/transaksi.test.ts:61:78
+     59|     sisipkanSetelahBaca(db.kegiatan, () => db.kegiatan.delete({ where:…
+     60|
+     61|     await expect(terbitkanSertifikat(andi, k.id, CITRA, { beritahu: fa…
+       |                                                                              ^
+     62|       jenis: "TIDAK_DITEMUKAN",
+     63|     });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  21:21:23
+   Duration  5.33s (tests 75%, import 9%, setup 9%, transform 7%)
