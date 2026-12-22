@@ -19,10 +19,11 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 
 ### Diperbaiki
 - `/dasbor` dan `/dasbor/kegiatan/[id]` milik penerbit tidak lagi lebih lebar dari layar ponsel. Pada lebar 360
-  dan 390 px kedua halaman tampil 596 px karena bagian grid melebar mengikuti tabel sertifikat
-  (`min-w-[36rem]`); kini bagian grid diberi `min-w-0` sehingga tabel menggulir di dalam kotaknya sendiri.
-  Diperiksa ulang pada 13 halaman di 360, 390, dan 1280 px: tidak ada yang melebar, dan tata letak dua kolom di
-  desktop tetap.
+  dan 390 px kedua halaman tampil 596 px karena bagian grid melebar mengikuti tabel sertifikat; kini bagian grid
+  diberi `min-w-0` sehingga tabel menggulir di dalam kotaknya sendiri. Lebar minimum tabel sertifikat diturunkan
+  dari 36rem ke 34rem agar kolom status tidak terpotong di 1024 px, tempat kolom tabel hanya 562 px. Diperiksa
+  ulang pada 13 halaman di 360, 390, 768, 1024, dan 1280 px: tidak ada halaman yang melebar, dan tabel hanya
+  menggulir di lebar ponsel.
 
 ## [0.3.0] — 2026-12-18
 

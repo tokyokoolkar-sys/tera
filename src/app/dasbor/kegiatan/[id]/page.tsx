@@ -44,7 +44,7 @@ export default async function DetailKegiatan({ params, searchParams }: PageProps
       </div>
       {kegiatan.deskripsi ? <p className="mt-6 max-w-3xl whitespace-pre-line">{kegiatan.deskripsi}</p> : null}
 
-      {/* min-w-0: anak grid tidak boleh melebar mengikuti tabel (min-w-[36rem]); tabel menggulir di wadahnya sendiri. */}
+      {/* min-w-0: anak grid tidak boleh melebar mengikuti lebar minimum tabel; tabel menggulir di wadahnya sendiri. */}
       <div className="mt-12 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
         <section aria-labelledby="sertifikat-kegiatan" className="min-w-0">
           <h2 id="sertifikat-kegiatan" className="font-serif text-2xl">

@@ -25,7 +25,7 @@ export function TabelSertifikat({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[36rem] text-left text-sm">
+      <table className="w-full min-w-[34rem] text-left text-sm">
         <thead>
           <tr className="border-b border-ink/70 font-mono text-xs uppercase tracking-wider text-muted">
             <th scope="col" className="py-3 pr-3 font-normal">

@@ -73,7 +73,7 @@ async function DasborPenerbit({ aktor }: { aktor: Aktor }) {
         </div>
       </dl>
 
-      {/* min-w-0: anak grid tidak boleh melebar mengikuti tabel (min-w-[36rem]); tabel menggulir di wadahnya sendiri. */}
+      {/* min-w-0: anak grid tidak boleh melebar mengikuti lebar minimum tabel; tabel menggulir di wadahnya sendiri. */}
       <div className="mt-12 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
         <section aria-labelledby="daftar-sertifikat" className="min-w-0">
           <h2 id="daftar-sertifikat" className="font-serif text-2xl">
