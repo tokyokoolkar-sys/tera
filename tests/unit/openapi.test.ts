@@ -75,7 +75,7 @@ describe("keterlacakan OpenAPI ↔ Route Handler", () => {
     const kode = readFileSync("src/lib/api/masalah.ts", "utf8");
     const jenis = [...kode.matchAll(/^\s+"?([a-z-]+)"?: \{ status: \d{3}/gm)].map((m) => m[1]);
     const dokumen = readFileSync("docs/api/masalah.md", "utf8");
-    expect(jenis.length).toBe(11);
+    expect(jenis.length).toBe(12);
     expect(jenis.filter((j) => !dokumen.includes(`\n## ${j}\n`))).toEqual([]);
   });
 });

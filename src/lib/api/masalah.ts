@@ -14,6 +14,7 @@ export const JENIS_MASALAH = {
   "terlalu-besar": { status: 413, judul: "Isi permintaan terlalu besar" },
   "media-tidak-didukung": { status: 415, judul: "Jenis media tidak didukung" },
   validasi: { status: 422, judul: "Data tidak valid" },
+  "terlalu-banyak": { status: 429, judul: "Terlalu banyak permintaan" },
   "galat-server": { status: 500, judul: "Galat server" },
   "layanan-eksternal": { status: 502, judul: "Layanan eksternal gagal" },
 } as const;

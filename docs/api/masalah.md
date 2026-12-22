@@ -74,6 +74,11 @@ panjang salah, tanggal selesai sebelum tanggal mulai, waktu dugaan bocor di masa
 yang tidak dikenal (misalnya `penerbitId` atau `status` yang disisipkan klien). Daftar per field ada di
 anggota `errors`.
 
+## terlalu-banyak
+
+**429 Terlalu banyak permintaan.** Saat ini hanya dipakai `POST /api/vitals` (laporan web-vital dari peramban):
+lebih dari 300 laporan per menit per proses server. Header `Retry-After` memberi jeda dalam detik.
+
 ## galat-server
 
 **500 Galat server.** Kesalahan tak terduga. Respons hanya berisi pesan umum; rincian dicatat di log

@@ -110,13 +110,17 @@ export function daftarGalat(galat: z.ZodError): GalatField[] {
 
 export const UKURAN_JSON_MAKS = 16 * 1024;
 
-/** Membaca body JSON dengan batas ukuran, lalu memvalidasinya dengan skema Zod. */
-export async function bacaJson<S extends z.ZodType>(request: Request, skema: S): Promise<z.output<S>> {
+/** Membaca body JSON dengan batas ukuran (bawaan 16 KB), lalu memvalidasinya dengan skema Zod. */
+export async function bacaJson<S extends z.ZodType>(
+  request: Request,
+  skema: S,
+  maks: number = UKURAN_JSON_MAKS,
+): Promise<z.output<S>> {
   const jenis = request.headers.get("content-type") ?? "";
   if (!/^application\/(.+\+)?json\b/i.test(jenis)) {
     throw new GalatMasukan("media-tidak-didukung", "Kirim body sebagai application/json.");
   }
-  const teks = await bacaTeks(request, UKURAN_JSON_MAKS);
+  const teks = await bacaTeks(request, maks);
   let data: unknown;
   try {
     data = JSON.parse(teks);

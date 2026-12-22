@@ -5,7 +5,7 @@ info:
   summary: Penerbitan sertifikat kegiatan bertanda tangan Ed25519 dan verifikasi publiknya.
   description: |
     API REST Tera v0.3. Seluruh endpoint berada di bawah `/api/v1`, kecuali pemeriksaan kesehatan
-    `/api/health` dan autentikasi Better Auth di `/api/auth/*` (didokumentasikan oleh Better Auth, tidak di sini).
+    `/api/health`, laporan web-vital `/api/vitals`, dan autentikasi Better Auth di `/api/auth/*` (didokumentasikan oleh Better Auth, tidak di sini).
 
     **Autentikasi.** Endpoint bertanda `cookieSesi` membutuhkan cookie sesi Better Auth yang didapat dari
     `POST /api/auth/sign-in/email`. Cookie bersifat httpOnly dan SameSite=Lax; di HTTPS namanya diberi
@@ -41,7 +41,7 @@ tags:
   - name: Kunci
     description: Registri kunci publik Ed25519 dan siklus hidup kunci penanda tangan.
   - name: Sistem
-    description: Pemeriksaan kesehatan layanan.
+    description: Pemeriksaan kesehatan layanan dan laporan web-vital dari peramban.
 
 paths:
   /api/health:
@@ -62,6 +62,35 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Kesehatan" }
               example: { status: galat, basisData: tidak-terjangkau }
+
+  /api/vitals:
+    post:
+      tags: [Sistem]
+      operationId: laporVital
+      summary: Laporan satu metrik web-vital dari peramban
+      description: |
+        Dikirim oleh komponen `LaporVitals` (`navigator.sendBeacon`) untuk TTFB, FCP, LCP, CLS, dan INP.
+        Tanpa autentikasi. Body maksimum 512 byte. Rute dikirim sebagai pola App Router, bukan jalur asli.
+        Server mencatat satu baris log `web_vital` dan tidak menyimpan apa pun di basis data.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LaporanVital" }
+            example: { nama: LCP, nilai: 182.4, rating: good, rute: "/verifikasi/[kode]", navigasi: navigate }
+      responses:
+        "204": { description: Laporan dicatat. }
+        "403": { $ref: "#/components/responses/AsalDitolak" }
+        "413": { $ref: "#/components/responses/TerlaluBesar" }
+        "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+        "422": { $ref: "#/components/responses/Validasi" }
+        "429":
+          description: Lebih dari 300 laporan per menit per proses server; header `Retry-After` dalam detik.
+          headers:
+            Retry-After: { schema: { type: integer }, description: Jeda dalam detik sebelum mencoba lagi. }
+          content:
+            application/problem+json:
+              schema: { $ref: "#/components/schemas/Masalah" }
 
   /api/v1/kegiatan:
     get:
@@ -635,6 +664,33 @@ components:
       properties:
         status: { type: string, enum: [ok, galat] }
         basisData: { type: string, enum: [ok, tidak-terjangkau] }
+
+    LaporanVital:
+      type: object
+      additionalProperties: false
+      required: [nama, nilai, rating, rute]
+      properties:
+        nama: { type: string, enum: [TTFB, FCP, LCP, CLS, INP] }
+        nilai: { type: number, minimum: 0, maximum: 600000, description: Milidetik, kecuali CLS (tanpa satuan). }
+        rating: { type: string, enum: [good, needs-improvement, poor] }
+        rute:
+          type: string
+          enum:
+            - "/"
+            - "/verifikasi"
+            - "/verifikasi/[kode]"
+            - "/masuk"
+            - "/daftar"
+            - "/dasbor"
+            - "/dasbor/kunci"
+            - "/dasbor/kegiatan/baru"
+            - "/dasbor/kegiatan/[id]"
+            - "/dasbor/kegiatan/[id]/ubah"
+            - "/dasbor/sertifikat/[id]"
+            - lainnya
+        navigasi:
+          type: string
+          enum: [navigate, reload, back-forward, back-forward-cache, prerender, restore]
 
     Kategori:
       type: string
