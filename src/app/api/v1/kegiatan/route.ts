@@ -1,13 +1,14 @@
 import { kegiatanDto } from "@/lib/api/dto";
-import { json } from "@/lib/api/masalah";
-import { bacaJson, rute } from "@/lib/api/rute";
-import { buatKegiatan, daftarKegiatan } from "@/lib/layanan/kegiatan";
+import { json, jsonHalaman } from "@/lib/api/masalah";
+import { bacaJson, bacaKueri, rute } from "@/lib/api/rute";
+import { buatKegiatan, halamanKegiatan } from "@/lib/layanan/kegiatan";
+import { halamanSchema } from "@/lib/validasi/halaman";
 import { kegiatanBuatSchema } from "@/lib/validasi/kegiatan";
 
-/** Daftar kegiatan milik penerbit yang masuk. */
-export const GET = rute("penerbit", async ({ aktor }) => {
-  const daftar = await daftarKegiatan(aktor.id);
-  return json({ data: daftar.map(kegiatanDto) });
+/** Daftar kegiatan milik penerbit yang masuk, per halaman (?batas=, ?setelah=). */
+export const GET = rute("penerbit", async ({ request, aktor }) => {
+  const hasil = await halamanKegiatan(aktor.id, bacaKueri(request, halamanSchema));
+  return jsonHalaman(request, { data: hasil.data.map(kegiatanDto), berikutnya: hasil.berikutnya });
 });
 
 /** Membuat kegiatan baru. 201 + Location. */

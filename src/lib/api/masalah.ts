@@ -47,6 +47,17 @@ export function masalah(
   });
 }
 
+/**
+ * Satu halaman daftar: `{ data, berikutnya }`, ditambah header Link rel="next" (RFC 8288) bila masih ada halaman.
+ * URI di Link relatif terhadap permintaan dan mempertahankan parameter lain (mis. `cari`).
+ */
+export function jsonHalaman(request: Request, hasil: { data: unknown[]; berikutnya: string | null }): Response {
+  if (!hasil.berikutnya) return json(hasil);
+  const url = new URL(request.url);
+  url.searchParams.set("setelah", hasil.berikutnya);
+  return json(hasil, { header: { Link: `<${url.pathname}${url.search}>; rel="next"` } });
+}
+
 export function json(data: unknown, init: { status?: number; header?: Record<string, string> } = {}): Response {
   return new Response(JSON.stringify(data), {
     status: init.status ?? 200,

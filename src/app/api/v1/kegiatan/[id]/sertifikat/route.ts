@@ -1,17 +1,18 @@
 import { sertifikatDto } from "@/lib/api/dto";
-import { json } from "@/lib/api/masalah";
-import { bacaJson, rute } from "@/lib/api/rute";
+import { json, jsonHalaman } from "@/lib/api/masalah";
+import { bacaJson, bacaKueri, rute } from "@/lib/api/rute";
 import { ambilKegiatan } from "@/lib/layanan/kegiatan";
-import { daftarSertifikat, terbitkanSertifikat } from "@/lib/layanan/sertifikat";
+import { halamanSertifikat, terbitkanSertifikat } from "@/lib/layanan/sertifikat";
+import { halamanSchema } from "@/lib/validasi/halaman";
 import { sertifikatBuatSchema } from "@/lib/validasi/sertifikat";
 
 type P = { id: string };
 
-/** Sertifikat dalam satu kegiatan milik penerbit. */
-export const GET = rute<P>("penerbit", async ({ aktor, params }) => {
+/** Sertifikat dalam satu kegiatan milik penerbit, per halaman (?batas=, ?setelah=). */
+export const GET = rute<P>("penerbit", async ({ request, aktor, params }) => {
   const kegiatan = await ambilKegiatan(aktor.id, params.id);
-  const daftar = await daftarSertifikat(aktor, kegiatan.id);
-  return json({ data: daftar.map((s) => sertifikatDto(s, true)) });
+  const hasil = await halamanSertifikat(aktor, bacaKueri(request, halamanSchema), { kegiatanId: kegiatan.id });
+  return jsonHalaman(request, { data: hasil.data.map((s) => sertifikatDto(s, true)), berikutnya: hasil.berikutnya });
 });
 
 /**

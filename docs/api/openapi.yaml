@@ -98,20 +98,20 @@ paths:
       operationId: daftarKegiatan
       summary: Daftar kegiatan milik penerbit yang masuk
       security: [{ cookieSesi: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Batas"
+        - $ref: "#/components/parameters/Setelah"
       responses:
         "200":
-          description: Kegiatan milik penerbit, diurutkan dari tanggal mulai terbaru.
+          description: Satu halaman kegiatan milik penerbit, diurutkan dari tanggal mulai terbaru (lalu id).
+          headers:
+            Link: { $ref: "#/components/headers/LinkBerikutnya" }
           content:
             application/json:
-              schema:
-                type: object
-                required: [data]
-                properties:
-                  data:
-                    type: array
-                    items: { $ref: "#/components/schemas/Kegiatan" }
+              schema: { $ref: "#/components/schemas/DaftarKegiatan" }
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "403": { $ref: "#/components/responses/Dilarang" }
+        "422": { $ref: "#/components/responses/Validasi" }
     post:
       tags: [Kegiatan]
       operationId: buatKegiatan
@@ -208,15 +208,21 @@ paths:
       operationId: daftarSertifikatKegiatan
       summary: Sertifikat dalam satu kegiatan milik penerbit
       security: [{ cookieSesi: [] }]
+      parameters:
+        - $ref: "#/components/parameters/Batas"
+        - $ref: "#/components/parameters/Setelah"
       responses:
         "200":
-          description: Sertifikat kegiatan, terbaru lebih dulu.
+          description: Satu halaman sertifikat kegiatan, terbaru lebih dulu (lalu id).
+          headers:
+            Link: { $ref: "#/components/headers/LinkBerikutnya" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DaftarSertifikat" }
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "403": { $ref: "#/components/responses/Dilarang" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "422": { $ref: "#/components/responses/Validasi" }
     post:
       tags: [Sertifikat]
       operationId: terbitkanSertifikat
@@ -268,9 +274,13 @@ paths:
           required: false
           description: Bagian nama penerima, tidak peka huruf besar-kecil. Kosong berarti tanpa saringan.
           schema: { type: string, maxLength: 100 }
+        - $ref: "#/components/parameters/Batas"
+        - $ref: "#/components/parameters/Setelah"
       responses:
         "200":
-          description: Daftar sertifikat.
+          description: Satu halaman sertifikat, terbaru lebih dulu (lalu id).
+          headers:
+            Link: { $ref: "#/components/headers/LinkBerikutnya" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/DaftarSertifikat" }
@@ -550,6 +560,27 @@ components:
       required: true
       description: UUID sertifikat. Nilai yang bukan UUID dijawab 404.
       schema: { type: string, format: uuid }
+    Batas:
+      name: batas
+      in: query
+      required: false
+      description: Jumlah baris per halaman. Di luar 1–100 atau bukan bilangan bulat dijawab 422.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    Setelah:
+      name: setelah
+      in: query
+      required: false
+      description: |
+        Kursor: nilai `berikutnya` dari halaman sebelumnya (id baris terakhirnya). Id yang bukan UUID, tidak ada,
+        atau tidak termasuk daftar yang sama (akun lain, `cari` lain) dijawab 422 pada field `setelah`.
+      schema: { type: string, format: uuid }
+
+  headers:
+    LinkBerikutnya:
+      description: |
+        Hanya ada bila masih ada halaman berikutnya (RFC 8288). URI relatif terhadap permintaan dan mempertahankan
+        parameter lain, mis. `</api/v1/sertifikat?cari=dewi&batas=2&setelah=…>; rel="next"`.
+      schema: { type: string }
 
   responses:
     PermintaanTidakSah:
@@ -826,11 +857,24 @@ components:
             tandaTangan: { type: string, description: Tanda tangan Ed25519 64 byte, base64url. }
     DaftarSertifikat:
       type: object
-      required: [data]
+      required: [data, berikutnya]
       properties:
         data:
           type: array
           items: { $ref: "#/components/schemas/Sertifikat" }
+        berikutnya: { $ref: "#/components/schemas/KursorBerikutnya" }
+    DaftarKegiatan:
+      type: object
+      required: [data, berikutnya]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Kegiatan" }
+        berikutnya: { $ref: "#/components/schemas/KursorBerikutnya" }
+    KursorBerikutnya:
+      type: [string, "null"]
+      format: uuid
+      description: Nilai untuk parameter `setelah` pada halaman berikutnya; `null` bila ini halaman terakhir.
 
     BerkasTera:
       type: object

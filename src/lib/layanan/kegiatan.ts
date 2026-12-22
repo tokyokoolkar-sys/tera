@@ -1,9 +1,11 @@
 import "server-only";
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { StatusSertifikat } from "@/lib/domain";
 import type { KegiatanBuat, KegiatanUbah } from "@/lib/validasi/kegiatan";
 import { GalatLayanan, pastikanId, tidakDitemukan } from "./galat";
 import { hilangJadiTidakDitemukan, kodeGalatPrisma } from "./galat-prisma";
+import { argumenHalaman, type Halaman, kursorTidakDikenal, potongHalaman } from "./halaman";
 
 // Setiap kueri menyertakan penerbitId milik aktor. Kegiatan milik penerbit lain tidak dapat
 // dibedakan dari kegiatan yang tidak ada (keduanya TIDAK_DITEMUKAN → 404).
@@ -31,6 +33,24 @@ const ringkas = {
 
 export async function daftarKegiatan(penerbitId: string) {
   return db.kegiatan.findMany({ where: { penerbitId }, orderBy: { tanggalMulai: "desc" }, select: ringkas });
+}
+
+// id sebagai pemecah seri: kursor butuh urutan total, sedangkan banyak kegiatan dapat bertanggal mulai sama.
+const URUTAN_HALAMAN: Prisma.KegiatanOrderByWithRelationInput[] = [{ tanggalMulai: "desc" }, { id: "desc" }];
+
+/** Satu halaman daftar kegiatan untuk API (GET /api/v1/kegiatan). */
+export async function halamanKegiatan(penerbitId: string, halaman: Halaman) {
+  const where = { penerbitId };
+  if (halaman.setelah && (await db.kegiatan.count({ where: { ...where, id: halaman.setelah } })) === 0) {
+    throw kursorTidakDikenal();
+  }
+  const baris = await db.kegiatan.findMany({
+    where,
+    orderBy: URUTAN_HALAMAN,
+    select: ringkas,
+    ...argumenHalaman(halaman),
+  });
+  return potongHalaman(baris, halaman.batas);
 }
 
 export async function ambilKegiatan(penerbitId: string, id: string) {

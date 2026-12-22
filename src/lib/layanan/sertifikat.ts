@@ -14,6 +14,7 @@ import { surelSertifikatTerbit } from "@/lib/surel/templat";
 import type { SertifikatBuat } from "@/lib/validasi/sertifikat";
 import { GalatLayanan, pastikanId, tidakDitemukan } from "./galat";
 import { hilangJadiTidakDitemukan } from "./galat-prisma";
+import { argumenHalaman, type Halaman, kursorTidakDikenal, potongHalaman } from "./halaman";
 import { keIsoTanggal } from "./kegiatan";
 import { kunciAktifUntukTanda } from "./kunci";
 import { dekripsiEmail, enkripsiEmail, indeksEmail } from "./rahasia";
@@ -56,20 +57,46 @@ export function bolehAkses(
   return aktor.emailTerverifikasi && sertifikat.emailIndeks === indeksEmail(aktor.email);
 }
 
+function filterDaftar(aktor: Aktor, kegiatanId?: string, cari?: string): Prisma.SertifikatWhereInput {
+  return {
+    AND: [
+      filterAkses(aktor),
+      kegiatanId ? { kegiatanId: pastikanId(kegiatanId, "Kegiatan") } : {},
+      // Kata kunci dikirim Prisma sebagai parameter terikat, tidak pernah disambung ke teks SQL
+      // (OWASP A05; bukti di tests/integrasi/sertifikat-cari.test.ts dan docs/praktikum/modul-11.md).
+      cari ? { namaPenerima: { contains: cari, mode: "insensitive" } } : {},
+    ],
+  };
+}
+
 export async function daftarSertifikat(aktor: Aktor, kegiatanId?: string, cari?: string) {
   return db.sertifikat.findMany({
-    where: {
-      AND: [
-        filterAkses(aktor),
-        kegiatanId ? { kegiatanId: pastikanId(kegiatanId, "Kegiatan") } : {},
-        // Kata kunci dikirim Prisma sebagai parameter terikat, tidak pernah disambung ke teks SQL
-        // (OWASP A05; bukti di tests/integrasi/sertifikat-cari.test.ts dan docs/praktikum/modul-11.md).
-        cari ? { namaPenerima: { contains: cari, mode: "insensitive" } } : {},
-      ],
-    },
+    where: filterDaftar(aktor, kegiatanId, cari),
     orderBy: { diterbitkanPada: "desc" },
     select: ringkas,
   });
+}
+
+// id sebagai pemecah seri: kursor butuh urutan total, sedangkan waktu terbit dapat sama sampai milidetik.
+const URUTAN_HALAMAN: Prisma.SertifikatOrderByWithRelationInput[] = [{ diterbitkanPada: "desc" }, { id: "desc" }];
+
+/** Satu halaman daftar sertifikat untuk API. Kursor harus berasal dari himpunan yang sama (akses, kegiatan, cari). */
+export async function halamanSertifikat(
+  aktor: Aktor,
+  halaman: Halaman,
+  saringan: { kegiatanId?: string; cari?: string } = {},
+) {
+  const where = filterDaftar(aktor, saringan.kegiatanId, saringan.cari);
+  if (halaman.setelah && (await db.sertifikat.count({ where: { AND: [where, { id: halaman.setelah }] } })) === 0) {
+    throw kursorTidakDikenal();
+  }
+  const baris = await db.sertifikat.findMany({
+    where,
+    orderBy: URUTAN_HALAMAN,
+    select: ringkas,
+    ...argumenHalaman(halaman),
+  });
+  return potongHalaman(baris, halaman.batas);
 }
 
 /**

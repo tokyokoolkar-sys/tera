@@ -46,6 +46,10 @@ Spesifikasi lengkap: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1). Jenis galat: 
   berhasil dilakukan dan hasilnya adalah data. 404 hanya untuk kode yang tidak terdaftar, 400 untuk format salah.
 - **Registri kunci mengikuti bentuk JWK** (RFC 7517/8037) agar dapat dipakai pustaka lain untuk verifikasi
   mandiri, ditambah status siklus hidup dan sidik jari untuk dicocokkan secara out-of-band.
+- **Daftar dipaginasi dengan kursor**: `?batas=` (1–100, bawaan 50) dan `?setelah=` berisi `berikutnya` dari
+  halaman sebelumnya; halaman berikutnya juga diumumkan di header `Link: <…>; rel="next"` (RFC 8288). Kursor
+  dipilih daripada `offset` agar baris yang ditambah atau dihapus saat klien membaca tidak membuat baris lain
+  terlewat atau terulang. Alasan batas 100: [`../praktikum/modul-08.md`](../praktikum/modul-08.md) §6.
 - **Galat RFC 9457** dengan `type` yang menunjuk ke dokumentasi; `detail` dalam bahasa pengguna tanpa detail
   internal; ekstensi `errors` untuk galat per field.
 - **Server Actions dan API memanggil lapisan layanan yang sama** (`src/lib/layanan/`), sehingga aturan

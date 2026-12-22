@@ -98,6 +98,20 @@ export function rute<P>(
   };
 }
 
+/**
+ * Membaca parameter kueri yang dikenal skema lalu memvalidasinya; galat menjadi 422 per field. Parameter lain
+ * diabaikan (mis. penanda cache dari klien), berbeda dengan body JSON yang menolak field tak dikenal.
+ */
+export function bacaKueri<S extends z.ZodObject>(request: Request, skema: S): z.output<S> {
+  const kueri = new URL(request.url).searchParams;
+  const mentah = Object.fromEntries(Object.keys(skema.shape).map((k) => [k, kueri.get(k) ?? undefined]));
+  const hasil = skema.safeParse(mentah);
+  if (!hasil.success) {
+    throw new GalatMasukan("validasi", "Periksa kembali parameter kueri.", daftarGalat(hasil.error));
+  }
+  return hasil.data;
+}
+
 /** Daftar galat per field dari ZodError, termasuk kunci yang tidak dikenal (mass assignment). */
 export function daftarGalat(galat: z.ZodError): GalatField[] {
   return galat.issues.flatMap((isu) => {
