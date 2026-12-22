@@ -107,7 +107,7 @@ jobs:
         run: docker compose --profile penuh build
 
       - name: Ukuran image
-        run: docker image ls tera-app
+        run: docker image ls --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}" | grep -E "^(REPOSITORY|tera)"
 
       - name: Image tidak memuat .env atau kode sumber
         run: |
