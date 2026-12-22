@@ -1,5 +1,5 @@
-# Job "Lint, tipe, uji, build, E2E", run CI 51035726284 (commit 5facc46): hasil per langkah.
-# https://github.com/tokyokoolkar-sys/tera/actions/runs/51035726284
+# Job "Lint, tipe, uji, build, E2E", run CI 51040010493 (commit bcd0002): hasil per langkah.
+# https://github.com/tokyokoolkar-sys/tera/actions/runs/51040010493
 
 Job "Lint, tipe, uji, build, E2E": success
   SUCCESS	Set up job
@@ -30,9 +30,12 @@ Job "Image Docker dan compose": success
   SUCCESS	Jalankan basis data, migrasi, dan aplikasi
   SUCCESS	/api/health saat basis data hidup (harus 200)
   SUCCESS	Uji asap container (header, endpoint terlindungi, pengalihan dasbor)
-  SUCCESS	Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)
+  SUCCESS	Uji asap autentikasi (daftar, sesi, tanda tangan cookie)
+  SUCCESS	BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak
+  SUCCESS	HEALTHCHECK image menandai app healthy
   SUCCESS	docker compose ps -a dan log migrasi
   SUCCESS	/api/health saat basis data dihentikan (harus 503)
+  SUCCESS	HEALTHCHECK image menandai app unhealthy setelah basis data mati
   SUCCESS	Bersihkan
   SUCCESS	Post Run actions/checkout@v7
   SUCCESS	Complete job
@@ -52,6 +55,6 @@ Job "Image Docker dan compose": success
 [Migrasi basis data uji (prisma migrate deploy)] Applying migration `20261217205733_notifikasi_email`
 [Migrasi basis data uji (prisma migrate deploy)] All migrations have been successfully applied.
 [Uji integrasi]  Test Files  6 passed (6)
-[Uji integrasi]       Tests  75 passed (75)
-[Build produksi] ✓ Compiled successfully in 4.4s
-[Uji E2E (Playwright, Google Chrome bawaan runner)]   16 passed (26.2s)
+[Uji integrasi]       Tests  77 passed (77)
+[Build produksi] ✓ Compiled successfully in 3.7s
+[Uji E2E (Playwright, Google Chrome bawaan runner)]   16 passed (16.3s)

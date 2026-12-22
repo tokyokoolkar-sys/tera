@@ -3,11 +3,11 @@
 Nama/NIM               : [perlu diisi]
 Repositori             : https://github.com/tokyokoolkar-sys/tera
 URL produksi (HTTPS)   : **belum ada**. Deployment belum dikerjakan (§5)
-Tautan run CI terakhir : https://github.com/tokyokoolkar-sys/tera/actions/runs/51035726284 (commit `5facc46`, kedua job hijau)
+Tautan run CI terakhir : https://github.com/tokyokoolkar-sys/tera/actions/runs/51040010493 (commit `bcd0002`, kedua job hijau; run terakhir yang mengubah kode atau workflow)
 
 Ditulis 22 Desember 2026. Sebelum modul ini Tera hanya punya layanan `db` di Docker Compose. `Dockerfile`,
 `.dockerignore`, layanan `migrate` dan `app`, serta workflow CI dibuat di modul ini (commit `aab36ba` sampai
-`5facc46`). Bukti berupa keluaran perintah yang benar-benar dijalankan, di [`bukti/modul-13/`](bukti/modul-13/):
+`bcd0002`). Bukti berupa keluaran perintah yang benar-benar dijalankan, di [`bukti/modul-13/`](bukti/modul-13/):
 
 | Berkas | Isi |
 |---|---|
@@ -15,6 +15,7 @@ Ditulis 22 Desember 2026. Sebelum modul ini Tera hanya punya layanan `db` di Doc
 | [`ci-periksa.txt`](bukti/modul-13/ci-periksa.txt) | Job pemeriksaan run terakhir: hasil tiap langkah, lingkungan (tersamar), jumlah uji |
 | [`ci-container.txt`](bukti/modul-13/ci-container.txt) | Job container run terakhir: ukuran image, isi image, compose, migrasi, uji asap, health 200 dan 503 |
 | [`ci-merah-disengaja.txt`](bukti/modul-13/ci-merah-disengaja.txt) | Run merah yang disengaja dan keluaran langkah yang gagal |
+| [`health-batas-waktu-merah.txt`](bukti/modul-13/health-batas-waktu-merah.txt), [`-hijau.txt`](bukti/modul-13/health-batas-waktu-hijau.txt) | Uji `/api/health` dengan basis data yang tidak menjawab, sebelum dan sesudah perbaikan (kendala 8) |
 | [`lokal.txt`](bukti/modul-13/lokal.txt) | Keluaran lokal: berkas env yang dilacak git, status migrasi, build tanpa rahasia, isi `.next/standalone` |
 
 Image dibangun dan compose dijalankan di runner GitHub Actions (job `container`), bukan di laptop: image dasar
@@ -83,16 +84,18 @@ Beberapa keputusan di dalamnya:
   (`postgresql://build-tanpa-koneksi@127.0.0.1:1/build`) hanya untuk perintah `RUN` itu, bukan sebagai `ENV`,
   dan URL itu tidak pernah dihubungi. Better Auth mencetak 13 baris "You are using the default secret" selama
   build, tetapi build selesai dengan exit 0 dan 27 rute (`lokal.txt`). Rahasia baru dibaca saat server berjalan.
-  Itu dibuktikan uji asap autentikasi di image (§5): cookie sesi diterbitkan dan diverifikasi dengan
-  `BETTER_AUTH_SECRET` yang diberikan compose, dan cookie yang diubah ditolak.
+  Dua uji di job container membuktikannya (§5). Cookie dengan token utuh tetapi tanda tangan diubah ditolak, padahal
+  token itu ada di basis data. Setelah `app` dibuat ulang dengan `BETTER_AUTH_SECRET` lain, cookie yang tadinya sah
+  juga ditolak, walau baris sesinya masih ada. Bila rahasia tertanam saat build, cookie itu akan tetap diterima.
 - **Non-root.** Tahap `runner` menyalin berkas dengan `--chown=node:node` lalu `USER node`. Job CI mencetak
   `uid=1000(node)` dari dalam image.
 - **`public/` tidak disalin.** Tera tidak punya berkas statis di `public/`; folder kosong tidak ikut git.
   Dokumentasi Next.js menyebut `server.js` tidak menyalin `public` maupun `.next/static`. Bila kelak ada berkas
   di `public/`, tahap `runner` perlu `COPY --from=build /app/public ./public`.
 - **Health check.** `HEALTHCHECK` memanggil `/api/health` dengan `wget` (bawaan Alpine). Rute itu menjalankan
-  `SELECT 1`, sehingga container ditandai *unhealthy* bila basis data tidak terjangkau, bukan hanya bila proses
-  Node mati.
+  `SELECT 1` dengan batas tunggu 2 detik dan mengirim `Cache-Control: no-store`, sehingga jawaban sehat tidak
+  pernah diambil dari cache. Container ditandai *unhealthy* bila basis data tidak terjangkau, bukan hanya bila
+  proses Node mati. Keduanya teramati di CI: `healthy` saat basis data hidup, `unhealthy` setelah dihentikan.
 
 ### `.dockerignore`
 
@@ -159,8 +162,25 @@ tera-migrate:latest                                 1.93GB
 Alasan memakai `output: "standalone"`: Next.js menelusuri `import`/`require` (`@vercel/nft`) dan hanya
 menyalin berkas `node_modules` yang benar-benar dipakai server. Di laptop, `.next/standalone` berukuran 28 MB,
 sedangkan `node_modules` proyek 861 MB, karena devDependencies seperti Playwright, Vitest, ESLint, dan
-TypeScript tidak dibutuhkan saat berjalan. Image `tera-app` (315 MB, sebagian besar image dasar Node) tidak
-membawa semua itu.
+TypeScript tidak dibutuhkan saat berjalan. Image `tera-app` berukuran 315 MB di disk dan 77,6 MB ukuran konten
+(yang diunduh dari registry). Menurut `docker history`, 189 MB di antaranya adalah image dasar (Node 180 MB dan
+Alpine 9,1 MB), sedangkan Tera sendiri hanya 47 MB keluaran standalone ditambah 1,3 MB `.next/static`:
+
+```console
+$ docker history --format "table {{.Size}}\t{{.CreatedBy}}" tera-app:lokal
+SIZE      CREATED BY
+0B        CMD ["node" "server.js"]
+0B        HEALTHCHECK {Test:[CMD-SHELL wget -qO- http:…
+0B        EXPOSE 3000/tcp
+0B        USER node
+1.27MB    COPY --chown=node:node /app/.next/static ./.…
+47MB      COPY --chown=node:node /app/.next/standalone…
+0B        ENV NODE_ENV=production NEXT_TELEMETRY_DISAB…
+8.19kB    WORKDIR /app
+...       (lapisan image dasar node:26-alpine)
+180MB     RUN /bin/sh -c addgroup -g 1000 node     && …
+9.12MB    ADD alpine-minirootfs-3.25.1-x86_64.tar.gz /…
+```
 
 Standalone hanya aktif bila `TERA_STANDALONE=1`, yang diatur `Dockerfile`. Dokumentasi Next.js menyatakan
 `server.js` dipakai *sebagai pengganti* `next start`, dan `next start` memang mencetak peringatan
@@ -179,19 +199,29 @@ Urutan dijaga `depends_on`: `migrate` menunggu `db` *healthy*, dan `app` menungg
 `service_completed_successfully`. Aplikasi tidak pernah berjalan di atas skema lama. Bila migrasi gagal,
 aplikasi tidak dinyalakan sama sekali.
 
-Saat basis data hidup:
+Saat basis data hidup, setelah `HEALTHCHECK` image menandai `app` *healthy*:
 
 ```console
 $ curl -s -w '%{http_code}' http://localhost:3000/api/health
 HTTP 200
 {"status":"ok","basisData":"ok"}
+$ curl -s -D - -o /dev/null http://localhost:3000/api/health
+HTTP/1.1 200 OK
+cache-control: no-store
+content-type: application/json
+
+$ docker inspect --format '{{.State.Health.Status}}' <id app>
+healthy
 
 $ docker compose --profile penuh ps -a
-NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                            PORTS
-tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       10 seconds ago   Up 2 seconds (health: starting)   127.0.0.1:3000->3000/tcp
-tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        12 seconds ago   Up 10 seconds (healthy)           127.0.0.1:5432->5432/tcp
-tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   10 seconds ago   Exited (0) 3 seconds ago
+NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                     PORTS
+tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       6 seconds ago    Up 6 seconds (healthy)     127.0.0.1:3000->3000/tcp
+tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        18 seconds ago   Up 16 seconds (healthy)    127.0.0.1:5432->5432/tcp
+tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   16 seconds ago   Exited (0) 9 seconds ago
 ```
+
+`app` baru dibuat 6 detik sebelumnya karena uji rotasi rahasia (§5) membuatnya ulang. `migrate` berstatus
+`Exited (0)`: layanan sekali jalan yang selesai dengan sukses, bukan galat.
 
 Setelah `docker compose stop db`:
 
@@ -199,15 +229,23 @@ Setelah `docker compose stop db`:
 HTTP 503
 {"status":"galat","basisData":"tidak-terjangkau"}
 
-NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                            PORTS
-tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       15 seconds ago   Up 8 seconds (health: starting)   127.0.0.1:3000->3000/tcp
-tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        17 seconds ago   Exited (0) 5 seconds ago
-tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   15 seconds ago   Exited (0) 8 seconds ago
+$ docker inspect --format '{{.State.Health.Status}}' <id app>
+unhealthy
+$ docker inspect --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Start}}{{println}}{{end}}' <id app> | tail -4
+1 2026-12-22 11:01:30.274034968 +0000 UTC
+1 2026-12-22 11:01:40.408712984 +0000 UTC
+1 2026-12-22 11:01:50.546226812 +0000 UTC
+
+$ docker compose --profile penuh ps -a
+NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                      PORTS
+tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       37 seconds ago   Up 37 seconds (unhealthy)   127.0.0.1:3000->3000/tcp
+tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        49 seconds ago   Exited (0) 30 seconds ago
+tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   47 seconds ago   Exited (0) 40 seconds ago
 ```
 
-`migrate` berstatus `Exited (0)`: layanan sekali jalan yang selesai dengan sukses, bukan galat. Status `app`
-masih `health: starting` karena `--start-period=10s` belum lewat saat dicetak. Perpindahan ke *unhealthy*
-setelah basis data mati (tiga kegagalan beruntun) tidak teramati di log, karena job selesai lebih dulu.
+Tiga probe gagal beruntun dengan kode keluar 1, berjarak 10 detik sesuai `--interval`: `wget` mendapat 503 dengan
+cepat. Pada run sebelum perbaikan batas tunggu, probe yang sama mencatat kode `-1` berjarak 13 detik, yaitu habis
+waktu 3 detik karena `/api/health` menggantung (kendala 8).
 
 ## 3. Migrasi Basis Data
 
@@ -257,7 +295,7 @@ platform, atau sebagai job sekali jalan dengan image `migrasi`, sebelum versi ba
 
 ### Isi `ci.yml`
 
-Berkas lengkap [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) pada commit `5facc46`:
+Berkas lengkap [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) pada commit `bcd0002`:
 
 ```yaml
 # CI Tera: setiap push dan pull request. Tidak memakai secret repositori: rahasia uji dibangkitkan acak
@@ -369,7 +407,12 @@ jobs:
         run: docker compose --profile penuh build
 
       - name: Ukuran image
-        run: docker image ls --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}" | grep -E "^(REPOSITORY|tera)"
+        run: |
+          docker image ls --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}" | grep -E "^(REPOSITORY|tera)"
+          echo "== tera-app: ukuran di disk dan ukuran konten (yang diunduh dari registry)"
+          docker image ls tera-app
+          echo "== Lapisan tera-app (docker history)"
+          docker history --format "table {{.Size}}\t{{.CreatedBy}}" tera-app:lokal | cut -c1-150
 
       - name: Image tidak memuat .env atau kode sumber
         run: |
@@ -387,6 +430,7 @@ jobs:
           done
           echo "HTTP $kode"; cat /tmp/sehat.json; echo
           test "$kode" = "200"
+          curl -s -D - -o /dev/null http://localhost:3000/api/health | grep -i -E "^(HTTP|cache-control|content-type)"
 
       - name: Uji asap container (header, endpoint terlindungi, pengalihan dasbor)
         run: |
@@ -401,7 +445,7 @@ jobs:
           echo "HTTP $tujuan"
           case "$tujuan" in 307\ */masuk\?kembali=%2Fdasbor) ;; *) exit 1 ;; esac
 
-      - name: Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)
+      - name: Uji asap autentikasi (daftar, sesi, tanda tangan cookie)
         run: |
           asal=http://localhost:3000
           sandi="$(openssl rand -hex 16)"; echo "::add-mask::$sandi"
@@ -415,10 +459,38 @@ jobs:
           kode="$(curl -s -o /tmp/sesi.json -w '%{http_code}' -b /tmp/kuki.txt "$asal/api/auth/get-session")"
           echo "HTTP $kode"; grep -o -E '"(name|role|emailVerified)":("[^"]*"|true|false)' /tmp/sesi.json | tr '\n' ' '; echo
           grep -q '"name":"Uji Asap"' /tmp/sesi.json
-          echo "== Cookie dengan satu karakter token diubah (tanda tangan HMAC tidak cocok)"
-          awk -F'\t' -v OFS='\t' '/session_token/ { c = substr($7, 1, 1); $7 = (c == "A" ? "B" : "A") substr($7, 2) } { print }' /tmp/kuki.txt > /tmp/kuki-rusak.txt
+          echo "== Token tetap, tanda tangan diubah satu karakter (harus ditolak: token ini ada di basis data)"
+          awk -F'\t' -v OFS='\t' '/session_token/ { i = index($7, "."); s = substr($7, i + 1, 1); $7 = substr($7, 1, i) (s == "A" ? "B" : "A") substr($7, i + 2) } { print }' /tmp/kuki.txt > /tmp/kuki-rusak.txt
           hasil="$(curl -s -b /tmp/kuki-rusak.txt "$asal/api/auth/get-session")"
           echo "$hasil"; test "$hasil" = "null"
+
+      - name: BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak
+        run: |
+          echo "== Baris sesi di basis data sebelum app dijalankan ulang"
+          docker compose exec -T db psql -U tera -d tera -tAc 'select count(*) from session'
+          baru="$(openssl rand -base64 32)"; echo "::add-mask::$baru"
+          # Variabel shell menang atas .env saat compose menyusun environment; hanya app yang dibuat ulang.
+          BETTER_AUTH_SECRET="$baru" docker compose --profile penuh up -d --no-deps app
+          for i in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/health || true)" = "200" ] && break
+            sleep 2
+          done
+          echo "== GET /api/auth/get-session dengan cookie yang sama, app kini memakai rahasia lain"
+          hasil="$(curl -s -b /tmp/kuki.txt http://localhost:3000/api/auth/get-session)"
+          echo "$hasil"
+          echo "== Baris sesi di basis data sesudahnya (masih ada)"
+          docker compose exec -T db psql -U tera -d tera -tAc 'select count(*) from session'
+          test "$hasil" = "null"
+
+      - name: HEALTHCHECK image menandai app healthy
+        run: |
+          id="$(docker compose --profile penuh ps -q app)"
+          for i in $(seq 1 30); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
+            [ "$status" = "healthy" ] && break
+            sleep 2
+          done
+          echo "State.Health.Status: $status"; test "$status" = "healthy"
 
       - name: docker compose ps -a dan log migrasi
         run: |
@@ -430,8 +502,21 @@ jobs:
           docker compose stop db
           kode="$(curl -s -o /tmp/sakit.json -w '%{http_code}' http://localhost:3000/api/health || true)"
           echo "HTTP $kode"; cat /tmp/sakit.json; echo
-          docker compose --profile penuh ps -a
           test "$kode" = "503"
+
+      - name: HEALTHCHECK image menandai app unhealthy setelah basis data mati
+        run: |
+          id="$(docker compose --profile penuh ps -q app)"
+          for i in $(seq 1 45); do
+            status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
+            [ "$status" = "unhealthy" ] && break
+            sleep 2
+          done
+          echo "State.Health.Status: $status"
+          echo "== Empat pemeriksaan terakhir (kode keluar, waktu mulai)"
+          docker inspect --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Start}}{{println}}{{end}}' "$id" | tail -4
+          docker compose --profile penuh ps -a
+          test "$status" = "unhealthy"
 
       - name: Bersihkan
         if: always()
@@ -451,16 +536,18 @@ Membangun image dari kode yang gagal uji membuang waktu runner.
 | 4 | Pemeriksaan tipe | Masih tanpa basis data, lebih lambat dari lint. `next typegen` menyiapkan tipe rute |
 | 5 | Uji unit | Logika murni (kriptografi, validasi): 119 uji tanpa basis data |
 | 6 | `prisma migrate deploy` | Membuktikan semua migrasi berlaku dari basis data kosong dengan perintah produksi. Uji integrasi membutuhkan skemanya |
-| 7 | Uji integrasi | 75 uji terhadap PostgreSQL sungguhan (`tera_test`) |
+| 7 | Uji integrasi | 77 uji terhadap PostgreSQL sungguhan (`tera_test`) |
 | 8 | Build produksi | Mahal, jadi setelah kode terbukti benar. Juga menangkap galat yang lolos uji, misalnya prerender |
 | 9 | E2E | 16 uji Playwright terhadap hasil build langkah 8 (`next start`), memakai Google Chrome bawaan runner (tidak ada unduhan peramban). Paling lambat dan membutuhkan semua langkah sebelumnya |
 | 10 | Laporan E2E (`if: failure()`) | Laporan Playwright diunggah sebagai artefak hanya bila ada langkah yang gagal |
-| — | Job `container` | Build image, periksa isi image, compose naik, health 200, uji asap, `ps -a`, matikan `db`, health 503, bersihkan (`if: always()`) |
+| — | Job `container` | Build image, ukuran dan lapisannya, isi image, compose naik, health 200, uji asap (header, 401, pengalihan, autentikasi), rotasi rahasia, tunggu *healthy*, `ps -a`, matikan `db`, health 503, tunggu *unhealthy*, bersihkan (`if: always()`) |
 
 Pengaturan lain di workflow: `permissions: contents: read` (token CI hanya bisa membaca),
 `concurrency` dengan `cancel-in-progress` (push baru ke ref yang sama membatalkan run lama, sehingga di
 `riwayat-run.txt` ada tiga run `cancelled`), dan pemicu `push` hanya untuk `main`, `praktikum/**`, dan `lab/**`.
-Branch lain, termasuk branch Dependabot, diuji lewat pull request supaya tidak dijalankan dua kali.
+Branch lain, termasuk branch Dependabot, hanya diuji lewat pull request, sehingga tidak dijalankan dua kali. Branch
+`praktikum/**` yang punya pull request terbuka tetap diuji dua kali (sekali per pemicu), karena kedua run berada di
+grup `concurrency` yang berbeda.
 
 ### Run hijau, run merah, dan perbaikannya
 
@@ -471,7 +558,8 @@ Branch lain, termasuk branch Dependabot, diuji lewat pull request supaya tidak d
 | [51031084080](https://github.com/tokyokoolkar-sys/tera/actions/runs/51031084080) | `lab/ci-merah`, `fb4f848` | **Merah (disengaja)** | Galat tipe sengaja: `export const KATEGORI_BAWAAN: KategoriKegiatan = "RAPAT"` |
 | [51031426340](https://github.com/tokyokoolkar-sys/tera/actions/runs/51031426340) | `lab/ci-merah`, `9f1a748` | Periksa hijau, container merah | Galat tipe di-revert; branch belum punya perbaikan `.dockerignore` dari `main` |
 | [51032919632](https://github.com/tokyokoolkar-sys/tera/actions/runs/51032919632) | `lab/ci-merah`, `3c2d711` | **Hijau** | `main` di-merge ke branch lab |
-| [51035726284](https://github.com/tokyokoolkar-sys/tera/actions/runs/51035726284) | `main`, `5facc46` | **Hijau** | Run terakhir; sumber `ci-periksa.txt` dan `ci-container.txt` |
+| [51038292411](https://github.com/tokyokoolkar-sys/tera/actions/runs/51038292411) | `main`, `8252ab8` | Hijau | Menampilkan probe HEALTHCHECK habis waktu (`-1`) setelah basis data mati (kendala 8) |
+| [51040010493](https://github.com/tokyokoolkar-sys/tera/actions/runs/51040010493) | `main`, `bcd0002` | **Hijau** | Run terakhir yang mengubah kode; sumber `ci-periksa.txt` dan `ci-container.txt` |
 
 Run merah yang disengaja berhenti di langkah yang tepat. Lint lulus, pemeriksaan tipe gagal, dan semua langkah
 sesudahnya `SKIPPED`, termasuk job `container` (`ci-merah-disengaja.txt`):
@@ -528,8 +616,15 @@ nama=better-auth.session_token HttpOnly=ya Secure=tidak
 == GET /api/auth/get-session dengan cookie
 HTTP 200
 "name":"Uji Asap" "emailVerified":false "role":"PENERIMA"
-== Cookie dengan satu karakter token diubah (tanda tangan HMAC tidak cocok)
+== Token tetap, tanda tangan diubah satu karakter (harus ditolak: token ini ada di basis data)
 null
+== Baris sesi di basis data sebelum app dijalankan ulang
+1
+ Container tera-app-1 Recreated
+== GET /api/auth/get-session dengan cookie yang sama, app kini memakai rahasia lain
+null
+== Baris sesi di basis data sesudahnya (masih ada)
+1
 ```
 
 Header `X-Powered-By` tidak muncul (`poweredByHeader: false`). HSTS ikut terkirim karena image berjalan dengan
@@ -549,9 +644,11 @@ uji E2E pada build `next start`, bukan pada image.
 | 5 | Port 3100 (E2E) sedang dipakai aplikasi lain di laptop, sehingga `npm run e2e` gagal `EADDRINUSE` | Variabel opsional `TERA_PORT_E2E` (bawaan tetap 3100). Proses lain itu tidak dihentikan |
 | 6 | Versi pertama `ci.yml` memuat kata sandi tetap untuk service container PostgreSQL | Diganti `POSTGRES_HOST_AUTH_METHOD: trust` (`fe4fce6`); tidak ada lagi kata sandi di berkas repositori. Nilai lama masih ada di riwayat git (`aab36ba`), tetapi hanya berlaku untuk container yang sudah dibuang bersama runner-nya dan tidak dipakai di tempat lain |
 | 7 | Job Dependabot untuk `github-actions` gagal sebelum modul ini: `/.github/workflows/<anything>.yml not found` | Terselesaikan dengan adanya `ci.yml`. Action dipakai pada tag mayor terbaru saat ditulis (`checkout@v7`, `setup-node@v7`, `upload-artifact@v7`), dan Dependabot akan mengusulkan pembaruannya |
+| 8 | Setelah basis data dihentikan, probe HEALTHCHECK mencatat kode keluar `-1` (habis waktu 3 detik), bukan 1. `/api/health` menggantung saat host basis data hilang dari jaringan; curl pertama tetap mendapat 503 hanya karena dijalankan tepat setelah `stop` | Kueri diadu dengan batas tunggu 2 detik (`bcd0002`). Uji integrasi baru dengan kueri yang tidak pernah selesai: merah sebelum perbaikan (habis waktu 20 detik), hijau sesudahnya (`health-batas-waktu-*.txt`). Run berikutnya mencatat kode keluar 1 |
+| 9 | Uji asap autentikasi versi pertama mengubah karakter pertama **token**. Jawaban `null` bisa saja berasal dari token yang tidak ditemukan, sehingga uji itu tidak membuktikan tanda tangan diperiksa maupun rahasia dibaca saat runtime (ditemukan saat peninjauan) | Diganti dua uji yang membedakan: token utuh dengan tanda tangan diubah, dan rotasi `BETTER_AUTH_SECRET` dengan cookie yang sama (`8252ab8`) |
 
 ## 7. Catatan Pemanfaatan AI
 
 | Alat | Perintah utama | Bagian yang digunakan | Cara memverifikasi |
 |---|---|---|---|
-| Claude Code (Claude Opus 5.5) | Permintaan pengguna (asli, bahasa Inggris): "Write it for all modul please, and draft the tugas pendahuluan" | `Dockerfile`, `.dockerignore`, layanan `migrate` dan `app` di `docker-compose.yml`, `.github/workflows/ci.yml`, `output: "standalone"` bersyarat di `next.config.ts`, `TERA_PORT_E2E`, branch `lab/ci-merah`, dan teks dokumen ini | Semua klaim diperiksa pada keluaran nyata: run CI di GitHub Actions (tautan di §4), build lokal tanpa `.env`, isi `.next/standalone`, `prisma migrate status`/`deploy` lokal. Perintah uji asap dijalankan dulu terhadap build lokal sebelum dipindah ke CI. Perilaku standalone dicek di dokumentasi Next.js 16.5 di `node_modules/next/dist/docs`. Typecheck dan lint bersih, E2E 16/16 |
+| Claude Code (Claude Opus 5.5) | Permintaan pengguna (asli, bahasa Inggris): "Write it for all modul please, and draft the tugas pendahuluan" | `Dockerfile`, `.dockerignore`, layanan `migrate` dan `app` di `docker-compose.yml`, `.github/workflows/ci.yml`, `output: "standalone"` bersyarat di `next.config.ts`, `TERA_PORT_E2E`, branch `lab/ci-merah`, dan teks dokumen ini | Semua klaim diperiksa pada keluaran nyata: run CI di GitHub Actions (tautan di §4), build lokal tanpa `.env`, isi `.next/standalone`, `prisma migrate status`/`deploy` lokal. Perintah uji asap dijalankan dulu terhadap build lokal sebelum dipindah ke CI. Peninjauan oleh model kedua menemukan uji cookie versi pertama tidak membedakan (kendala 9). Batas tunggu `/api/health` diuji merah lalu hijau. Perilaku standalone dicek di dokumentasi Next.js 16.5 di `node_modules/next/dist/docs`. Typecheck dan lint bersih, E2E 16/16 |

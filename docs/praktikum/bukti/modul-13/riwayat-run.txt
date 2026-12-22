@@ -11,3 +11,6 @@ https://github.com/tokyokoolkar-sys/tera/actions/runs/51033592489	main	fe4fce6	c
 https://github.com/tokyokoolkar-sys/tera/actions/runs/51033919902	main	d87ff73	cancelled	CI: uji asap image (header keamanan, 401 tanpa sesi, pengalihan /dasbor)
 https://github.com/tokyokoolkar-sys/tera/actions/runs/51033983525	main	7cade14	success	CI: catat ukuran image app dan migrate
 https://github.com/tokyokoolkar-sys/tera/actions/runs/51035726284	main	5facc46	success	CI: uji asap autentikasi di image (cookie sesi dengan rahasia runtime…
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51037371640	main	a596fbe	success	Dokumen Teknis Modul 13: container, migrasi, dan CI
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51038292411	main	8252ab8	success	CI: rotasi rahasia, tanda tangan cookie, dan HEALTHCHECK dibuktikan d…
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51040010493	main	bcd0002	success	/api/health menjawab 503 dalam 2 detik bila basis data tidak menjawab

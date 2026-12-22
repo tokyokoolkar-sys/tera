@@ -1,5 +1,5 @@
-# Job "Image Docker dan compose", run CI 51035726284 (commit 5facc46), 22 Des 2026.
-# https://github.com/tokyokoolkar-sys/tera/actions/runs/51035726284
+# Job "Image Docker dan compose", run CI 51040010493 (commit bcd0002), 22 Des 2026.
+# https://github.com/tokyokoolkar-sys/tera/actions/runs/51040010493
 # Diambil dengan gh run view --log. Stempel waktu, kode warna, dan baris build per lapisan dibuang.
 
 [Berkas .env sekali pakai untuk compose] # Kata sandi basis data heksadesimal karena dipakai di dalam URL; TERA_MASTER_KEY harus 32 byte base64.
@@ -9,12 +9,37 @@
 [Build image (tahap runner dan migrasi)] docker compose --profile penuh build
 [Build image (tahap runner dan migrasi)]  Image tera-migrate Building 
 [Build image (tahap runner dan migrasi)]  Image tera-app:lokal Building 
-[Build image (tahap runner dan migrasi)]  Image tera-app:lokal Built 
 [Build image (tahap runner dan migrasi)]  Image tera-migrate Built 
+[Build image (tahap runner dan migrasi)]  Image tera-app:lokal Built 
 [Ukuran image] docker image ls --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}" | grep -E "^(REPOSITORY|tera)"
+[Ukuran image] echo "== tera-app: ukuran di disk dan ukuran konten (yang diunduh dari registry)"
+[Ukuran image] docker image ls tera-app
+[Ukuran image] echo "== Lapisan tera-app (docker history)"
+[Ukuran image] docker history --format "table {{.Size}}\t{{.CreatedBy}}" tera-app:lokal | cut -c1-150
 [Ukuran image] REPOSITORY:TAG                                      SIZE
 [Ukuran image] tera-app:lokal                                      315MB
 [Ukuran image] tera-migrate:latest                                 1.93GB
+[Ukuran image] == tera-app: ukuran di disk dan ukuran konten (yang diunduh dari registry)
+[Ukuran image] WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+[Ukuran image] IMAGE            ID             DISK USAGE   CONTENT SIZE   EXTRA
+[Ukuran image] tera-app:lokal   e7a9a3fe4c96        315MB         77.6MB        
+[Ukuran image] == Lapisan tera-app (docker history)
+[Ukuran image] SIZE      CREATED BY
+[Ukuran image] 0B        CMD ["node" "server.js"]
+[Ukuran image] 0B        HEALTHCHECK {Test:[CMD-SHELL wget -qO- http:…
+[Ukuran image] 0B        EXPOSE 3000/tcp
+[Ukuran image] 0B        USER node
+[Ukuran image] 1.27MB    COPY --chown=node:node /app/.next/static ./.…
+[Ukuran image] 47MB      COPY --chown=node:node /app/.next/standalone…
+[Ukuran image] 0B        ENV NODE_ENV=production NEXT_TELEMETRY_DISAB…
+[Ukuran image] 8.19kB    WORKDIR /app
+[Ukuran image] 0B        CMD ["node"]
+[Ukuran image] 0B        ENTRYPOINT ["docker-entrypoint.sh"]
+[Ukuran image] 20.5kB    COPY docker-entrypoint.sh /usr/local/bin/ # …
+[Ukuran image] 180MB     RUN /bin/sh -c addgroup -g 1000 node     && …
+[Ukuran image] 0B        ENV NODE_VERSION=26.15.1
+[Ukuran image] 0B        CMD ["/bin/sh"]
+[Ukuran image] 9.12MB    ADD alpine-minirootfs-3.25.1-x86_64.tar.gz /…
 [Image tidak memuat .env atau kode sumber] docker run --rm --entrypoint sh tera-app:lokal -c 'id; ls -a /app; test ! -e /app/.env && test ! -d /app/src && echo "tanpa .env dan tanpa src: OK"'
 [Image tidak memuat .env atau kode sumber] uid=1000(node) gid=1000(node) groups=1000(node),1000(node)
 [Image tidak memuat .env atau kode sumber] .
@@ -26,29 +51,27 @@
 [Image tidak memuat .env atau kode sumber] tanpa .env dan tanpa src: OK
 [Jalankan basis data, migrasi, dan aplikasi] docker compose --profile penuh up -d
 [Jalankan basis data, migrasi, dan aplikasi]  Image postgres:18-alpine Pulling 
+[Jalankan basis data, migrasi, dan aplikasi]  825740e4b121 Pulling fs layer 0B
 [Jalankan basis data, migrasi, dan aplikasi]  d4ce4616af0f Pulling fs layer 0B
 [Jalankan basis data, migrasi, dan aplikasi]  bc1158b21424 Pulling fs layer 0B
-[Jalankan basis data, migrasi, dan aplikasi]  ad69d16e9605 Pulling fs layer 0B
-[Jalankan basis data, migrasi, dan aplikasi]  825740e4b121 Pulling fs layer 0B
 [Jalankan basis data, migrasi, dan aplikasi]  574c1d5ba9b8 Pulling fs layer 0B
-[Jalankan basis data, migrasi, dan aplikasi]  a7a378b9e450 Pulling fs layer 0B
+[Jalankan basis data, migrasi, dan aplikasi]  ad69d16e9605 Pulling fs layer 0B
 [Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Pulling fs layer 0B
-[Jalankan basis data, migrasi, dan aplikasi]  825740e4b121 Download complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 5.243MB
+[Jalankan basis data, migrasi, dan aplikasi]  a7a378b9e450 Pulling fs layer 0B
 [Jalankan basis data, migrasi, dan aplikasi]  a7a378b9e450 Download complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  d4ce4616af0f Download complete 0B
+[Jalankan basis data, migrasi, dan aplikasi]  825740e4b121 Download complete 0B
 [Jalankan basis data, migrasi, dan aplikasi]  ad69d16e9605 Download complete 0B
+[Jalankan basis data, migrasi, dan aplikasi]  d4ce4616af0f Download complete 0B
+[Jalankan basis data, migrasi, dan aplikasi]  bc1158b21424 Download complete 0B
 [Jalankan basis data, migrasi, dan aplikasi]  574c1d5ba9b8 Download complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  574c1d5ba9b8 Extracting 1B
+[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 12.58MB
+[Jalankan basis data, migrasi, dan aplikasi]  ad69d16e9605 Pull complete 0B
+[Jalankan basis data, migrasi, dan aplikasi]  bc1158b21424 Pull complete 0B
+[Jalankan basis data, migrasi, dan aplikasi]  574c1d5ba9b8 Pull complete 0B
 [Jalankan basis data, migrasi, dan aplikasi]  cf0f29fe9c17 Download complete 0B
 [Jalankan basis data, migrasi, dan aplikasi]  0537327d5682 Download complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  bc1158b21424 Download complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 41.94MB
-[Jalankan basis data, migrasi, dan aplikasi]  ad69d16e9605 Pull complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  574c1d5ba9b8 Pull complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  bc1158b21424 Pull complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 84.93MB
-[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 118.2MB
+[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 56.62MB
+[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 105.9MB
 [Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 118.2MB
 [Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 118.2MB
 [Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Downloading 118.2MB
@@ -67,12 +90,10 @@
 [Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Extracting 1B
 [Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Extracting 2B
 [Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Extracting 2B
-[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Extracting 2B
-[Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Extracting 2B
-[Jalankan basis data, migrasi, dan aplikasi]  825740e4b121 Pull complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  a7a378b9e450 Pull complete 0B
-[Jalankan basis data, migrasi, dan aplikasi]  d4ce4616af0f Pull complete 0B
 [Jalankan basis data, migrasi, dan aplikasi]  1de743a9c557 Pull complete 0B
+[Jalankan basis data, migrasi, dan aplikasi]  a7a378b9e450 Pull complete 0B
+[Jalankan basis data, migrasi, dan aplikasi]  825740e4b121 Pull complete 0B
+[Jalankan basis data, migrasi, dan aplikasi]  d4ce4616af0f Pull complete 0B
 [Jalankan basis data, migrasi, dan aplikasi]  Image postgres:18-alpine Pulled 
 [Jalankan basis data, migrasi, dan aplikasi]  Network tera_default Creating 
 [Jalankan basis data, migrasi, dan aplikasi]  Network tera_default Created 
@@ -90,8 +111,8 @@
 [Jalankan basis data, migrasi, dan aplikasi]  Container tera-db-1 Healthy 
 [Jalankan basis data, migrasi, dan aplikasi]  Container tera-migrate-1 Starting 
 [Jalankan basis data, migrasi, dan aplikasi]  Container tera-migrate-1 Started 
-[Jalankan basis data, migrasi, dan aplikasi]  Container tera-migrate-1 Waiting 
 [Jalankan basis data, migrasi, dan aplikasi]  Container tera-db-1 Waiting 
+[Jalankan basis data, migrasi, dan aplikasi]  Container tera-migrate-1 Waiting 
 [Jalankan basis data, migrasi, dan aplikasi]  Container tera-db-1 Healthy 
 [Jalankan basis data, migrasi, dan aplikasi]  Container tera-migrate-1 Exited 
 [Jalankan basis data, migrasi, dan aplikasi]  Container tera-app-1 Starting 
@@ -103,8 +124,12 @@
 [/api/health saat basis data hidup (harus 200)] done
 [/api/health saat basis data hidup (harus 200)] echo "HTTP $kode"; cat /tmp/sehat.json; echo
 [/api/health saat basis data hidup (harus 200)] test "$kode" = "200"
+[/api/health saat basis data hidup (harus 200)] curl -s -D - -o /dev/null http://localhost:3000/api/health | grep -i -E "^(HTTP|cache-control|content-type)"
 [/api/health saat basis data hidup (harus 200)] HTTP 200
 [/api/health saat basis data hidup (harus 200)] {"status":"ok","basisData":"ok"}
+[/api/health saat basis data hidup (harus 200)] HTTP/1.1 200 OK
+[/api/health saat basis data hidup (harus 200)] cache-control: no-store
+[/api/health saat basis data hidup (harus 200)] content-type: application/json
 [Uji asap container (header, endpoint terlindungi, pengalihan dasbor)] echo "== Header keamanan GET /"
 [Uji asap container (header, endpoint terlindungi, pengalihan dasbor)] curl -s -D - -o /dev/null http://localhost:3000/ | grep -i -E "^(HTTP|content-security-policy|x-content-type-options|x-frame-options|referrer-policy|strict-transport-security|x-powered-by)"
 [Uji asap container (header, endpoint terlindungi, pengalihan dasbor)] echo "== GET /api/v1/sertifikat tanpa sesi (harus 401)"
@@ -127,37 +152,70 @@
 [Uji asap container (header, endpoint terlindungi, pengalihan dasbor)] {"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-terautentikasi","title":"Perlu masuk","status":401,"detail":"Masuk terlebih dahulu untuk mengakses sumber daya ini."}
 [Uji asap container (header, endpoint terlindungi, pengalihan dasbor)] == GET /dasbor tanpa sesi (harus dialihkan ke /masuk)
 [Uji asap container (header, endpoint terlindungi, pengalihan dasbor)] HTTP 307 http://localhost:3000/masuk?kembali=%2Fdasbor
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] asal=http://localhost:3000
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] sandi="$(openssl rand -hex 16)"; echo "::add-mask::$sandi"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] echo "== Daftar akun sintetis (autoSignIn: cookie sesi langsung diterbitkan)"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] kode="$(curl -s -o /tmp/daftar.json -w '%{http_code}' -c /tmp/kuki.txt -H 'content-type: application/json' -H "origin: $asal" \
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)]   -d "{\"name\":\"Uji Asap\",\"email\":\"asap-$(date +%s)@tera.test\",\"password\":\"$sandi\"}" "$asal/api/auth/sign-up/email")"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] echo "HTTP $kode"; test "$kode" = "200"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] echo "== Atribut cookie sesi (cookie jar curl: #HttpOnly_ = HttpOnly, kolom 4 = Secure)"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] awk -F'\t' '/session_token/ { print "nama=" $6, "HttpOnly=" ($1 ~ /^#HttpOnly_/ ? "ya" : "tidak"), "Secure=" ($4 == "TRUE" ? "ya" : "tidak") }' /tmp/kuki.txt
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] echo "== GET /api/auth/get-session dengan cookie"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] kode="$(curl -s -o /tmp/sesi.json -w '%{http_code}' -b /tmp/kuki.txt "$asal/api/auth/get-session")"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] echo "HTTP $kode"; grep -o -E '"(name|role|emailVerified)":("[^"]*"|true|false)' /tmp/sesi.json | tr '\n' ' '; echo
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] grep -q '"name":"Uji Asap"' /tmp/sesi.json
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] echo "== Cookie dengan satu karakter token diubah (tanda tangan HMAC tidak cocok)"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] awk -F'\t' -v OFS='\t' '/session_token/ { c = substr($7, 1, 1); $7 = (c == "A" ? "B" : "A") substr($7, 2) } { print }' /tmp/kuki.txt > /tmp/kuki-rusak.txt
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] hasil="$(curl -s -b /tmp/kuki-rusak.txt "$asal/api/auth/get-session")"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] echo "$hasil"; test "$hasil" = "null"
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] == Daftar akun sintetis (autoSignIn: cookie sesi langsung diterbitkan)
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] HTTP 200
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] == Atribut cookie sesi (cookie jar curl: #HttpOnly_ = HttpOnly, kolom 4 = Secure)
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] nama=better-auth.session_token HttpOnly=ya Secure=tidak
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] == GET /api/auth/get-session dengan cookie
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] HTTP 200
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] "name":"Uji Asap" "emailVerified":false "role":"PENERIMA" 
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] == Cookie dengan satu karakter token diubah (tanda tangan HMAC tidak cocok)
-[Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)] null
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] asal=http://localhost:3000
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] sandi="$(openssl rand -hex 16)"; echo "::add-mask::$sandi"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] echo "== Daftar akun sintetis (autoSignIn: cookie sesi langsung diterbitkan)"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] kode="$(curl -s -o /tmp/daftar.json -w '%{http_code}' -c /tmp/kuki.txt -H 'content-type: application/json' -H "origin: $asal" \
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)]   -d "{\"name\":\"Uji Asap\",\"email\":\"asap-$(date +%s)@tera.test\",\"password\":\"$sandi\"}" "$asal/api/auth/sign-up/email")"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] echo "HTTP $kode"; test "$kode" = "200"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] echo "== Atribut cookie sesi (cookie jar curl: #HttpOnly_ = HttpOnly, kolom 4 = Secure)"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] awk -F'\t' '/session_token/ { print "nama=" $6, "HttpOnly=" ($1 ~ /^#HttpOnly_/ ? "ya" : "tidak"), "Secure=" ($4 == "TRUE" ? "ya" : "tidak") }' /tmp/kuki.txt
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] echo "== GET /api/auth/get-session dengan cookie"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] kode="$(curl -s -o /tmp/sesi.json -w '%{http_code}' -b /tmp/kuki.txt "$asal/api/auth/get-session")"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] echo "HTTP $kode"; grep -o -E '"(name|role|emailVerified)":("[^"]*"|true|false)' /tmp/sesi.json | tr '\n' ' '; echo
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] grep -q '"name":"Uji Asap"' /tmp/sesi.json
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] echo "== Token tetap, tanda tangan diubah satu karakter (harus ditolak: token ini ada di basis data)"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] awk -F'\t' -v OFS='\t' '/session_token/ { i = index($7, "."); s = substr($7, i + 1, 1); $7 = substr($7, 1, i) (s == "A" ? "B" : "A") substr($7, i + 2) } { print }' /tmp/kuki.txt > /tmp/kuki-rusak.txt
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] hasil="$(curl -s -b /tmp/kuki-rusak.txt "$asal/api/auth/get-session")"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] echo "$hasil"; test "$hasil" = "null"
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] == Daftar akun sintetis (autoSignIn: cookie sesi langsung diterbitkan)
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] HTTP 200
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] == Atribut cookie sesi (cookie jar curl: #HttpOnly_ = HttpOnly, kolom 4 = Secure)
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] nama=better-auth.session_token HttpOnly=ya Secure=tidak
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] == GET /api/auth/get-session dengan cookie
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] HTTP 200
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] "name":"Uji Asap" "emailVerified":false "role":"PENERIMA" 
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] == Token tetap, tanda tangan diubah satu karakter (harus ditolak: token ini ada di basis data)
+[Uji asap autentikasi (daftar, sesi, tanda tangan cookie)] null
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] echo "== Baris sesi di basis data sebelum app dijalankan ulang"
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] docker compose exec -T db psql -U tera -d tera -tAc 'select count(*) from session'
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] baru="$(openssl rand -base64 32)"; echo "::add-mask::$baru"
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] # Variabel shell menang atas .env saat compose menyusun environment; hanya app yang dibuat ulang.
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] BETTER_AUTH_SECRET="$baru" docker compose --profile penuh up -d --no-deps app
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] for i in $(seq 1 30); do
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak]   [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/api/health || true)" = "200" ] && break
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak]   sleep 2
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] done
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] echo "== GET /api/auth/get-session dengan cookie yang sama, app kini memakai rahasia lain"
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] hasil="$(curl -s -b /tmp/kuki.txt http://localhost:3000/api/auth/get-session)"
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] echo "$hasil"
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] echo "== Baris sesi di basis data sesudahnya (masih ada)"
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] docker compose exec -T db psql -U tera -d tera -tAc 'select count(*) from session'
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] test "$hasil" = "null"
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] == Baris sesi di basis data sebelum app dijalankan ulang
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] 1
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak]  Container tera-app-1 Recreate 
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak]  Container tera-app-1 Recreated 
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak]  Container tera-app-1 Starting 
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak]  Container tera-app-1 Started 
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] == GET /api/auth/get-session dengan cookie yang sama, app kini memakai rahasia lain
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] null
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] == Baris sesi di basis data sesudahnya (masih ada)
+[BETTER_AUTH_SECRET diganti saat runtime, cookie lama harus ditolak] 1
+[HEALTHCHECK image menandai app healthy] id="$(docker compose --profile penuh ps -q app)"
+[HEALTHCHECK image menandai app healthy] for i in $(seq 1 30); do
+[HEALTHCHECK image menandai app healthy]   status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
+[HEALTHCHECK image menandai app healthy]   [ "$status" = "healthy" ] && break
+[HEALTHCHECK image menandai app healthy]   sleep 2
+[HEALTHCHECK image menandai app healthy] done
+[HEALTHCHECK image menandai app healthy] echo "State.Health.Status: $status"; test "$status" = "healthy"
+[HEALTHCHECK image menandai app healthy] State.Health.Status: healthy
 [docker compose ps -a dan log migrasi] docker compose --profile penuh ps -a
 [docker compose ps -a dan log migrasi] docker compose --profile penuh logs migrate
-[docker compose ps -a dan log migrasi] NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                            PORTS
-[docker compose ps -a dan log migrasi] tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       10 seconds ago   Up 2 seconds (health: starting)   127.0.0.1:3000->3000/tcp
-[docker compose ps -a dan log migrasi] tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        12 seconds ago   Up 10 seconds (healthy)           127.0.0.1:5432->5432/tcp
-[docker compose ps -a dan log migrasi] tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   10 seconds ago   Exited (0) 3 seconds ago          
+[docker compose ps -a dan log migrasi] NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                     PORTS
+[docker compose ps -a dan log migrasi] tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       6 seconds ago    Up 6 seconds (healthy)     127.0.0.1:3000->3000/tcp
+[docker compose ps -a dan log migrasi] tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        18 seconds ago   Up 16 seconds (healthy)    127.0.0.1:5432->5432/tcp
+[docker compose ps -a dan log migrasi] tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   16 seconds ago   Exited (0) 9 seconds ago   
 [docker compose ps -a dan log migrasi] migrate-1  | Loaded Prisma config from prisma.config.ts.
 [docker compose ps -a dan log migrasi] migrate-1  | 
 [docker compose ps -a dan log migrasi] migrate-1  | Prisma schema loaded from prisma/schema.prisma.
@@ -190,16 +248,31 @@
 [/api/health saat basis data dihentikan (harus 503)] docker compose stop db
 [/api/health saat basis data dihentikan (harus 503)] kode="$(curl -s -o /tmp/sakit.json -w '%{http_code}' http://localhost:3000/api/health || true)"
 [/api/health saat basis data dihentikan (harus 503)] echo "HTTP $kode"; cat /tmp/sakit.json; echo
-[/api/health saat basis data dihentikan (harus 503)] docker compose --profile penuh ps -a
 [/api/health saat basis data dihentikan (harus 503)] test "$kode" = "503"
 [/api/health saat basis data dihentikan (harus 503)]  Container tera-db-1 Stopping 
 [/api/health saat basis data dihentikan (harus 503)]  Container tera-db-1 Stopped 
 [/api/health saat basis data dihentikan (harus 503)] HTTP 503
 [/api/health saat basis data dihentikan (harus 503)] {"status":"galat","basisData":"tidak-terjangkau"}
-[/api/health saat basis data dihentikan (harus 503)] NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                            PORTS
-[/api/health saat basis data dihentikan (harus 503)] tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       15 seconds ago   Up 8 seconds (health: starting)   127.0.0.1:3000->3000/tcp
-[/api/health saat basis data dihentikan (harus 503)] tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        17 seconds ago   Exited (0) 5 seconds ago          
-[/api/health saat basis data dihentikan (harus 503)] tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   15 seconds ago   Exited (0) 8 seconds ago          
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] id="$(docker compose --profile penuh ps -q app)"
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] for i in $(seq 1 45); do
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati]   status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati]   [ "$status" = "unhealthy" ] && break
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati]   sleep 2
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] done
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] echo "State.Health.Status: $status"
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] echo "== Empat pemeriksaan terakhir (kode keluar, waktu mulai)"
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] docker inspect --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Start}}{{println}}{{end}}' "$id" | tail -4
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] docker compose --profile penuh ps -a
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] test "$status" = "unhealthy"
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] State.Health.Status: unhealthy
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] == Empat pemeriksaan terakhir (kode keluar, waktu mulai)
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] 1 2026-12-22 11:01:30.274034968 +0000 UTC
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] 1 2026-12-22 11:01:40.408712984 +0000 UTC
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] 1 2026-12-22 11:01:50.546226812 +0000 UTC
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                      PORTS
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       37 seconds ago   Up 37 seconds (unhealthy)   127.0.0.1:3000->3000/tcp
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        49 seconds ago   Exited (0) 30 seconds ago   
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   47 seconds ago   Exited (0) 40 seconds ago   
 [Bersihkan] docker compose --profile penuh down -v
 [Bersihkan]  Container tera-app-1 Stopping 
 [Bersihkan]  Container tera-app-1 Stopped 

@@ -1,0 +1,17 @@
+# Sebelum batas tunggu /api/health: run CI 51038292411 (commit 8252ab8), job "Image Docker dan compose".
+# https://github.com/tokyokoolkar-sys/tera/actions/runs/51038292411
+# Kode keluar -1 = probe HEALTHCHECK habis waktu (--timeout=3s); jarak 13 detik = --interval 10 detik + 3 detik menunggu.
+
+[/api/health saat basis data dihentikan (harus 503)]  Container tera-db-1 Stopping 
+[/api/health saat basis data dihentikan (harus 503)]  Container tera-db-1 Stopped 
+[/api/health saat basis data dihentikan (harus 503)] HTTP 503
+[/api/health saat basis data dihentikan (harus 503)] {"status":"galat","basisData":"tidak-terjangkau"}
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] State.Health.Status: unhealthy
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] == Empat pemeriksaan terakhir (kode keluar, waktu mulai)
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] -1 2026-12-22 10:53:20.990319189 +0000 UTC
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] -1 2026-12-22 10:53:34.028180466 +0000 UTC
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] -1 2026-12-22 10:53:47.066785923 +0000 UTC
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] NAME             IMAGE                COMMAND                  SERVICE   CREATED          STATUS                      PORTS
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] tera-app-1       tera-app:lokal       "docker-entrypoint.s…"   app       45 seconds ago   Up 44 seconds (unhealthy)   127.0.0.1:3000->3000/tcp
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] tera-db-1        postgres:18-alpine   "docker-entrypoint.s…"   db        57 seconds ago   Exited (0) 37 seconds ago   
+[HEALTHCHECK image menandai app unhealthy setelah basis data mati] tera-migrate-1   tera-migrate         "docker-entrypoint.s…"   migrate   55 seconds ago   Exited (0) 48 seconds ago   

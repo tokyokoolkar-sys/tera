@@ -47,6 +47,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   `mysql2` 3.25.0) → 0 temuan.
 
 ### Diperbaiki
+- `/api/health` menjawab 503 dalam 2 detik bila basis data tidak menjawab sama sekali. Sebelumnya pemeriksaan itu
+  menggantung saat host basis data hilang dari jaringan, sehingga probe HEALTHCHECK Docker habis waktu (job container CI).
 - Aksesibilitas: nama tautan logo memuat teks terlihatnya (WCAG 2.5.3); halaman hasil verifikasi punya `h1` dan
   struktur `dl` yang sah (Lighthouse 91 → 100); `main` menerima fokus dari tautan lewati.
 - `/dasbor` dan `/dasbor/kegiatan/[id]` milik penerbit tidak lagi lebih lebar dari layar ponsel. Pada lebar 360
