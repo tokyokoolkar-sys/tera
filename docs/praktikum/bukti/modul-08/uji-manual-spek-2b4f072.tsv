@@ -1,0 +1,27 @@
+no	skenario	permintaan	harapan	aktual	hasil	operasi OpenAPI	status ada di spesifikasi	body sesuai skema
+1	Daftar kegiatan per halaman	GET /api/v1/kegiatan?batas=1 (andi)	200	200	lulus	/api/v1/kegiatan	ya	cocok
+2	Daftar kegiatan tanpa sesi	GET /api/v1/kegiatan (tanpa sesi)	401	401	lulus	/api/v1/kegiatan	ya	cocok
+3	Penerima membuat kegiatan	POST /api/v1/kegiatan (citra)	403	403	lulus	/api/v1/kegiatan	ya	cocok
+4	Membuat kegiatan	POST /api/v1/kegiatan (andi)	201	201	lulus	/api/v1/kegiatan	ya	cocok
+5	Body bukan JSON	POST /api/v1/kegiatan (andi)	400	400	lulus	/api/v1/kegiatan	ya	cocok
+6	Jenis media bukan JSON	POST /api/v1/kegiatan (andi)	415	415	lulus	/api/v1/kegiatan	ya	cocok
+7	Field wajib kosong dan penerbitId disisipkan	POST /api/v1/kegiatan (andi)	422	422	lulus	/api/v1/kegiatan	ya	cocok
+8	Detail kegiatan milik sendiri	GET /api/v1/kegiatan/<id> (andi)	200	200	lulus	/api/v1/kegiatan/{id}	ya	cocok
+9	Tanggal selesai sebelum tanggal mulai	PATCH /api/v1/kegiatan/<id> (andi)	422	422	lulus	/api/v1/kegiatan/{id}	ya	cocok
+10	Kegiatan dengan UUID yang tidak ada	GET /api/v1/kegiatan/3f6c1a2e-0000-4000-8000-000000000000 (andi)	404	404	lulus	/api/v1/kegiatan/{id}	ya	cocok
+11	Kegiatan milik penerbit lain (Bunga membuka milik Andi)	GET /api/v1/kegiatan/<id> (bunga)	404	404	lulus	/api/v1/kegiatan/{id}	ya	cocok
+12	Menerbitkan sertifikat	POST /api/v1/kegiatan/<id>/sertifikat (andi)	201	201	lulus	/api/v1/kegiatan/{id}/sertifikat	ya	cocok
+13	Menghapus kegiatan yang masih punya sertifikat	DELETE /api/v1/kegiatan/<id> (andi)	409	409	lulus	/api/v1/kegiatan/{id}	ya	cocok
+14	Mencabut sertifikat	POST /api/v1/sertifikat/<id>/cabut (andi)	200	200	lulus	/api/v1/sertifikat/{id}/cabut	ya	cocok
+15	Mencabut sertifikat yang sudah dicabut	POST /api/v1/sertifikat/<id>/cabut (andi)	409	409	lulus	/api/v1/sertifikat/{id}/cabut	ya	cocok
+16	Verifikasi kode yang tidak terdaftar	GET /api/v1/verifikasi/TERA-AAAA-BBBB-CCCC-DDDD (tanpa sesi)	404	404	lulus	/api/v1/verifikasi/{kode}	ya	cocok
+17	Verifikasi dengan format kode salah	GET /api/v1/verifikasi/bukan-kode (tanpa sesi)	400	400	lulus	/api/v1/verifikasi/{kode}	ya	cocok
+18	Batas halaman di atas maksimum	GET /api/v1/kegiatan?batas=101 (andi)	422	422	lulus	/api/v1/kegiatan	ya	cocok
+19	Kursor halaman yang tidak dikenal	GET /api/v1/kegiatan?setelah=3f6c1a2e-0000-4000-8000-000000000000 (andi)	422	422	lulus	/api/v1/kegiatan	ya	cocok
+20	Permintaan dari situs lain walau sesi sah (CSRF)	POST /api/v1/kegiatan (andi)	403	403	lulus	/api/v1/kegiatan	ya	cocok
+21	Menghapus sertifikat	DELETE /api/v1/sertifikat/<id> (andi)	204	204	lulus	/api/v1/sertifikat/{id}	ya	tanpa body
+22	Menghapus kegiatan yang sudah kosong	DELETE /api/v1/kegiatan/<id> (andi)	204	204	lulus	/api/v1/kegiatan/{id}	ya	tanpa body
+23	Daftar sertifikat penerbit per halaman	GET /api/v1/sertifikat?batas=2 (andi)	200	200	lulus	/api/v1/sertifikat	ya	FIELD DI LUAR SPESIFIKASI: .data[].notifikasi
+24	Daftar sertifikat penerima	GET /api/v1/sertifikat (citra)	200	200	lulus	/api/v1/sertifikat	ya	cocok
+25	Registri kunci publik tanpa sesi	GET /api/v1/kunci (tanpa sesi)	200	200	lulus	/api/v1/kunci	ya	cocok
+26	Sertifikat satu kegiatan per halaman	GET /api/v1/kegiatan/<id>/sertifikat?batas=2 (andi)	200	200	lulus	/api/v1/kegiatan/{id}/sertifikat	ya	FIELD DI LUAR SPESIFIKASI: .data[].notifikasi

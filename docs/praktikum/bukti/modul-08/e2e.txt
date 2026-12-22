@@ -1,0 +1,27 @@
+# TERA_PORT_E2E=3110 npx playwright test  (2026-12-22T13:54Z)
+
+Running 21 tests using 1 worker
+
+  ok  1 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Andi Pratama (1.7s)
+  ok  2 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Bunga Lestari (601ms)
+  ok  3 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Citra Dewi (654ms)
+  ok  4 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Dedi Kurniawan (679ms)
+  ok  5 [chrome] › tests\e2e\akses.spec.ts:38:3 › akses tidak sah (API) › tamu tanpa sesi: GET /api/v1/kegiatan → 401 tidak-terautentikasi (44ms)
+  ok  6 [chrome] › tests\e2e\akses.spec.ts:43:3 › akses tidak sah (API) › cookie sesi palsu → 401, bukan 500 (11ms)
+  ok  7 [chrome] › tests\e2e\akses.spec.ts:51:3 › akses tidak sah (API) › PENERIMA (Citra) membuat kegiatan → 403 dilarang (18ms)
+  ok  8 [chrome] › tests\e2e\akses.spec.ts:62:3 › akses tidak sah (API) › PENERBIT lain (Bunga) mengubah dan menghapus kegiatan Andi → 404, kegiatan utuh (72ms)
+  ok  9 [chrome] › tests\e2e\akses.spec.ts:80:3 › akses tidak sah (API) › PENERIMA lain (Dedi) membaca sertifikat Citra → 404; Citra sendiri → 200 (79ms)
+  ok 10 [chrome] › tests\e2e\akses.spec.ts:101:3 › akses tidak sah (API) › PENERBIT dengan sesi sah tetapi Origin lain → 403 asal-ditolak, tanpa kegiatan baru (31ms)
+  ok 11 [chrome] › tests\e2e\akses.spec.ts:119:3 › akses tidak sah (halaman) › tamu membuka /dasbor → dialihkan ke /masuk dengan tujuan kembali (785ms)
+  ok 12 [chrome] › tests\e2e\akses.spec.ts:128:5 › akses tidak sah (halaman) › sebagai PENERIMA › Citra membuka /dasbor/kunci → dialihkan ke /dasbor dengan pesan peran (418ms)
+  ok 13 [chrome] › tests\e2e\akses.spec.ts:138:5 › akses tidak sah (halaman) › sebagai PENERBIT lain › Bunga membuka halaman kegiatan Andi → halaman 404 (561ms)
+  ok 14 [chrome] › tests\e2e\kepala-situs.spec.ts:24:1 › halaman publik tanpa sesi tidak mengunduh klien Better Auth (1.0s)
+  ok 15 [chrome] › tests\e2e\kepala-situs.spec.ts:34:1 › masuk mengganti kepala situs tanpa muat ulang; Keluar memuat kodenya saat diklik lalu mengakhiri sesi (1.5s)
+  ok 16 [chrome] › tests\e2e\penerbit.spec.ts:9:1 › Andi membuat kegiatan, menerbitkan sertifikat, lalu tamu memverifikasinya (1.7s)
+  ok 17 [chrome] › tests\e2e\verifikasi.spec.ts:6:1 › kode yang formatnya benar tetapi tidak terdaftar → pesan tidak terdaftar (537ms)
+  ok 18 [chrome] › tests\e2e\verifikasi.spec.ts:14:1 › sertifikat yang dicabut penerbit → asli tetapi dicabut (838ms)
+  ok 19 [chrome] › tests\e2e\verifikasi.spec.ts:24:1 › hasil verifikasi dialirkan: kerangka loading.tsx terkirim lebih dulu, lalu diganti hasil (349ms)
+  ok 20 [chrome] › tests\e2e\verifikasi.spec.ts:38:1 › URL yang tidak cocok dengan rute mana pun → 404 dengan halaman Tera (345ms)
+  ok 21 [chrome] › tests\e2e\vitals.spec.ts:7:1 › laporan web-vital dari muatan penuh dan navigasi klien semuanya diterima (204) (1.5s)
+
+  21 passed (24.4s)

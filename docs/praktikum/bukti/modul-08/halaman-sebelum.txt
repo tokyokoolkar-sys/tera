@@ -1,0 +1,12 @@
+# tests/integrasi/halaman.test.ts SEBELUM paginasi (route dan layanan pada f64558f), basis data tera_test, 2026-12-22T13:36Z
+ × |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > lima kegiatan, batas=2 → tiga halaman lewat Link rel=next, tanpa duplikat atau yang terlewat 294ms
+ × |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > batas=0 → 422 dengan galat pada field batas 151ms
+ × |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > batas=101 → 422 dengan galat pada field batas 143ms
+ × |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > batas=abc → 422 dengan galat pada field batas 148ms
+ × |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > batas=2.5 → 422 dengan galat pada field batas 349ms
+ × |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > setelah bukan UUID, UUID acak, atau id kegiatan penerbit lain → 422 pada field setelah 715ms
+ × |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > sertifikat: ?cari dipertahankan di Link; kursor dari pencarian lain ditolak 647ms
+ × |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > sertifikat satu kegiatan: batas=1 → satu per halaman sampai habis 201ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  8 failed (8)

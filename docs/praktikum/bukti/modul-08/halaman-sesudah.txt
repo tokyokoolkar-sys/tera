@@ -1,0 +1,14 @@
+# tests/integrasi/halaman.test.ts SESUDAH paginasi (commit c2725fe + uji urutan seri dan perubahan antarhalaman), basis data tera_test, 2026-12-22T13:53Z
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > lima kegiatan, batas=2 → tiga halaman lewat Link rel=next, tanpa duplikat atau yang terlewat 404ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > batas=0 → 422 dengan galat pada field batas 192ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > batas=101 → 422 dengan galat pada field batas 168ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > batas=abc → 422 dengan galat pada field batas 173ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > batas=2.5 → 422 dengan galat pada field batas 189ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > setelah bukan UUID, UUID acak, atau id kegiatan penerbit lain → 422 pada field setelah 391ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > sertifikat: ?cari dipertahankan di Link; kursor dari pencarian lain ditolak 357ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor > sertifikat satu kegiatan: batas=1 → satu per halaman sampai habis 280ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor: urutan seri dan perubahan di antara dua halaman > tanggal mulai sama, batas=1 → empat halaman; id memecah seri tanpa duplikat 244ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor: urutan seri dan perubahan di antara dua halaman > baris sebelum kursor dihapus lalu baris baru ditambah → halaman 2 tetap baris sesudah kursor 325ms
+ ✓ |integrasi| tests/integrasi/halaman.test.ts > paginasi kursor: urutan seri dan perubahan di antara dua halaman > baris kursor sendiri dihapus → 422 pada field setelah; klien mulai lagi dari halaman pertama 243ms
+ Test Files  1 passed (1)
+      Tests  11 passed (11)

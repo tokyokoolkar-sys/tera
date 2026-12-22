@@ -1,0 +1,4 @@
+# npm test  (2026-12-22T13:53Z)
+ Test Files  20 passed (20)
+      Tests  239 passed (239)
+   Duration  33.55s (tests 87%, import 10%, setup 2%, transform 1%)

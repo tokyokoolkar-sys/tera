@@ -1,0 +1,17 @@
+sesuai	DaftarKegiatan asli: diterima
+sesuai	DaftarKegiatan tanpa berikutnya: ditolak — data should have required property 'berikutnya'
+sesuai	DaftarKegiatan berikutnya bukan string/null: ditolak — data.berikutnya should be string,null
+sesuai	Kegiatan tanpa nama: ditolak — data should have required property 'nama'
+sesuai	Kegiatan kategori di luar enum: ditolak — data.kategori should be equal to one of the allowed values
+(info)	Kegiatan dengan field bocoran penerbitId: diterima
+sesuai	Masalah asli: diterima
+sesuai	Masalah status berupa teks: ditolak — data.status should be integer
+sesuai	Masalah tanpa title: ditolak — data should have required property 'title'
+(info)	fieldLebih — anyOf: baris penerima yang membawa notifikasi: [] (tidak terdeteksi; lihat uji integrasi)
+sesuai	fieldLebih — Kegiatan dengan penerbitId: [".penerbitId"]
+sesuai	fieldLebih — DaftarKegiatan, baris kedua membawa kunciPrivat: [".data[1].kunciPrivat"]
+sesuai	fieldLebih — Kegiatan asli: []
+sesuai	fieldLebih — Masalah dengan anggota ekstensi (boleh): []
+sesuai	fieldLebih — anyOf: daftar penerbit asli: []
+sesuai	fieldLebih — anyOf: daftar penerbit dengan kunciPrivat: [".data[0].kunciPrivat"]
+sesuai	fieldLebih — anyOf: daftar penerima asli: []

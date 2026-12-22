@@ -1,0 +1,5 @@
+# GET /api/v1/sertifikat?batas=N sebagai penerbit (Andi), 2026-12-22T13:55:49.802Z; 100 baris pada batas=100
+batas	baris	byte (tanpa kompresi)	byte (gzip)	waktu median 7 kali (ms)
+10	10	6052	1319	5.7
+50	50	30012	5050	6.4
+100	100	59962	9726	6.8

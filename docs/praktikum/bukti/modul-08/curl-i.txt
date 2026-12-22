@@ -1,0 +1,517 @@
+# Uji manual Modul 8: curl -i terhadap build produksi lokal (next start), basis data tera_test, 2026-12-22T13:57:04.180Z
+# 26/26 lulus
+
+### 1. Daftar kegiatan per halaman
+$ curl -i -X GET http://localhost:3120/api/v1/kegiatan?batas=1 -H "cookie: <sesi andi>"
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json; charset=utf-8
+link: </api/v1/kegiatan?batas=1&setelah=<id>>; rel="next"
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"<id>","nama":"Pengukuran Batas Halaman","deskripsi":null,"kategori":"SEMINAR","lokasi":"Ruang 1","tanggalMulai":"2026-12-31","tanggalSelesai":null,"jumlahSertifikat":100,"dibuatPada":"2026-12-22T13:55:46.176Z","diperbaruiPada":"2026-12-22T13:55:46.176Z"}],"berikutnya":"<id>"}
+
+### 2. Daftar kegiatan tanpa sesi
+$ curl -i -X GET http://localhost:3120/api/v1/kegiatan
+HTTP/1.1 401 Unauthorized
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-terautentikasi","title":"Perlu masuk","status":401,"detail":"Masuk terlebih dahulu untuk mengakses sumber daya ini."}
+
+### 3. Penerima membuat kegiatan
+$ curl -i -X POST http://localhost:3120/api/v1/kegiatan -H "cookie: <sesi citra>" -H "Content-Type: application/json" --data-binary '{"nama":"Uji API Modul 8","kategori":"SEMINAR","lokasi":"Ruang 1","tanggalMulai":"2026-12-30"}'
+HTTP/1.1 403 Forbidden
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#dilarang","title":"Tidak berwenang","status":403,"detail":"Hanya akun penerbit yang dapat melakukan tindakan ini."}
+
+### 4. Membuat kegiatan
+$ curl -i -X POST http://localhost:3120/api/v1/kegiatan -H "cookie: <sesi andi>" -H "Content-Type: application/json" --data-binary '{"nama":"Uji API Modul 8","kategori":"SEMINAR","lokasi":"Ruang 1","tanggalMulai":"2026-12-30"}'
+HTTP/1.1 201 Created
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json; charset=utf-8
+location: /api/v1/kegiatan/<id>
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"<id>","nama":"Uji API Modul 8","deskripsi":null,"kategori":"SEMINAR","lokasi":"Ruang 1","tanggalMulai":"2026-12-30","tanggalSelesai":null,"jumlahSertifikat":0,"dibuatPada":"2026-12-22T13:57:03.603Z","diperbaruiPada":"2026-12-22T13:57:03.603Z"}
+
+### 5. Body bukan JSON
+$ curl -i -X POST http://localhost:3120/api/v1/kegiatan -H "cookie: <sesi andi>" -H "Content-Type: application/json" --data-binary '{"nama": "Seminar'
+HTTP/1.1 400 Bad Request
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#permintaan-tidak-sah","title":"Permintaan tidak sah","status":400,"detail":"Body bukan JSON yang sah."}
+
+### 6. Jenis media bukan JSON
+$ curl -i -X POST http://localhost:3120/api/v1/kegiatan -H "cookie: <sesi andi>" -H "Content-Type: text/plain" --data-binary 'nama=Seminar'
+HTTP/1.1 415 Unsupported Media Type
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#media-tidak-didukung","title":"Jenis media tidak didukung","status":415,"detail":"Kirim body sebagai application/json."}
+
+### 7. Field wajib kosong dan penerbitId disisipkan
+$ curl -i -X POST http://localhost:3120/api/v1/kegiatan -H "cookie: <sesi andi>" -H "Content-Type: application/json" --data-binary '{"nama":"","penerbitId":"akun-lain"}'
+HTTP/1.1 422 Unprocessable Entity
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#validasi","title":"Data tidak valid","status":422,"detail":"Periksa kembali data yang dikirim.","errors":[{"field":"nama","pesan":"Nama kegiatan minimal 5 karakter"},{"field":"kategori","pesan":"Kategori wajib dipilih"},{"field":"lokasi","pesan":"Lokasi wajib diisi"},{"field":"tanggalMulai","pesan":"Tanggal mulai wajib diisi"},{"field":"penerbitId","pesan":"Field ini tidak dikenal dan tidak boleh dikirim"}]}
+
+### 8. Detail kegiatan milik sendiri
+$ curl -i -X GET http://localhost:3120/api/v1/kegiatan/<id> -H "cookie: <sesi andi>"
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json; charset=utf-8
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"<id>","nama":"Uji API Modul 8","deskripsi":null,"kategori":"SEMINAR","lokasi":"Ruang 1","tanggalMulai":"2026-12-30","tanggalSelesai":null,"jumlahSertifikat":0,"dibuatPada":"2026-12-22T13:57:03.603Z","diperbaruiPada":"2026-12-22T13:57:03.603Z"}
+
+### 9. Tanggal selesai sebelum tanggal mulai
+$ curl -i -X PATCH http://localhost:3120/api/v1/kegiatan/<id> -H "cookie: <sesi andi>" -H "Content-Type: application/json" --data-binary '{"tanggalSelesai":"2026-12-01"}'
+HTTP/1.1 422 Unprocessable Entity
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#validasi","title":"Data tidak valid","status":422,"detail":"Tanggal selesai tidak boleh sebelum tanggal mulai","errors":[{"field":"tanggalSelesai","pesan":"Tanggal selesai tidak boleh sebelum tanggal mulai"}]}
+
+### 10. Kegiatan dengan UUID yang tidak ada
+$ curl -i -X GET http://localhost:3120/api/v1/kegiatan/3f6c1a2e-0000-4000-8000-000000000000 -H "cookie: <sesi andi>"
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-ditemukan","title":"Tidak ditemukan","status":404,"detail":"Kegiatan tidak ditemukan","instance":"/api/v1/kegiatan/3f6c1a2e-0000-4000-8000-000000000000"}
+
+### 11. Kegiatan milik penerbit lain (Bunga membuka milik Andi)
+$ curl -i -X GET http://localhost:3120/api/v1/kegiatan/<id> -H "cookie: <sesi bunga>"
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-ditemukan","title":"Tidak ditemukan","status":404,"detail":"Kegiatan tidak ditemukan","instance":"/api/v1/kegiatan/<id>"}
+
+### 12. Menerbitkan sertifikat
+$ curl -i -X POST http://localhost:3120/api/v1/kegiatan/<id>/sertifikat -H "cookie: <sesi andi>" -H "Content-Type: application/json" --data-binary '{"namaPenerima":"Gita Maharani","emailPenerima":"gita@tera.test","peran":"PESERTA"}'
+HTTP/1.1 201 Created
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json; charset=utf-8
+location: /api/v1/sertifikat/<id>
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"<id>","kode":"{kode}","namaPenerima":"Gita Maharani","peran":"PESERTA","status":"TERBIT","alasanCabut":null,"dicabutPada":null,"diterbitkanPada":"2026-12-22T13:57:03.800Z","sidikJari":"<sidik-jari>","kid":"kt_rwtg52n40qbvp74y","kegiatan":{"id":"<id>","nama":"Uji API Modul 8","kategori":"SEMINAR","penerbit":"Andi Pratama"},"notifikasi":{"status":"NONAKTIF","pada":"2026-12-22T13:57:03.805Z","galat":"Layanan email belum dikonfigurasi di server"}}
+
+### 13. Menghapus kegiatan yang masih punya sertifikat
+$ curl -i -X DELETE http://localhost:3120/api/v1/kegiatan/<id> -H "cookie: <sesi andi>"
+HTTP/1.1 409 Conflict
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#konflik","title":"Konflik dengan keadaan saat ini","status":409,"detail":"Kegiatan masih memiliki 1 sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.","instance":"/api/v1/kegiatan/<id>"}
+
+### 14. Mencabut sertifikat
+$ curl -i -X POST http://localhost:3120/api/v1/sertifikat/<id>/cabut -H "cookie: <sesi andi>" -H "Content-Type: application/json" --data-binary '{"alasan":"Uji Modul 8"}'
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json; charset=utf-8
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"<id>","kode":"{kode}","namaPenerima":"Gita Maharani","peran":"PESERTA","status":"DICABUT","alasanCabut":"Uji Modul 8","dicabutPada":"2026-12-22T13:57:03.861Z","diterbitkanPada":"2026-12-22T13:57:03.800Z","sidikJari":"<sidik-jari>","kid":"kt_rwtg52n40qbvp74y","kegiatan":{"id":"<id>","nama":"Uji API Modul 8","kategori":"SEMINAR","penerbit":"Andi Pratama"},"notifikasi":{"status":"NONAKTIF","pada":"2026-12-22T13:57:03.805Z","galat":"Layanan email belum dikonfigurasi di server"}}
+
+### 15. Mencabut sertifikat yang sudah dicabut
+$ curl -i -X POST http://localhost:3120/api/v1/sertifikat/<id>/cabut -H "cookie: <sesi andi>" -H "Content-Type: application/json" --data-binary '{"alasan":"Uji Modul 8"}'
+HTTP/1.1 409 Conflict
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#konflik","title":"Konflik dengan keadaan saat ini","status":409,"detail":"Sertifikat ini sudah dicabut","instance":"/api/v1/sertifikat/<id>/cabut"}
+
+### 16. Verifikasi kode yang tidak terdaftar
+$ curl -i -X GET http://localhost:3120/api/v1/verifikasi/TERA-AAAA-BBBB-CCCC-DDDD
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-ditemukan","title":"Tidak ditemukan","status":404,"detail":"Kode ini tidak terdaftar di Tera"}
+
+### 17. Verifikasi dengan format kode salah
+$ curl -i -X GET http://localhost:3120/api/v1/verifikasi/bukan-kode
+HTTP/1.1 400 Bad Request
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#permintaan-tidak-sah","title":"Permintaan tidak sah","status":400,"detail":"Format kode harus {kode}"}
+
+### 18. Batas halaman di atas maksimum
+$ curl -i -X GET http://localhost:3120/api/v1/kegiatan?batas=101 -H "cookie: <sesi andi>"
+HTTP/1.1 422 Unprocessable Entity
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#validasi","title":"Data tidak valid","status":422,"detail":"Periksa kembali parameter kueri.","errors":[{"field":"batas","pesan":"Batas maksimal 100"}]}
+
+### 19. Kursor halaman yang tidak dikenal
+$ curl -i -X GET http://localhost:3120/api/v1/kegiatan?setelah=3f6c1a2e-0000-4000-8000-000000000000 -H "cookie: <sesi andi>"
+HTTP/1.1 422 Unprocessable Entity
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#validasi","title":"Data tidak valid","status":422,"detail":"Kursor halaman tidak dikenal","errors":[{"field":"setelah","pesan":"Kursor tidak dikenal untuk daftar ini; mulai lagi dari halaman pertama tanpa parameter setelah"}]}
+
+### 20. Permintaan dari situs lain walau sesi sah (CSRF)
+$ curl -i -X POST http://localhost:3120/api/v1/kegiatan -H "cookie: <sesi andi>" -H "Origin: https://situs-jahat.example" -H "Content-Type: application/json" --data-binary '{"nama":"Uji API Modul 8","kategori":"SEMINAR","lokasi":"Ruang 1","tanggalMulai":"2026-12-30"}'
+HTTP/1.1 403 Forbidden
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/problem+json
+Date: Tue, 22 Dec 2026 13:57:03 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#asal-ditolak","title":"Asal permintaan ditolak","status":403,"detail":"Permintaan dari situs lain tidak diterima."}
+
+### 21. Menghapus sertifikat
+$ curl -i -X DELETE http://localhost:3120/api/v1/sertifikat/<id> -H "cookie: <sesi andi>"
+HTTP/1.1 204 No Content
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+Date: Tue, 22 Dec 2026 13:57:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+### 22. Menghapus kegiatan yang sudah kosong
+$ curl -i -X DELETE http://localhost:3120/api/v1/kegiatan/<id> -H "cookie: <sesi andi>"
+HTTP/1.1 204 No Content
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+Date: Tue, 22 Dec 2026 13:57:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+### 23. Daftar sertifikat penerbit per halaman
+$ curl -i -X GET http://localhost:3120/api/v1/sertifikat?batas=2 -H "cookie: <sesi andi>"
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json; charset=utf-8
+link: </api/v1/sertifikat?batas=2&setelah=<id>>; rel="next"
+Date: Tue, 22 Dec 2026 13:57:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"<id>","kode":"{kode}","namaPenerima":"Peserta Uji Dv","peran":"PESERTA","status":"TERBIT","alasanCabut":null,"dicabutPada":null,"diterbitkanPada":"2026-12-22T13:55:49.760Z","sidikJari":"<sidik-jari>","kid":"kt_rwtg52n40qbvp74y","kegiatan":{"id":"<id>","nama":"Pengukuran Batas Halaman","kategori":"SEMINAR","penerbit":"Andi Pratama"},"notifikasi":{"status":"NONAKTIF","pada":"2026-12-22T13:55:49.766Z","galat":"Layanan email belum dikonfigurasi di server"}},{"id":"<id>","kode":"{kode}","namaPenerima":"Peserta Uji Du","peran":"PESERTA","status":"TERBIT","alasanCabut":null,"dicabutPada":null,"diterbitkanPada":"2026-12-22T13:55:49.725Z","sidikJari":"<sidik-jari>","kid":"kt_rwtg52n40qbvp74y","kegiatan":{"id":"<id>","nama":"Pengukuran Batas Halaman","kategori":"SEMINAR","penerbit":"Andi Pratama"},"notifikasi":{"status":"NONAKTIF","pada":"2026-12-22T13:55:49.731Z","galat":"Layanan email belum dikonfigurasi di server"}}],"berikutnya":"<id>"}
+
+### 24. Daftar sertifikat penerima
+$ curl -i -X GET http://localhost:3120/api/v1/sertifikat -H "cookie: <sesi citra>"
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json; charset=utf-8
+Date: Tue, 22 Dec 2026 13:57:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"<id>","kode":"{kode}","namaPenerima":"Citra Dewi","peran":"PEMENANG","status":"TERBIT","alasanCabut":null,"dicabutPada":null,"diterbitkanPada":"2026-12-22T13:54:35.228Z","sidikJari":"<sidik-jari>","kid":"kt_rwtg52n40qbvp74y","kegiatan":{"id":"<id>","nama":"Lomba CTF Kampus","kategori":"LOMBA","penerbit":"Andi Pratama"}},{"id":"<id>","kode":"{kode}","namaPenerima":"Citra Dewi","peran":"PESERTA","status":"TERBIT","alasanCabut":null,"dicabutPada":null,"diterbitkanPada":"2026-12-22T13:54:34.846Z","sidikJari":"<sidik-jari>","kid":"kt_7fgesv88tqqfzd7z","kegiatan":{"id":"<id>","nama":"Seminar Keamanan Siber 2026","kategori":"SEMINAR","penerbit":"Andi Pratama"}}],"berikutnya":null}
+
+### 25. Registri kunci publik tanpa sesi
+$ curl -i -X GET http://localhost:3120/api/v1/kunci
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: public, max-age=60
+content-type: application/json; charset=utf-8
+Date: Tue, 22 Dec 2026 13:57:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"keys":[{"kty":"OKP","crv":"Ed25519","x":"F9LaIVCJX7KT4J140z30T02BaWux_CQC3OPFbJhe0aI","kid":"kt_1keppcakc9x7hmn6","use":"sig","alg":"EdDSA","status":"AKTIF","sidikJari":"2266 3D73 2002 5134 2486 789B 3BE8 E5C6 3C23 2832 0850 E033 D819 B047 77FE 7D8C","dibuatPada":"2026-12-22T13:54:35.282Z","dicabutSejak":null,"penerbit":{"id":"<id>","nama":"Bunga Lestari"}},{"kty":"OKP","crv":"Ed25519","x":"fAXJgtoUETQIVZwSkxpebnRQI4EzBFpTwqXWLA3L-DU","kid":"kt_rwtg52n40qbvp74y","use":"sig","alg":"EdDSA","status":"AKTIF","sidikJari":"026D 41E4 2567 EA4B 1FCF 8125 CDF1 03C1 ABA1 D75D 971E 2A2C 1D91 02D3 BE31 B77B","dibuatPada":"2026-12-22T13:54:35.210Z","dicabutSejak":null,"penerbit":{"id":"<id>","nama":"Andi Pratama"}},{"kty":"OKP","crv":"Ed25519","x":"1pAD9xS-OzMQwYZw32E_KHsVJlx-jen9bgQbl1iSQBU","kid":"kt_7fgesv88tqqfzd7z","use":"sig","alg":"EdDSA","status":"NONAKTIF","sidikJari":"CCBC 165F 715A 40B5 5DB6 8DBE A3E8 7739 1FA4 1EC7 0907 1E9A D74C F314 370E 4775","dibuatPada":"2026-12-22T13:54:34.800Z","dicabutSejak":null,"penerbit":{"id":"<id>","nama":"Andi Pratama"}}]}
+
+### 26. Sertifikat satu kegiatan per halaman
+$ curl -i -X GET http://localhost:3120/api/v1/kegiatan/<id>/sertifikat?batas=2 -H "cookie: <sesi andi>"
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+cache-control: no-store
+content-type: application/json; charset=utf-8
+link: </api/v1/kegiatan/<id>/sertifikat?batas=2&setelah=<id>>; rel="next"
+Date: Tue, 22 Dec 2026 13:57:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":[{"id":"<id>","kode":"{kode}","namaPenerima":"Peserta Uji Dv","peran":"PESERTA","status":"TERBIT","alasanCabut":null,"dicabutPada":null,"diterbitkanPada":"2026-12-22T13:55:49.760Z","sidikJari":"<sidik-jari>","kid":"kt_rwtg52n40qbvp74y","kegiatan":{"id":"<id>","nama":"Pengukuran Batas Halaman","kategori":"SEMINAR","penerbit":"Andi Pratama"},"notifikasi":{"status":"NONAKTIF","pada":"2026-12-22T13:55:49.766Z","galat":"Layanan email belum dikonfigurasi di server"}},{"id":"<id>","kode":"{kode}","namaPenerima":"Peserta Uji Du","peran":"PESERTA","status":"TERBIT","alasanCabut":null,"dicabutPada":null,"diterbitkanPada":"2026-12-22T13:55:49.725Z","sidikJari":"<sidik-jari>","kid":"kt_rwtg52n40qbvp74y","kegiatan":{"id":"<id>","nama":"Pengukuran Batas Halaman","kategori":"SEMINAR","penerbit":"Andi Pratama"},"notifikasi":{"status":"NONAKTIF","pada":"2026-12-22T13:55:49.731Z","galat":"Layanan email belum dikonfigurasi di server"}}],"berikutnya":"<id>"}
