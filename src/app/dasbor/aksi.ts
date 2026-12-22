@@ -194,7 +194,12 @@ export async function kirimUlangNotifikasiAksi(idMentah: string): Promise<Keadaa
 
 export async function rotasiKunciAksi(): Promise<KeadaanForm> {
   const aktor = await wajibPenerbit();
-  await rotasiKunci(aktor.id);
+  try {
+    await rotasiKunci(aktor.id);
+  } catch (galat) {
+    // Rotasi bersamaan dari tab lain ditolak indeks unik parsial (P2002) dan dipetakan ke KONFLIK di layanan.
+    return dariGalat(galat);
+  }
   revalidatePath("/dasbor", "layout");
   redirect("/dasbor/kunci?pesan=kunci-dirotasi");
 }

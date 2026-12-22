@@ -7,6 +7,7 @@ import { aadKunci, bukaKunciPrivat, bungkusKunciPrivat, buatPasanganKunci } from
 import type { KunciCabut } from "@/lib/validasi/kunci";
 import { catat } from "@/lib/log";
 import { GalatLayanan, tidakDitemukan } from "./galat";
+import { hilangJadiTidakDitemukan, kodeGalatPrisma } from "./galat-prisma";
 import { kek } from "./rahasia";
 
 // Siklus hidup kunci tanda tangan (NIST SP 800-57 Part 1: aktif → nonaktif/dicabut):
@@ -33,7 +34,7 @@ async function buatKunciBaru(tx: Prisma.TransactionClient, pemilikId: string): P
 }
 
 function pelanggaranUnik(galat: unknown): boolean {
-  return galat instanceof Prisma.PrismaClientKnownRequestError && galat.code === "P2002";
+  return kodeGalatPrisma(galat) === "P2002";
 }
 
 /** Kunci aktif penerbit beserta kunci privat yang sudah dibuka; dibuat bila belum ada. */
@@ -51,14 +52,29 @@ export async function kunciAktifUntukTanda(pemilikId: string): Promise<{ id: str
   return { id: kunci.id, kunciPrivat: bukaUntukTanda(kunci) };
 }
 
+/**
+ * Dua langkah dalam satu transaksi: menonaktifkan kunci aktif lalu membuat kunci baru. Bila langkah kedua gagal,
+ * langkah pertama dibatalkan dan kunci lama tetap AKTIF; tanpa transaksi penerbit tertinggal tanpa kunci aktif.
+ * Dua rotasi bersamaan dapat sama-sama membuat kunci; indeks unik parsial menolak yang kedua (P2002) dan seluruh
+ * transaksinya dibatalkan, jadi tetap tepat satu kunci AKTIF.
+ */
 export async function rotasiKunci(pemilikId: string): Promise<KunciTanda> {
-  const baru = await db.$transaction(async (tx) => {
-    await tx.kunciTanda.updateMany({
-      where: { pemilikId, status: "AKTIF" },
-      data: { status: "NONAKTIF", dinonaktifkanPada: new Date() },
+  let baru: KunciTanda;
+  try {
+    baru = await db.$transaction(async (tx) => {
+      await tx.kunciTanda.updateMany({
+        where: { pemilikId, status: "AKTIF" },
+        data: { status: "NONAKTIF", dinonaktifkanPada: new Date() },
+      });
+      return buatKunciBaru(tx, pemilikId);
     });
-    return buatKunciBaru(tx, pemilikId);
-  });
+  } catch (galat) {
+    if (!pelanggaranUnik(galat)) throw galat;
+    throw new GalatLayanan(
+      "KONFLIK",
+      "Kunci sedang dirotasi oleh permintaan lain. Muat ulang halaman untuk melihat kunci aktif.",
+    );
+  }
   catat("kunci_dirotasi", { pengguna: pemilikId, kidBaru: baru.id });
   return baru;
 }
@@ -76,10 +92,12 @@ export async function cabutKunci(pemilikId: string, kid: string, masukan: KunciC
       sejak: "Waktu dugaan bocor tidak boleh di masa depan",
     });
   }
-  const dicabut = await db.kunciTanda.update({
-    where: { id: kunci.id },
-    data: { status: "DICABUT", dicabutPada: sekarang, dicabutSejak: sejak, alasanCabut: masukan.alasan },
-  });
+  const dicabut = await db.kunciTanda
+    .update({
+      where: { id: kunci.id },
+      data: { status: "DICABUT", dicabutPada: sekarang, dicabutSejak: sejak, alasanCabut: masukan.alasan },
+    })
+    .catch(hilangJadiTidakDitemukan("Kunci"));
   catat("kunci_dicabut", { pengguna: pemilikId, kid: kunci.id, sejak: sejak.toISOString() });
   return dicabut;
 }

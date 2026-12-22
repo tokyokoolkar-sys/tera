@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import type { StatusSertifikat } from "@/lib/domain";
 import type { KegiatanBuat, KegiatanUbah } from "@/lib/validasi/kegiatan";
 import { GalatLayanan, pastikanId, tidakDitemukan } from "./galat";
+import { hilangJadiTidakDitemukan, kodeGalatPrisma } from "./galat-prisma";
 
 // Setiap kueri menyertakan penerbitId milik aktor. Kegiatan milik penerbit lain tidak dapat
 // dibedakan dari kegiatan yang tidak ada (keduanya TIDAK_DITEMUKAN → 404).
@@ -80,18 +81,20 @@ export async function ubahKegiatan(
   }
   // Sertifikat yang sudah terbit menyimpan nama dan tanggal kegiatan di dalam payload bertanda
   // tangan; perubahan di sini hanya berlaku untuk sertifikat yang terbit setelahnya.
-  return db.kegiatan.update({
-    where: { id: lama.id },
-    data: {
-      nama: data.nama,
-      deskripsi: data.deskripsi ?? kosongkan,
-      kategori: data.kategori,
-      lokasi: data.lokasi,
-      tanggalMulai: data.tanggalMulai ? keTanggal(data.tanggalMulai) : undefined,
-      tanggalSelesai: data.tanggalSelesai ? keTanggal(data.tanggalSelesai) : kosongkan,
-    },
-    select: ringkas,
-  });
+  return db.kegiatan
+    .update({
+      where: { id: lama.id },
+      data: {
+        nama: data.nama,
+        deskripsi: data.deskripsi ?? kosongkan,
+        kategori: data.kategori,
+        lokasi: data.lokasi,
+        tanggalMulai: data.tanggalMulai ? keTanggal(data.tanggalMulai) : undefined,
+        tanggalSelesai: data.tanggalSelesai ? keTanggal(data.tanggalSelesai) : kosongkan,
+      },
+      select: ringkas,
+    })
+    .catch(hilangJadiTidakDitemukan("Kegiatan"));
 }
 
 export async function hapusKegiatan(penerbitId: string, id: string): Promise<void> {
@@ -102,7 +105,21 @@ export async function hapusKegiatan(penerbitId: string, id: string): Promise<voi
       `Kegiatan masih memiliki ${kegiatan._count.sertifikat} sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.`,
     );
   }
-  await db.kegiatan.delete({ where: { id: kegiatan.id } });
+  try {
+    await db.kegiatan.delete({ where: { id: kegiatan.id } });
+  } catch (galat) {
+    // Pemeriksaan jumlah di atas memberi pesan yang jelas, tetapi tidak menutup celah: sertifikat dapat terbit di
+    // antara pemeriksaan itu dan DELETE. Penjaga sebenarnya ON DELETE RESTRICT pada sertifikat.kegiatanId (P2003).
+    const kode = kodeGalatPrisma(galat);
+    if (kode === "P2003") {
+      throw new GalatLayanan(
+        "KONFLIK",
+        "Kegiatan masih memiliki sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.",
+      );
+    }
+    if (kode === "P2025") throw tidakDitemukan("Kegiatan");
+    throw galat;
+  }
 }
 
 /** Angka ringkasan dasbor. Jumlah per status dihitung dalam satu groupBy, bukan satu count per status (Modul 14). */

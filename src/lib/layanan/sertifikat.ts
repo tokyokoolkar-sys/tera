@@ -13,6 +13,7 @@ import { pengirimSurel } from "@/lib/surel";
 import { surelSertifikatTerbit } from "@/lib/surel/templat";
 import type { SertifikatBuat } from "@/lib/validasi/sertifikat";
 import { GalatLayanan, pastikanId, tidakDitemukan } from "./galat";
+import { hilangJadiTidakDitemukan } from "./galat-prisma";
 import { keIsoTanggal } from "./kegiatan";
 import { kunciAktifUntukTanda } from "./kunci";
 import { dekripsiEmail, enkripsiEmail, indeksEmail } from "./rahasia";
@@ -282,11 +283,9 @@ export async function koreksiSertifikat(
     kegiatan: lama.kegiatan,
     penerbit: { id: penerbit.id, nama: penerbit.nama },
   });
-  return db.sertifikat.update({
-    where: { id: lama.id },
-    data: { namaPenerima, peran, diterbitkanPada, ...tanda },
-    select: ringkas,
-  });
+  return db.sertifikat
+    .update({ where: { id: lama.id }, data: { namaPenerima, peran, diterbitkanPada, ...tanda }, select: ringkas })
+    .catch(hilangJadiTidakDitemukan("Sertifikat"));
 }
 
 export async function cabutSertifikat(penerbit: Aktor, id: string, alasan: string) {
@@ -294,11 +293,13 @@ export async function cabutSertifikat(penerbit: Aktor, id: string, alasan: strin
   if (lama.status === "DICABUT") {
     throw new GalatLayanan("KONFLIK", "Sertifikat ini sudah dicabut");
   }
-  const dicabut = await db.sertifikat.update({
-    where: { id: lama.id },
-    data: { status: "DICABUT", alasanCabut: alasan, dicabutPada: new Date() },
-    select: ringkas,
-  });
+  const dicabut = await db.sertifikat
+    .update({
+      where: { id: lama.id },
+      data: { status: "DICABUT", alasanCabut: alasan, dicabutPada: new Date() },
+      select: ringkas,
+    })
+    .catch(hilangJadiTidakDitemukan("Sertifikat"));
   catat("sertifikat_dicabut", { pengguna: penerbit.id, sertifikat: lama.id });
   return dicabut;
 }
@@ -310,7 +311,7 @@ export async function cabutSertifikat(penerbit: Aktor, id: string, alasan: strin
  */
 export async function hapusSertifikat(penerbit: Aktor, id: string): Promise<{ kegiatanId: string }> {
   const lama = await sertifikatMilikPenerbit(penerbit.id, id);
-  await db.sertifikat.delete({ where: { id: lama.id } });
+  await db.sertifikat.delete({ where: { id: lama.id } }).catch(hilangJadiTidakDitemukan("Sertifikat"));
   catat("sertifikat_dihapus", { pengguna: penerbit.id, sertifikat: lama.id, kode: lama.kode });
   return { kegiatanId: lama.kegiatanId };
 }
