@@ -1,0 +1,68 @@
+$ psql -d tera_test -c "SELECT to_regclass('public.sertifikat')"   # sebelum
+ to_regclass 
+-------------
+ sertifikat
+(1 row)
+
+$ npx vitest run tests/integrasi/sertifikat-cari.test.ts -t DROP   # cabang lab/modul-11-rentan
+npm notice run tera@0.3.0 npx
+npm notice run vitest run tests/integrasi/sertifikat-cari.test.ts --reporter=verbose -t DROP
+
+ RUN  v5.1.2 <cabang-lab>
+
+ ↓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > menyaring nama penerima tanpa peka huruf besar-kecil, hanya di sertifikat milik penerbit itu
+ ↓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' OR '1'='1 → 200 dan tidak membocorkan sertifikat penerbit lain
+ ↓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi %' OR 1=1 -- → 200 dan tidak membocorkan sertifikat penerbit lain
+stderr | tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi x'; DROP TABLE sertifikat; -- → 200 dan tidak membocorkan sertifikat penerbit lain
+TypeError: Cannot read properties of undefined (reading 'map')
+    at PrismaPgAdapter.queryRaw (fil<cabang-lab>/node_modules/@prisma/adapter-pg/dist/index.mjs:596:32)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async <cabang-lab>\node_modules\@prisma\client\runtime\client.js:11:70479
+    at async e.run (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:11:69220)
+    at async e.execute (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:57:815)
+    at async yr.request (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:58:2425)
+    at async Object.singleLoader (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:65:6917)
+    at async vn.request (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:65:7523)
+    at async a (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:99:6921)
+    at async daftarSertifikat (<cabang-lab>/src/lib/layanan/sertifikat.ts:57:19) {
+  clientVersion: '7.10.1'
+}
+
+ × |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi x'; DROP TABLE sertifikat; -- → 200 dan tidak membocorkan sertifikat penerbit lain 445ms
+   → expected 500 to be 200 // Object.is equality
+ ↓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' UNION SELECT id, kode FROM sertifikat -- → 200 dan tidak membocorkan sertifikat penerbit lain
+ ↓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > kata kunci lebih dari 100 karakter → 422 Problem Details dengan galat pada field cari
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi x'; DROP TABLE sertifikat; -- → 200 dan tidak membocorkan sertifikat penerbit lain
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ tests/integrasi/sertifikat-cari.test.ts:60:22
+     58|     const bunga = await penerbitDenganPenerima("Bunga Lestari", [{ nam…
+     59|     const r = await cari(bunga.cookie, payload);
+     60|     expect(r.status).toBe(200);
+       |                      ^
+     61|     expect(nama(r)).toEqual([]);
+     62|     // Tabel masih utuh dan milik Bunga tetap terbaca.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  15:50:28
+   Duration  6.10s (import 44%, tests 42%, transform 8%, setup 6%)
+
+$ psql -d tera_test -c "SELECT to_regclass('public.sertifikat')"   # sesudah
+ to_regclass 
+-------------
+ 
+(1 row)
+

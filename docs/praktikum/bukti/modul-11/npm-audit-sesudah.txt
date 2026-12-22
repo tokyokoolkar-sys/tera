@@ -1,0 +1,3 @@
+$ npm audit   # main sesudah overrides effect 3.22.6 dan mysql2 3.25.0
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because package.json declares its own allowScripts field
+found 0 vulnerabilities

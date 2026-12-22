@@ -1,0 +1,11 @@
+# Halaman /dasbor/kegiatan/{id} sebagai Andi — main
+# Deskripsi yang disimpan: Deskripsi uji. <img src=x onerror="alert('XSS: '+document.domain)">
+
+Dialog JavaScript yang muncul: tidak ada
+Elemen <img> terbentuk di deskripsi: tidak
+Teks deskripsi yang tampil: Deskripsi uji. <img src=x onerror="alert('XSS: '+document.domain)">
+HTML deskripsi (200 karakter pertama): Deskripsi uji. &lt;img src=x onerror="alert('XSS: '+document.domain)"&gt;
+
+# Uji pertahanan berlapis: <img onerror="window.__xss=1"> disisipkan langsung ke DOM
+window.__xss setelah 800 ms: 0 (penangan kejadian TIDAK dijalankan)
+Pesan CSP di konsol: Executing inline event handler violates the following Content Security Policy directive 'script-src-attr 'none''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable

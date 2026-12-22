@@ -1,0 +1,15 @@
+# 13 halaman dimuat di Chrome headless (1280 px) dengan CSP baru (script-src-attr 'none'), build produksi main
+# Dicatat: pesan konsol yang menyebut Content Security Policy dan exception JavaScript
+publik beranda 1280px 	 CSP/exception: none
+publik verifikasi 1280px 	 CSP/exception: none
+publik masuk 1280px 	 CSP/exception: none
+publik daftar 1280px 	 CSP/exception: none
+penerbit dasbor 1280px 	 CSP/exception: none
+penerbit kegiatan-rincian 1280px 	 CSP/exception: none
+penerbit kegiatan-ubah 1280px 	 CSP/exception: none
+penerbit kegiatan-baru 1280px 	 CSP/exception: none
+penerbit sertifikat-rincian 1280px 	 CSP/exception: none
+penerbit kunci 1280px 	 CSP/exception: none
+publik hasil-verifikasi 1280px 	 CSP/exception: none
+penerima dasbor 1280px 	 CSP/exception: none
+penerima sertifikat-rincian 1280px 	 CSP/exception: none

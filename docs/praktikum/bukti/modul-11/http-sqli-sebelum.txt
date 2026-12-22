@@ -1,0 +1,20 @@
+# Pencarian sertifikat sebagai Bunga — cabang lab/modul-11-rentan
+
+$ GET /api/v1/sertifikat   (tanpa saringan)
+HTTP 200 → 2 sertifikat
+  - Gita Maharani    Pelatihan Next.js Dasar  (penerbit: Bunga Lestari)
+  - Dedi Kurniawan   Pelatihan Next.js Dasar  (penerbit: Bunga Lestari)
+
+$ GET /api/v1/sertifikat?cari=Gita   (cari = Gita)
+HTTP 200 → 1 sertifikat
+  - Gita Maharani    Pelatihan Next.js Dasar  (penerbit: Bunga Lestari)
+
+$ GET /api/v1/sertifikat?cari=%25'%20OR%201%3D1%20--   (cari = %' OR 1=1 --)
+HTTP 200 → 7 sertifikat
+  - Gita Maharani    Pelatihan Next.js Dasar  (penerbit: Bunga Lestari)
+  - Dedi Kurniawan   Pelatihan Next.js Dasar  (penerbit: Bunga Lestari)
+  - Dedi Kurniawan   Lomba CTF Kampus  (penerbit: Andi Pratama)
+  - Citra Dewi       Lomba CTF Kampus  (penerbit: Andi Pratama)
+  - Fajar Nugroho    Seminar Keamanan Siber 2026  (penerbit: Andi Pratama)
+  - Eko Saputra      Seminar Keamanan Siber 2026  (penerbit: Andi Pratama)
+  - Citra Dewi       Seminar Keamanan Siber 2026  (penerbit: Andi Pratama)

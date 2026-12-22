@@ -15,7 +15,17 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   sepuluh skenario CRUD dan relasi, tiga bukti validasi server, 118 uji v0.2 lulus.
 - `KEPUTUSAN.md` K6: perlindungan email penerima (AES-256-GCM dengan AAD per baris + indeks buta HMAC), keputusan
   v0.2 yang sebelumnya belum dicatat.
+- `GET /api/v1/sertifikat?cari=`: pencarian nama penerima lewat API kueri Prisma (parameter terikat), di dalam
+  saringan akses; lebih dari 100 karakter → 422.
+- `docs/praktikum/modul-11.md` dan `docs/praktikum/bukti/modul-11/`: Dokumen Teknis Modul 11 (laboratorium keamanan)
+  dengan bukti sebelum/sesudah untuk IDOR, SQL injection, XSS, header, `npm audit`, batas masuk, dan log.
+- `scripts/cek-header.mjs`, `tests/integrasi/kegiatan-idor.test.ts`, `tests/integrasi/sertifikat-cari.test.ts`.
 - `scripts/tangkap-layar.mjs`: tangkapan layar bukti lewat Chrome DevTools Protocol, tanpa dependensi tambahan.
+
+### Keamanan
+- CSP menambah `script-src-attr 'none'`: atribut penangan kejadian (`onerror=`) tidak dijalankan.
+- `npm audit` 4 temuan *high* (`effect`, `mysql2` lewat CLI `prisma`) ditutup dengan `overrides` (`effect` 3.22.6,
+  `mysql2` 3.25.0) → 0 temuan.
 
 ### Diperbaiki
 - `/dasbor` dan `/dasbor/kegiatan/[id]` milik penerbit tidak lagi lebih lebar dari layar ponsel. Pada lebar 360

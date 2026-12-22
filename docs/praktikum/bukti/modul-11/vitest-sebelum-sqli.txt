@@ -1,0 +1,121 @@
+$ npx vitest run tests/integrasi/sertifikat-cari.test.ts -t "<semua kecuali DROP>"   # cabang lab/modul-11-rentan
+npm notice run tera@0.3.0 npx
+npm notice run vitest run tests/integrasi/sertifikat-cari.test.ts --reporter=verbose -t menyaring|OR|UNION|lebih dari 100
+
+ RUN  v5.1.2 <cabang-lab>
+
+ ✓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > menyaring nama penerima tanpa peka huruf besar-kecil, hanya di sertifikat milik penerbit itu 473ms
+ × |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' OR '1'='1 → 200 dan tidak membocorkan sertifikat penerbit lain 318ms
+   → expected [ 'Gita Maharani' ] to deeply equal []
+ × |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi %' OR 1=1 -- → 200 dan tidak membocorkan sertifikat penerbit lain 325ms
+   → expected [ 'Citra Dewi', 'Gita Maharani' ] to deeply equal []
+ ↓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi x'; DROP TABLE sertifikat; -- → 200 dan tidak membocorkan sertifikat penerbit lain
+stderr | tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' UNION SELECT id, kode FROM sertifikat -- → 200 dan tidak membocorkan sertifikat penerbit lain
+PrismaClientKnownRequestError: 
+Invalid `prisma.$queryRawUnsafe()` invocation:
+
+
+Raw query failed. Code: `42601`. Message: `each UNION query must have the same number of columns`
+    at vn.handleRequestError (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:65:8640)
+    at vn.handleAndLogRequestError (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:65:7929)
+    at vn.request (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:65:7636)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async a (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:99:6921)
+    at async daftarSertifikat (<cabang-lab>/src/lib/layanan/sertifikat.ts:57:19)
+    at async <cabang-lab>/src/app/api/v1/sertifikat/route.ts:17:18
+    at async <cabang-lab>/src/lib/api/rute.ts:79:14
+    at async panggil (<cabang-lab>/tests/integrasi/http.ts:63:15)
+    at async <cabang-lab>/tests/integrasi/sertifikat-cari.test.ts:59:15 {
+  code: 'P2010',
+  meta: {
+    driverAdapterError: DriverAdapterError: each UNION query must have the same number of columns
+        at PrismaPgAdapter.onError (fil<cabang-lab>/node_modules/@prisma/adapter-pg/dist/index.mjs:666:11)
+        at PrismaPgAdapter.performIO (fil<cabang-lab>/node_modules/@prisma/adapter-pg/dist/index.mjs:661:12)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async PrismaPgAdapter.queryRaw (fil<cabang-lab>/node_modules/@prisma/adapter-pg/dist/index.mjs:595:30)
+        at async <cabang-lab>\node_modules\@prisma\client\runtime\client.js:11:70479
+        at async e.run (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:11:69220)
+        at async e.execute (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:57:815)
+        at async yr.request (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:58:2425)
+        at async Object.singleLoader (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:65:6917)
+        at async vn.request (<cabang-lab>\node_modules\@prisma\client\runtime\client.js:65:7523) {
+      cause: [Object]
+    }
+  },
+  clientVersion: '7.10.1'
+}
+
+ × |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' UNION SELECT id, kode FROM sertifikat -- → 200 dan tidak membocorkan sertifikat penerbit lain 312ms
+   → expected 500 to be 200 // Object.is equality
+ ✓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > kata kunci lebih dari 100 karakter → 422 Problem Details dengan galat pada field cari 147ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' OR '1'='1 → 200 dan tidak membocorkan sertifikat penerbit lain
+AssertionError: expected [ 'Gita Maharani' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Gita Maharani",
++ ]
+
+ ❯ tests/integrasi/sertifikat-cari.test.ts:61:21
+     59|     const r = await cari(bunga.cookie, payload);
+     60|     expect(r.status).toBe(200);
+     61|     expect(nama(r)).toEqual([]);
+       |                     ^
+     62|     // Tabel masih utuh dan milik Bunga tetap terbaca.
+     63|     expect(nama(await cari(bunga.cookie, ""))).toEqual(["Gita Maharani…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi %' OR 1=1 -- → 200 dan tidak membocorkan sertifikat penerbit lain
+AssertionError: expected [ 'Citra Dewi', 'Gita Maharani' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Citra Dewi",
++   "Gita Maharani",
++ ]
+
+ ❯ tests/integrasi/sertifikat-cari.test.ts:61:21
+     59|     const r = await cari(bunga.cookie, payload);
+     60|     expect(r.status).toBe(200);
+     61|     expect(nama(r)).toEqual([]);
+       |                     ^
+     62|     // Tabel masih utuh dan milik Bunga tetap terbaca.
+     63|     expect(nama(await cari(bunga.cookie, ""))).toEqual(["Gita Maharani…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' UNION SELECT id, kode FROM sertifikat -- → 200 dan tidak membocorkan sertifikat penerbit lain
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ tests/integrasi/sertifikat-cari.test.ts:60:22
+     58|     const bunga = await penerbitDenganPenerima("Bunga Lestari", [{ nam…
+     59|     const r = await cari(bunga.cookie, payload);
+     60|     expect(r.status).toBe(200);
+       |                      ^
+     61|     expect(nama(r)).toEqual([]);
+     62|     // Tabel masih utuh dan milik Bunga tetap terbaca.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 2 passed | 1 skipped (6)
+   Start at  15:50:19
+   Duration  7.22s (tests 72%, import 22%, transform 4%, setup 3%)
+

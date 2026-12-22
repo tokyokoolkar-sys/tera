@@ -1,0 +1,13 @@
+# Bunga (PENERBIT) mengubah kegiatan milik Andi — main
+$ PATCH /api/v1/kegiatan/01a285bf-a295-7528-a5e6-946f9c9fed91   (cookie sesi Bunga, body {"nama":"Diambil alih Bunga"})
+HTTP 404  application/problem+json
+{
+  "type": "https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-ditemukan",
+  "title": "Tidak ditemukan",
+  "status": 404,
+  "detail": "Kegiatan tidak ditemukan",
+  "instance": "/api/v1/kegiatan/01a285bf-a295-7528-a5e6-946f9c9fed91"
+}
+
+# Nama kegiatan dibaca ulang oleh Andi: sebelum "Lomba CTF Kampus", sesudah "Lomba CTF Kampus"
+# Data tidak berubah; tidak perlu dipulihkan.

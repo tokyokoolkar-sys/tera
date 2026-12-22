@@ -1,0 +1,9 @@
+# Delapan POST /api/auth/sign-in/email berturut-turut, akun andi.penerbit@tera.test, kata sandi salah — main
+  1. HTTP 401  Invalid email or password
+  2. HTTP 401  Invalid email or password
+  3. HTTP 401  Invalid email or password
+  4. HTTP 401  Invalid email or password
+  5. HTTP 401  Invalid email or password
+  6. HTTP 429  (X-Retry-After: 60 s)  Too many requests. Please try again later.
+  7. HTTP 429  (X-Retry-After: 60 s)  Too many requests. Please try again later.
+  8. HTTP 429  (X-Retry-After: 60 s)  Too many requests. Please try again later.

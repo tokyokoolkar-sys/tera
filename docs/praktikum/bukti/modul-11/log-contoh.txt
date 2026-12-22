@@ -1,0 +1,11 @@
+# stdout server produksi main (next start), 22 Des 2026, disaring kata "peristiwa"
+# Pemicu: GET /api/v1/kegiatan tanpa sesi; delapan percobaan masuk dengan kata sandi salah; Citra (PENERIMA) POST /api/v1/kegiatan
+{"waktu":"2026-12-22T08:54:59.051Z","peristiwa":"akses_ditolak","alasan":"tanpa_sesi","jalur":"/api/v1/kegiatan"}
+{"waktu":"2026-12-22T08:56:00.415Z","peristiwa":"login_gagal","status":401}
+{"waktu":"2026-12-22T08:56:00.478Z","peristiwa":"login_gagal","status":401}
+{"waktu":"2026-12-22T08:56:00.539Z","peristiwa":"login_gagal","status":401}
+{"waktu":"2026-12-22T08:56:00.605Z","peristiwa":"login_gagal","status":401}
+{"waktu":"2026-12-22T08:56:00.676Z","peristiwa":"login_gagal","status":401}
+{"waktu":"2026-12-22T09:01:16.786Z","peristiwa":"akses_ditolak","alasan":"peran","jalur":"/api/v1/kegiatan","pengguna":"da6b9534-c297-4cb2-b1ac-9e3870fada2a"}
+# Catatan: percobaan ke-6 sampai ke-8 (HTTP 429 dari pembatas laju Better Auth) tidak menghasilkan baris log,
+# karena pembatas itu menjawab sebelum hook Tera berjalan. Dicatat sebagai risiko terbuka.

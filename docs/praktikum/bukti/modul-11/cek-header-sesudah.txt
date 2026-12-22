@@ -1,0 +1,24 @@
+$ node scripts/cek-header.mjs http://localhost:3000/ http://localhost:3000/api/health   # main
+
+http://localhost:3000/ → HTTP 200
+  OK     Content-Security-Policy          11 direktif
+  OK     X-Content-Type-Options           nosniff
+  OK     X-Frame-Options                  DENY
+  OK     Referrer-Policy                  strict-origin-when-cross-origin
+  OK     Permissions-Policy               ada
+  OK     Cross-Origin-Opener-Policy       same-origin
+  OK     Strict-Transport-Security        ada (diabaikan di HTTP)
+  OK     X-Powered-By (harus tidak ada)   tidak ada
+
+http://localhost:3000/api/health → HTTP 200
+  OK     Content-Security-Policy          11 direktif
+  OK     X-Content-Type-Options           nosniff
+  OK     X-Frame-Options                  DENY
+  OK     Referrer-Policy                  strict-origin-when-cross-origin
+  OK     Permissions-Policy               ada
+  OK     Cross-Origin-Opener-Policy       same-origin
+  OK     Strict-Transport-Security        ada (diabaikan di HTTP)
+  OK     X-Powered-By (harus tidak ada)   tidak ada
+
+Semua header lulus.
+(kode keluar: 0)

@@ -1,0 +1,29 @@
+$ git ls-files | grep -i env
+.env.example
+.env.test.example
+
+$ grep -n env .gitignore
+.gitignore:8:next-env.d.ts
+.gitignore:23:.env*
+.gitignore:24:!.env.example
+.gitignore:25:!.env.test.example
+
+# Nilai rahasia dari .env dan .env.test (panjang >= 12) dicari di seluruh riwayat git (git log --all -p) dan berkas terlacak; nilai tidak dicetak
+  .env:POSTGRES_PASSWORD             riwayat: 0  berkas terlacak: 0
+  .env:DATABASE_URL                  riwayat: 0  berkas terlacak: 0
+  .env:BETTER_AUTH_SECRET            riwayat: 0  berkas terlacak: 0
+  .env:BETTER_AUTH_URL               riwayat: 11  berkas terlacak: 7
+  .env:TERA_MASTER_KEY               riwayat: 0  berkas terlacak: 0
+  .env:SEED_PASSWORD                 riwayat: 0  berkas terlacak: 0
+  .env.test:DATABASE_URL             riwayat: 0  berkas terlacak: 0
+  .env.test:BETTER_AUTH_SECRET       riwayat: 0  berkas terlacak: 0
+  .env.test:BETTER_AUTH_URL          riwayat: 4  berkas terlacak: 3
+  .env.test:TERA_MASTER_KEY          riwayat: 0  berkas terlacak: 0
+
+# Pola rahasia umum di seluruh riwayat git
+  kunci privat PEM               tidak ada
+  token GitHub                   tidak ada
+  kunci AWS                      tidak ada
+  token Mailtrap/Bearer panjang  tidak ada
+
+# Catatan: BETTER_AUTH_URL bukan rahasia; nilainya alamat lokal (localhost:3000 / localhost:3100) yang memang tertulis di README, .env.example, dan konfigurasi uji.

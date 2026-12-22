@@ -1,0 +1,11 @@
+# Halaman /dasbor/kegiatan/{id} sebagai Andi — cabang lab/modul-11-rentan
+# Deskripsi yang disimpan: Deskripsi uji. <img src=x onerror="alert('XSS: '+document.domain)">
+
+Dialog JavaScript yang muncul: alert: XSS: localhost
+Elemen <img> terbentuk di deskripsi: ya
+Teks deskripsi yang tampil: Deskripsi uji. 
+HTML deskripsi (200 karakter pertama): Deskripsi uji. <img src="x" onerror="alert('XSS: '+document.domain)">
+
+# Uji pertahanan berlapis: <img onerror="window.__xss=1"> disisipkan langsung ke DOM
+window.__xss setelah 800 ms: 1 (penangan kejadian DIJALANKAN)
+Pesan CSP di konsol: tidak ada

@@ -1,0 +1,20 @@
+$ npx vitest run tests/integrasi/kegiatan-idor.test.ts tests/integrasi/sertifikat-cari.test.ts   # main
+npm notice run tera@0.3.0 npx
+npm notice run vitest run tests/integrasi/kegiatan-idor.test.ts tests/integrasi/sertifikat-cari.test.ts --reporter=verbose
+
+ RUN  v5.1.2 <repo>
+
+ ✓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > menyaring nama penerima tanpa peka huruf besar-kecil, hanya di sertifikat milik penerbit itu 476ms
+ ✓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' OR '1'='1 → 200 dan tidak membocorkan sertifikat penerbit lain 343ms
+ ✓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi %' OR 1=1 -- → 200 dan tidak membocorkan sertifikat penerbit lain 331ms
+ ✓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi x'; DROP TABLE sertifikat; -- → 200 dan tidak membocorkan sertifikat penerbit lain 320ms
+ ✓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > payload injeksi ' UNION SELECT id, kode FROM sertifikat -- → 200 dan tidak membocorkan sertifikat penerbit lain 316ms
+ ✓ |integrasi| tests/integrasi/sertifikat-cari.test.ts > Pencarian sertifikat: GET /api/v1/sertifikat?cari= > kata kunci lebih dari 100 karakter → 422 Problem Details dengan galat pada field cari 138ms
+ ✓ |integrasi| tests/integrasi/kegiatan-idor.test.ts > IDOR: PATCH /api/v1/kegiatan/{id} > Bunga (penerbit lain) mengubah kegiatan milik Andi → 404 dan nama tidak berubah 391ms
+ ✓ |integrasi| tests/integrasi/kegiatan-idor.test.ts > IDOR: PATCH /api/v1/kegiatan/{id} > Andi mengubah kegiatannya sendiri → 200 dan nama berubah 162ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  16:00:57
+   Duration  8.74s (tests 70%, import 21%, transform 6%, setup 3%)
+

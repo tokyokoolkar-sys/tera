@@ -1,0 +1,23 @@
+$ node scripts/cek-header.mjs http://localhost:3000/ http://localhost:3000/api/health   # cabang lab/modul-11-rentan
+
+http://localhost:3000/ → HTTP 200
+  KURANG Content-Security-Policy          tidak ada
+  KURANG X-Content-Type-Options           tidak ada
+  KURANG X-Frame-Options                  tidak ada
+  KURANG Referrer-Policy                  tidak ada
+  KURANG Permissions-Policy               tidak ada
+  KURANG Cross-Origin-Opener-Policy       tidak ada
+  OK     Strict-Transport-Security        tidak diwajibkan di HTTP
+  BOCOR  X-Powered-By (harus tidak ada)   Next.js
+
+http://localhost:3000/api/health → HTTP 200
+  KURANG Content-Security-Policy          tidak ada
+  KURANG X-Content-Type-Options           tidak ada
+  KURANG X-Frame-Options                  tidak ada
+  KURANG Referrer-Policy                  tidak ada
+  KURANG Permissions-Policy               tidak ada
+  KURANG Cross-Origin-Opener-Policy       tidak ada
+  OK     Strict-Transport-Security        tidak diwajibkan di HTTP
+  OK     X-Powered-By (harus tidak ada)   tidak ada
+
+13 pemeriksaan gagal.

@@ -1,0 +1,37 @@
+$ npx vitest run tests/integrasi/kegiatan-idor.test.ts   # cabang lab/modul-11-rentan
+npm notice run tera@0.3.0 npx
+npm notice run vitest run tests/integrasi/kegiatan-idor.test.ts --reporter=verbose
+
+ RUN  v5.1.2 <cabang-lab>
+
+ × |integrasi| tests/integrasi/kegiatan-idor.test.ts > IDOR: PATCH /api/v1/kegiatan/{id} > Bunga (penerbit lain) mengubah kegiatan milik Andi → 404 dan nama tidak berubah 391ms
+   → expected 200 to be 404 // Object.is equality
+ ✓ |integrasi| tests/integrasi/kegiatan-idor.test.ts > IDOR: PATCH /api/v1/kegiatan/{id} > Andi mengubah kegiatannya sendiri → 200 dan nama berubah 155ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integrasi| tests/integrasi/kegiatan-idor.test.ts > IDOR: PATCH /api/v1/kegiatan/{id} > Bunga (penerbit lain) mengubah kegiatan milik Andi → 404 dan nama tidak berubah
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ tests/integrasi/kegiatan-idor.test.ts:37:22
+     35|       params: { id },
+     36|     });
+     37|     expect(r.status).toBe(404);
+       |                      ^
+     38|     expect(r.header.get("content-type")).toBe("application/problem+jso…
+     39|     expect((await db.kegiatan.findUniqueOrThrow({ where: { id } })).na…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:50:12
+   Duration  6.14s (tests 49%, import 40%, transform 6%, setup 5%)
+
