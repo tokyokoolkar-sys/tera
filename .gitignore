@@ -32,7 +32,9 @@ next-env.d.ts
 .claude/
 .agents/
 .windsurf/
-.vscode/
+.vscode/*
+# Konfigurasi debugger dibagikan (Modul 7); pengaturan editor pribadi tetap diabaikan.
+!.vscode/launch.json
 .idea/
 .DS_Store
 .vercel

@@ -1,0 +1,34 @@
+# Debugger dan log kueri Prisma, 22 Des 2026, branch praktikum/modul-07 (dari c1eea64).
+# Server dijalankan seperti konfigurasi "Next.js: debug server-side" di .vscode/launch.json:
+#   TERA_LOG_PRISMA=1 npm run dev -- --inspect
+# UUID sesi inspector diganti <id>, kode sertifikat sintetis diganti {kode}, jalur repository diganti <repo>.
+
+== Keluaran server ==
+> next dev --inspect
+Debugger listening on ws://127.0.0.1:9229/<id>
+For help, see: https://nodejs.org/learn/getting-started/debugging
+▲ Next.js 16.5.3 (Turbopack)
+- Local:         http://localhost:3000
+- Debugger port: 9229
+- Environments: .env
+✓ Ready in 273ms
+Starting inspector on 127.0.0.1:9229 failed: address already in use
+ GET /verifikasi/{kode} 200 in 521ms (next.js: 342ms, application-code: 179ms)
+prisma:query SELECT "public"."sertifikat"."id", "public"."sertifikat"."kode", "public"."sertifikat"."payload", "public"."sertifikat"."tandaTangan", "public"."sertifikat"."status"::text, "public"."sertifikat"."alasanCabut", "public"."sertifikat"."dicabutPada", "public"."sertifikat"."namaPenerima", "public"."sertifikat"."peran"::text, "public"."sertifikat"."kegiatanId", "public"."sertifikat"."kunciId", "public"."sertifikat"."diterbitkanPada" FROM "public"."sertifikat" WHERE ("public"."sertifikat"."kode" = $1 AND 1=1) LIMIT $2 OFFSET $3
+prisma:query SELECT "public"."kunci_tanda"."id", "public"."kunci_tanda"."kunciPublik", "public"."kunci_tanda"."status"::text, "public"."kunci_tanda"."dicabutSejak" FROM "public"."kunci_tanda" WHERE ("public"."kunci_tanda"."id" = $1 AND 1=1) LIMIT $2 OFFSET $3
+
+== Target inspector (GET http://127.0.0.1:9229/json/list) ==
+node <repo>/node_modules/next/dist/server/lib/start-server  ws://127.0.0.1:9229/<id>
+(port 9230 tidak membuka target)
+
+== Berhenti di Server Component (Chrome DevTools Protocol, skrip di luar repositori) ==
+Debugger.enable, lalu breakpoint dipasang pada baris chunk Turbopack yang memuat
+`periksaKode(sumberVerifikasi, dekodeSegmen(kode))` dari src/app/verifikasi/[kode]/page.tsx.
+breakpoint: <repo>/.next/dev/server/chunks/ssr/[root-of-the-server]__03znid1_yb3j3._.js baris 52 -> terpasang
+GET /verifikasi/{kode} dikirim ...
+BERHENTI: other | fungsi: HalamanHasil | lokasi: 52:628
+tumpukan panggilan: HalamanHasil
+cakupan local: params=Proxy(Promise)
+Debug Console> typeof kode === 'string' ? kode.length + ' karakter, awalan ' + kode.slice(0, 5) : typeof kode
+  -> 24 karakter, awalan TERA-
+Debugger.resume -> dilanjutkan; status HTTP: 200
