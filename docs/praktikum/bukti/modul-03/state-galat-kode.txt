@@ -1,0 +1,6 @@
+# State FormVerifikasiKode di http://localhost:3120/, 2026-12-22T14:07:31.707Z
+isi kolom: TERA-12
+aria-invalid: true; aria-describedby: kode-petunjuk kode-galat
+teks galat: Format kode harus {kode} (16 huruf/angka setelah TERA-)
+URL sesudah kirim: /
+permintaan jaringan sesudah kirim: tidak ada

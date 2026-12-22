@@ -1,0 +1,57 @@
+# Pengamatan HTTP (pengembangan: next dev) terhadap http://localhost:3000, 2026-12-22T14:03:17Z
+
+## Ringkasan: metode, jalur, status, content-type, cache-control, ukuran body, waktu total
+metode	jalur	status	content-type	cache-control	location	byte	ms
+GET	/	200	text/html; charset=utf-8	no-store	-	30804	20.0
+HEAD	/	200	text/html; charset=utf-8	no-store	-	0	18.3
+GET	/verifikasi	200	text/html; charset=utf-8	no-store	-	23203	206.5
+GET	/verifikasi/TERA-AAAA-BBBB-CCCC-DDDD	200	text/html; charset=utf-8	no-store	-	25091	540.0
+GET	/dasbor	307	-	-	/masuk?kembali=%2Fdasbor	24	42.8
+GET	/tidak-ada	404	text/html; charset=utf-8	no-store	-	19453	143.5
+GET	/api/health	200	application/json	no-store	-	32	88.4
+GET	/api/v1/kegiatan	401	application/problem+json	no-store	-	203	79.8
+GET	/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js	200	application/javascript; charset=UTF-8	no-cache, must-revalidate	-	576	2.1
+
+## curl -I http://localhost:3000/
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ws:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+Link: </_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/77325a6a4c36b5c4-s.p.201ddt4no241u.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2"
+Cache-Control: no-store
+Content-Type: text/html; charset=utf-8
+Date: Tue, 22 Dec 2026 14:03:21 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+## curl -v -o /dev/null http://localhost:3000/dasbor  (tanpa sesi)
+* Established connection to localhost (::1 port 3000) from ::1 port 59657 
+* using HTTP/1.x
+> GET /dasbor HTTP/1.1
+> Host: localhost:3000
+> User-Agent: curl/8.21.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 307 Temporary Redirect
+< Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' ws:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: DENY
+< Referrer-Policy: strict-origin-when-cross-origin
+< Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+< Cross-Origin-Opener-Policy: same-origin
+< location: /masuk?kembali=%2Fdasbor
+< Date: Tue, 22 Dec 2026 14:03:21 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+< 
+* Connection #0 to host localhost:3000 left intact
+
+## Permintaan bersyarat: ETag lalu If-None-Match
+/  tanpa ETag
+/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js  ETag=W/"240-1a285b4db78"  → ulang dengan If-None-Match: status 304 0 byte

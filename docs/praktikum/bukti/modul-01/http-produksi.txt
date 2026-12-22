@@ -1,0 +1,64 @@
+# Pengamatan HTTP (produksi: next start, .env.test) terhadap http://localhost:3120, 2026-12-22T14:03:13Z
+
+## Ringkasan: metode, jalur, status, content-type, cache-control, ukuran body, waktu total
+metode	jalur	status	content-type	cache-control	location	byte	ms
+GET	/	200	text/html; charset=utf-8	s-maxage=31536000	-	24015	1.9
+HEAD	/	200	text/html; charset=utf-8	s-maxage=31536000	-	0	1.4
+GET	/verifikasi	200	text/html; charset=utf-8	s-maxage=31536000	-	16688	4.5
+GET	/verifikasi/TERA-AAAA-BBBB-CCCC-DDDD	200	text/html; charset=utf-8	private, no-cache, no-store, max-age=0, must-revalidate	-	17710	65.0
+GET	/dasbor	307	-	-	/masuk?kembali=%2Fdasbor	24	5.0
+GET	/tidak-ada	404	text/html; charset=utf-8	private, no-cache, no-store, max-age=0, must-revalidate	-	13074	4.7
+GET	/api/health	200	application/json	no-store	-	32	10.8
+GET	/api/v1/kegiatan	401	application/problem+json	no-store	-	203	1.7
+GET	/_next/static/chunks/3b2e2hlmp0878.js	200	application/javascript; charset=UTF-8	public, max-age=31536000, immutable	-	5361	3.5
+
+## curl -I http://localhost:3120/
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+Cache-Control: s-maxage=31536000
+ETag: "hmwotx813liih"
+Content-Type: text/html; charset=utf-8
+Content-Length: 24015
+Date: Tue, 22 Dec 2026 14:03:16 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+## curl -v -o /dev/null http://localhost:3120/dasbor  (tanpa sesi)
+* Established connection to localhost (::1 port 3120) from ::1 port 57177 
+* using HTTP/1.x
+> GET /dasbor HTTP/1.1
+> Host: localhost:3120
+> User-Agent: curl/8.21.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 307 Temporary Redirect
+< Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+< X-Content-Type-Options: nosniff
+< X-Frame-Options: DENY
+< Referrer-Policy: strict-origin-when-cross-origin
+< Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+< Cross-Origin-Opener-Policy: same-origin
+< Strict-Transport-Security: max-age=63072000; includeSubDomains
+< location: /masuk?kembali=%2Fdasbor
+< Date: Tue, 22 Dec 2026 14:03:16 GMT
+< Connection: keep-alive
+< Keep-Alive: timeout=5
+< Transfer-Encoding: chunked
+< 
+* Connection #0 to host localhost:3120 left intact
+
+## Permintaan bersyarat: ETag lalu If-None-Match
+/  ETag="hmwotx813liih"  → ulang dengan If-None-Match: status 304 0 byte
+/_next/static/chunks/3b2e2hlmp0878.js  ETag=W/"14f1-1a29df735f6"  → ulang dengan If-None-Match: status 304 0 byte

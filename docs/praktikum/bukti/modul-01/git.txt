@@ -1,0 +1,82 @@
+# Riwayat Git, 2026-12-22T14:04Z
+$ git remote -v
+origin	https://github.com/tokyokoolkar-sys/tera.git (fetch)
+origin	https://github.com/tokyokoolkar-sys/tera.git (push)
+
+$ git branch -a -vv
+  lab/cache-components              7d79cdd Lab Modul 9 (jangan digabung): Cache Components aktif dengan instant = false
+  lab/ci-merah                      3c2d711 [origin/lab/ci-merah] Merge branch 'main' into lab/ci-merah
+* main                              437aa69 [origin/main] Dokumen Teknis Modul 8: REST API dengan Route Handlers
+  praktikum/modul-07                43e3beb [origin/praktikum/modul-07] Dokumen Teknis Modul 7: debugging dan telaah kode
+  remotes/origin/HEAD               -> origin/main
+  remotes/origin/lab/ci-merah       3c2d711 Merge branch 'main' into lab/ci-merah
+  remotes/origin/main               437aa69 Dokumen Teknis Modul 8: REST API dengan Route Handlers
+  remotes/origin/praktikum/modul-07 43e3beb Dokumen Teknis Modul 7: debugging dan telaah kode
+
+$ git log --oneline --graph --all -40
+* 437aa69 Dokumen Teknis Modul 8: REST API dengan Route Handlers
+* c6730ea Modul 8: uji urutan seri dan perubahan di antara dua halaman
+* c2725fe Modul 8: daftar sertifikat penerbit di OpenAPI memuat notifikasi
+* 2b4f072 Modul 8: paginasi kursor pada daftar API dan docs/kebutuhan.md
+* f64558f Lint: abaikan docs/praktikum/bukti
+* 465082d Dokumen Teknis Modul 6: PostgreSQL dan Prisma ORM
+* afd2e89 Modul 6: galat Prisma di celah antara pemeriksaan dan penulisan menjadi 404/409
+* 88c71f4 Modul 4: halaman galat, 404, dan kerangka memuat hasil verifikasi
+| * 7d79cdd Lab Modul 9 (jangan digabung): Cache Components aktif dengan instant = false
+|/  
+* e9487e2 Modul 14: LCP beranda yang hilang adalah artefak uji; penjaga E2E pelapor
+* aaac073 Dokumen Teknis Modul 14: performa, basis data, dan pemantauan
+* ac11009 Pemantauan: laporan navigasi klien diterima dan dicatat pada rutenya sendiri
+* 2185ec7 Pemantauan: laporan Core Web Vitals dari peramban ke POST /api/vitals
+* 9bf3e17 Alat ukur Modul 14: setiap ulangan Lighthouse dicoba ulang sekali bila peluncur gagal
+* 99eec26 Alat ukur Modul 14: ringkas-bundel hanya menghitung JS dan memisah React dari paket next
+* 5fb67b7 Performa: wajah italic Fraunces di root layout dengan preload: false
+* af9e1fb Alat ukur Modul 14: sign-out tahan koneksi putus, ringkasan bundel per rute
+* 9be8a26 Performa: klien Better Auth dimuat dengan import() saat dibutuhkan
+* 11d51ab Performa: wajah italic Fraunces hanya di-preload di beranda
+* 356d888 Performa: dasbor mengalirkan data lewat Suspense setelah pemeriksaan sesi
+* f118751 Performa: indeks (penerbitId, diterbitkanPada DESC) untuk sertifikat terbaru penerbit
+* 6afc27a Performa: ringkasan dasbor menghitung status dalam satu groupBy
+* 99eaf8f Performa: dasbor penerbit mengambil 10 sertifikat terbaru dengan LIMIT
+* 1af539d Performa: kunci verifikasi dibaca sekali per render halaman
+* 3badd22 Alat ukur Modul 14: waktu server, jumlah kueri, metrik observasi Lighthouse
+* 2c19760 Skrip pengukuran Modul 14: data performa sintetis dan Lighthouse lima ulangan
+* 7ba2e23 Log kueri Prisma (TERA_LOG_PRISMA=1, hanya pengembangan) untuk pengukuran Modul 14
+* fc8aa38 Dokumen Teknis Modul 13: bukti dari run akhir dan dua kendala baru
+* bcd0002 /api/health menjawab 503 dalam 2 detik bila basis data tidak menjawab
+* 8252ab8 CI: rotasi rahasia, tanda tangan cookie, dan HEALTHCHECK dibuktikan di image
+* a596fbe Dokumen Teknis Modul 13: container, migrasi, dan CI
+* 5facc46 CI: uji asap autentikasi di image (cookie sesi dengan rahasia runtime, cookie rusak ditolak)
+* 7cade14 CI: catat ukuran image app dan migrate
+* d87ff73 CI: uji asap image (header keamanan, 401 tanpa sesi, pengalihan /dasbor)
+* fe4fce6 CI: basis data uji tanpa kata sandi di repositori (trust, container sekali pakai)
+* d9ba705 Standalone hanya untuk image Docker; pemicu CI dipersempit
+| *   3c2d711 Merge branch 'main' into lab/ci-merah
+| |\  
+| |/  
+|/|   
+* | f957e1e Konteks Docker tanpa konfigurasi alat uji
+| * 9f1a748 Lab CI Modul 13: perbaiki galat tipe yang disengaja (revert fb4f848)
+| * fb4f848 Lab CI Modul 13: sengaja memasukkan galat tipe untuk run merah
+|/  
+
+$ git rev-list --count main; git log --merges --oneline | wc -l
+54
+0
+
+$ git shortlog -sne main (penulis)
+     54 tokyokoolkar-sys
+
+$ git log main --format="%(trailers:key=Co-Authored-By,valueonly)" | sort | uniq -c
+     54 Claude Opus 5.5 <noreply@anthropic.com>
+
+$ git tag -n1
+v0.1            Milestone 1 / Tugas 1: antarmuka dan komponen kriptografi dasar
+v0.2            Milestone 2: basis data, CRUD, autentikasi, enkripsi email
+v0.3            Tera v0.3 (Milestone 3): REST API, layanan eksternal, siklus hidup kunci, keamanan
+
+$ gh pr list --state all
+4	deps-dev: bump @types/node from 24.19.5 to 26.6.12	dependabot/npm_and_yarn/types/node-26.6.12	OPEN	2026-12-22T09:30:55Z
+3	deps-dev: bump typescript from 5.9.3 to 7.1.2	dependabot/npm_and_yarn/typescript-7.1.2	OPEN	2026-12-22T09:30:45Z
+2	deps-dev: bump the pengembangan-minor-patch group with 3 updates	dependabot/npm_and_yarn/pengembangan-minor-patch-56581535ba	OPEN	2026-12-22T09:30:24Z
+1	deps: bump better-auth from 1.7.30 to 1.7.31 in the produksi-minor-patch group	dependabot/npm_and_yarn/produksi-minor-patch-b0d5b6fcee	OPEN	2026-12-22T09:29:51Z

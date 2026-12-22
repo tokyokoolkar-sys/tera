@@ -107,6 +107,18 @@ describe("Pwned Passwords (k-anonymity)", () => {
     expect(hasil).toEqual({ status: "aman" });
   });
 
+  it("layanan menjawab 404: fetch tidak reject, res.ok false → tidak-tersedia, bukan dianggap aman", async () => {
+    let dipanggil = 0;
+    const hasil = await periksaKataSandiBocor("x", {
+      fetch: async () => {
+        dipanggil++;
+        return new Response("Not Found", { status: 404 });
+      },
+    });
+    expect(dipanggil).toBe(1);
+    expect(hasil).toEqual({ status: "tidak-tersedia" });
+  });
+
   it("layanan gagal atau tidak terjangkau → tidak-tersedia (pemanggil memutuskan fail-open)", async () => {
     expect(await periksaKataSandiBocor("x", { fetch: async () => new Response("", { status: 503 }) })).toEqual({
       status: "tidak-tersedia",

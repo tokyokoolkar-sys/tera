@@ -1,0 +1,63 @@
+# Muat pertama vs muat ulang: http://localhost:3120/, Chrome (Playwright, konteks baru), 2026-12-22T14:04:03.891Z
+
+## Muat pertama (cache kosong)
+sumber	status jaringan	byte ditransfer	byte body (terkompresi)	byte terurai
+/	200	5582	5282	24015
+/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2	200	23408	23108	23108
+/_next/static/chunks/033u9dwyt42da.css	200	8598	8298	36268
+/_next/static/chunks/3b2e2hlmp0878.js	200	2280	1980	5361
+/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2	200	29588	29288	29288
+/_next/static/media/77325a6a4c36b5c4-s.p.201ddt4no241u.woff2	200	36772	36472	36472
+/_next/static/chunks/2mq-pu4_mzyzw.js	200	7984	7684	28724
+/_next/static/chunks/07e4l-8cyl-8y.js	200	47827	47527	170914
+/_next/static/chunks/turbopack-27u243h3tbor7.js	200	4911	4611	11776
+/_next/static/chunks/2i3ouw0-mj2gm.js	200	1939	1639	3720
+/_next/static/chunks/3pm-09toa-duu.js	200	1269	969	1917
+/_next/static/chunks/3xpr49mc4zzpk.js	200	11325	11025	34760
+/_next/static/chunks/1w998bag4a2ul.js	200	72558	72258	229533
+/_next/static/media/68d5fa73ea473db4-s.0e2egv9-jf5vk.woff2	200	45908	45608	45608
+/favicon.ico?favicon.117ezoe8m31dk.ico	200	2841	2541	15086
+/api/auth/get-session	200	324	24	4
+/api/vitals	204,204	300	0	0
+/?_rsc=5CB68i4pnAekjehf	200	589	289	506
+/verifikasi?_rsc=5CB68i4pnAekjehf	200	609	309	559
+/dasbor?_rsc=5CB68i4pnAekjehf	307	493	193	245
+/masuk?_rsc=5CB68i4pnAekjehf	200	478	178	227
+/?_rsc=8nTjltbQWvg6NcbE	200	3690	3390	12017
+/verifikasi?_rsc=dCJGG9kP-Ijv2LLb	200	2907	2607	7547
+/masuk?_rsc=tXyZJ52UQVBCVsD3	200	1069	769	1139
+/_next/static/chunks/2wbhe_nfenug8.js	200	3899	3599	9150
+/masuk?kembali=%2Fdasbor&_rsc=tXyZJ52UQVBCVsD3	200	1087	787	1157
+/api/vitals	204,204	300	0	0
+TOTAL 27 sumber: 318535 byte ditransfer, 729101 byte terurai
+
+## Muat ulang (F5)
+sumber	status jaringan	byte ditransfer	byte body (terkompresi)	byte terurai
+/	200	300	5282	24015
+/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2	200	0	23108	23108
+/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2	200	0	29288	29288
+/_next/static/media/77325a6a4c36b5c4-s.p.201ddt4no241u.woff2	200	0	36472	36472
+/_next/static/chunks/033u9dwyt42da.css	200	0	8298	36268
+/_next/static/chunks/3b2e2hlmp0878.js	200	0	1980	5361
+/_next/static/chunks/2mq-pu4_mzyzw.js	200	0	7684	28724
+/_next/static/chunks/07e4l-8cyl-8y.js	200	0	47527	170914
+/_next/static/chunks/1w998bag4a2ul.js	200	0	72258	229533
+/_next/static/chunks/turbopack-27u243h3tbor7.js	200	0	4611	11776
+/_next/static/chunks/3xpr49mc4zzpk.js	200	0	11025	34760
+/_next/static/chunks/2i3ouw0-mj2gm.js	200	0	1639	3720
+/_next/static/chunks/3pm-09toa-duu.js	200	0	969	1917
+/_next/static/media/68d5fa73ea473db4-s.0e2egv9-jf5vk.woff2	200	0	45608	45608
+/api/auth/get-session	200	324	24	4
+/api/vitals	204,204	300	0	0
+/favicon.ico?favicon.117ezoe8m31dk.ico	200	2841	2541	15086
+/?_rsc=5CB68i4pnAekjehf	200	589	289	506
+/masuk?_rsc=5CB68i4pnAekjehf	200	478	178	227
+/verifikasi?_rsc=5CB68i4pnAekjehf	200	609	309	559
+/dasbor?_rsc=5CB68i4pnAekjehf	307	493	193	245
+/?_rsc=8nTjltbQWvg6NcbE	200	3690	3390	12017
+/masuk?_rsc=tXyZJ52UQVBCVsD3	200	1069	769	1139
+/verifikasi?_rsc=dCJGG9kP-Ijv2LLb	200	2907	2607	7547
+/masuk?kembali=%2Fdasbor&_rsc=tXyZJ52UQVBCVsD3	200	1087	787	1157
+/_next/static/chunks/2wbhe_nfenug8.js	200	0	3599	9150
+/api/vitals	204,204	300	0	0
+TOTAL 27 sumber: 14987 byte ditransfer, 729101 byte terurai

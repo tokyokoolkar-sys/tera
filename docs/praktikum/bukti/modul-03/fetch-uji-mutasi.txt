@@ -1,0 +1,38 @@
+# Uji 404 untuk klien Pwned Passwords dan mutasinya, 2026-12-22T14:07Z, commit 437aa69 + uji baru
+$ npx vitest run tests/unit/layanan-eksternal.test.ts
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > templat email > nama penerima di-escape di HTML (XSS di email) tetapi utuh di teks biasa 1ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > mengirim POST ke /api/send/{sandbox_id} dengan header Api-Token dan body sesuai dokumentasi 12ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 401 → gagal (sementara=false) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 429 → gagal (sementara=true) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 500 → gagal (sementara=true) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 400 → gagal (sementara=false) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > gangguan jaringan dan batas waktu → gagal sementara, tidak melempar 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > hanya 5 karakter awalan SHA-1 yang dikirim; kata sandi tidak pernah ada di permintaan 1ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > baris padding berjumlah 0 tidak dianggap bocor 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > sufiks tidak ada di daftar → aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan menjawab 404: fetch tidak reject, res.ok false → tidak-tersedia, bukan dianggap aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan gagal atau tidak terjangkau → tidak-tersedia (pemanggil memutuskan fail-open) 0ms
+      Tests  12 passed (12)
+
+## Mutasi: pemeriksaan res.ok dihapus dari src/lib/pwned.ts
+-    if (!res.ok) return { status: "tidak-tersedia" };
++    // (mutasi) pemeriksaan res.ok dihapus
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > templat email > nama penerima di-escape di HTML (XSS di email) tetapi utuh di teks biasa 1ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > mengirim POST ke /api/send/{sandbox_id} dengan header Api-Token dan body sesuai dokumentasi 13ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 401 → gagal (sementara=false) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 429 → gagal (sementara=true) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 500 → gagal (sementara=true) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 400 → gagal (sementara=false) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > gangguan jaringan dan batas waktu → gagal sementara, tidak melempar 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > hanya 5 karakter awalan SHA-1 yang dikirim; kata sandi tidak pernah ada di permintaan 1ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > baris padding berjumlah 0 tidak dianggap bocor 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > sufiks tidak ada di daftar → aman 0ms
+ × |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan menjawab 404: fetch tidak reject, res.ok false → tidak-tersedia, bukan dianggap aman 4ms
+ × |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan gagal atau tidak terjangkau → tidak-tersedia (pemanggil memutuskan fail-open) 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { status: 'aman' } to deeply equal { status: 'tidak-tersedia' }
+AssertionError: expected { status: 'aman' } to deeply equal { status: 'tidak-tersedia' }
+      Tests  2 failed | 10 passed (12)
+
+## Sesudah dikembalikan
+      Tests  12 passed (12)

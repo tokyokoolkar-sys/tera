@@ -1,0 +1,4 @@
+# fetch() dan status 404 terhadap http://localhost:3120, Node v26.12.1, 2026-12-22T14:06:47.766Z
+Halaman yang tidak ada: promise RESOLVE, res.status=404, res.ok=false, content-type=text/html; charset=utf-8
+API tanpa sesi: promise RESOLVE, res.status=401, res.ok=false, content-type=application/problem+json
+Port yang tidak didengar: promise REJECT, TypeError: fetch failed (cause: ECONNREFUSED)

@@ -1,0 +1,17 @@
+# Demonstrasi atribut key (perubahan sementara di src/app/page.tsx, dikembalikan dengan git checkout), 2026-12-22T14:06Z
+# Server: next dev (port 3000). Pesan disalin dari pembaca konsol peramban bawaan dan log server dev.
+
+$ git diff -U0 src/app/page.tsx
+-              <li key={l.nomor} className="border-t border-ink/70 pt-4">
++              <li className="border-t border-ink/70 pt-4">
+
+## Konsol peramban sesudah memuat http://localhost:3000/
+[error] Each child in a list should have a unique "key" prop.%s%s See https://react.dev/link/warning-keys for more information.
+Check the top-level render call using <ol>.
+
+## Log server dev (komponen ini Server Component, jadi React juga memperingatkan saat render di server)
+Each child in a list should have a unique "key" prop.
+Check the top-level render call using <li>. See https://react.dev/link/warning-keys for more information.
+
+## Sesudah git checkout -- src/app/page.tsx dan memuat ulang http://localhost:3000/?sesudah=1
+Tidak ada pesan baru; dua pesan yang tersisa ditandai pembaca konsol sebagai "from an earlier page load".

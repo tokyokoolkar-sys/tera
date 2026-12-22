@@ -1,0 +1,23 @@
+# Demonstrasi pemeriksaan tipe (perubahan sementara, dikembalikan dengan git checkout), 2026-12-22T14:06Z, commit 437aa69
+
+## A. Anggota union baru tanpa penanganan
+$ git diff -U0 src/lib/domain.ts
+-export type StatusSertifikat = "TERBIT" | "DICABUT";
++export type StatusSertifikat = "TERBIT" | "DICABUT" | "KEDALUWARSA";
+$ npx tsc --noEmit
+src/components/lencana.tsx(10,7): error TS2741: Property 'KEDALUWARSA' is missing in type '{ TERBIT: string; AKTIF: string; NONAKTIF: string; DICABUT: string; }' but required in type 'Record<"TERBIT" | "DICABUT" | "AKTIF" | "NONAKTIF" | "KEDALUWARSA", string>'.
+src/components/lencana.tsx(20,101): error TS7053: Element implicitly has an 'any' type because expression of type '"TERBIT" | "DICABUT" | "AKTIF" | "NONAKTIF" | "KEDALUWARSA"' can't be used to index type '{ readonly TERBIT: "text-sage"; readonly AKTIF: "text-sage"; readonly NONAKTIF: "text-muted"; readonly DICABUT: "text-clay"; }'.
+  Property 'KEDALUWARSA' does not exist on type '{ readonly TERBIT: "text-sage"; readonly AKTIF: "text-sage"; readonly NONAKTIF: "text-muted"; readonly DICABUT: "text-clay"; }'.
+exit 1
+
+## B. Prop wajib tidak dikirim: <KeadaanKosong> tanpa judul
+$ git diff -U0 src/app/dasbor/kegiatan/[id]/page.tsx
+-                judul="Belum ada sertifikat"
+$ npx tsc --noEmit
+src/app/dasbor/kegiatan/[id]/page.tsx(57,16): error TS2741: Property 'judul' is missing in type '{ keterangan: string; }' but required in type '{ judul: string; keterangan: string; aksi?: ReactNode; }'.
+exit 2
+
+## Sesudah dikembalikan
+$ git status --short src
+$ npx tsc --noEmit
+exit 0

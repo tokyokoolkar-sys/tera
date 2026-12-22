@@ -1,0 +1,70 @@
+# Kebersihan lingkungan dan repositori, 2026-12-22T14:04Z, commit 437aa69
+$ git status --short --branch
+## main...origin/main
+
+$ git check-ignore -v .env .env.test playwright/.auth/andi.json .next node_modules coverage
+.gitignore:25:.env*	.env
+.gitignore:25:.env*	.env.test
+.gitignore:21:/playwright/.auth/	playwright/.auth/andi.json
+.gitignore:5:/.next/	.next
+.gitignore:2:/node_modules	node_modules
+.gitignore:15:/coverage	coverage
+
+$ git ls-files | grep -iE "(^|/)\.env|\.pem$|\.key$|auth/.*\.json$"   (berkas rahasia yang terlacak)
+.env.example
+.env.test.example
+
+$ grep -c "=" .env.example; grep -E "=.+" .env.example   (contoh tanpa nilai rahasia)
+12
+POSTGRES_PASSWORD=ganti-dengan-nilai-acak
+DATABASE_URL=postgresql://tera:ganti-dengan-nilai-acak@localhost:5432/tera?schema=public
+BETTER_AUTH_SECRET=ganti-dengan-nilai-acak
+BETTER_AUTH_URL=http://localhost:3000
+TERA_MASTER_KEY=ganti-dengan-32-byte-base64
+SEED_PASSWORD=ganti-dengan-nilai-acak
+SUREL_PENGIRIM=tera@tera.test
+
+$ cat .gitignore
+# Dependensi
+/node_modules
+
+# Next.js dan build
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# Prisma Client hasil generate (dibuat ulang dengan `npm run db:generate`)
+/src/generated/
+
+# Pengujian
+/coverage
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+# storageState Playwright berisi cookie sesi
+/playwright/.auth/
+/tests/e2e/.auth/
+
+# Rahasia dan konfigurasi lokal: hanya contoh yang di-commit
+.env*
+!.env.example
+!.env.test.example
+*.pem
+*.key
+
+# Alat dan editor lokal
+.claude/
+.agents/
+.windsurf/
+.vscode/
+.idea/
+.DS_Store
+.vercel
+npm-debug.log*
+
+# Berkas panduan agen yang dibuat ulang otomatis oleh `next dev`
+AGENTS.md
+CLAUDE.md

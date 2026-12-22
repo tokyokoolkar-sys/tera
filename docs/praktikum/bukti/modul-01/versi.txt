@@ -1,0 +1,52 @@
+# Versi alat dan pemeriksaan awal, 2026-12-22T14:04Z, commit 437aa69
+$ node -p "process.version + \" lts=\" + process.release.lts"
+v26.12.1 lts=undefined
+$ npm -v
+12.2.0
+$ git --version
+git version 2.55.0.windows.5
+$ docker --version
+Docker version 29.9.3, build 5457199
+$ docker compose ps --format "{{.Service}} {{.Image}} {{.Status}}"
+db postgres:18-alpine Up 2 days (healthy)
+$ docker exec tera-db-1 psql --version
+psql (PostgreSQL) 18.7
+$ npx next --version
+Next.js v16.5.3
+$ npx tsc -v
+Version 5.9.3
+$ npx prisma --version (baris utama)
+prisma               : 7.10.1
+@prisma/client       : 7.10.1
+Operating System     : win32
+Architecture         : x64
+Node.js              : v26.12.1
+$ npm ls --depth=0 (dependensi langsung)
+tera@0.3.0 <repo>
++-- @playwright/test@1.66.0
++-- @prisma/adapter-pg@7.10.1
++-- @prisma/client@7.10.1
++-- @tailwindcss/turbopack@4.3.3
++-- @types/node@24.19.5
++-- @types/pg@8.23.1
++-- @types/react-dom@19.3.0
++-- @types/react@19.3.4
++-- @vitest/coverage-v8@5.1.2
++-- better-auth@1.7.30
++-- dotenv@18.0.10
++-- eslint-config-next@16.5.3
++-- eslint@10.17.0
++-- next@16.5.3
++-- pg@8.23.1
++-- prisma@7.10.1
++-- react-dom@19.3.1
++-- react@19.3.1
++-- server-only@0.0.1
++-- tailwindcss@4.3.3
++-- tsx@4.23.16
++-- typescript@5.9.3
++-- vitest@5.1.2
+`-- zod@4.6.7
+
+$ (Get-CimInstance Win32_OperatingSystem).Caption + build
+Microsoft Windows 11 Pro build 26300

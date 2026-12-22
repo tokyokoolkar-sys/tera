@@ -1,0 +1,40 @@
+# Demonstrasi konflik merge di klon sekali pakai (bukan repositori Tera), 2026-12-22T14:04Z
+# Dua cabang mengubah baris yang sama di README.md; cabang ini tidak pernah di-push.
+
+$ git switch -c demo/judul-a
+3d908f8 Demo: judul versi A
+
+$ git switch main && git switch -c demo/judul-b
+30410d7 Demo: judul versi B
+
+$ git switch demo/judul-a && git merge demo/judul-b
+Auto-merging README.md
+CONFLICT (content): Merge conflict in README.md
+Automatic merge failed; fix conflicts and then commit the result.
+
+$ git status --short
+UU README.md
+
+$ head -7 README.md
+<<<<<<< HEAD
+# Tera — sertifikat kegiatan yang dapat diverifikasi
+=======
+# Tera — penerbitan sertifikat bertanda tangan digital
+>>>>>>> demo/judul-b
+
+Tera adalah aplikasi web untuk menerbitkan sertifikat kegiatan kampus (seminar, lomba, pelatihan,
+
+# Penyelesaian: ambil kalimat yang menggabungkan keduanya, hapus penanda konflik, lalu commit merge.
+$ head -2 README.md
+# Tera — penerbitan dan verifikasi sertifikat bertanda tangan digital
+
+$ git add README.md && git commit --no-edit
+*   b0f0a16 Merge branch 'demo/judul-b' into demo/judul-a
+|\  
+| * 30410d7 Demo: judul versi B
+* | 3d908f8 Demo: judul versi A
+|/  
+* 437aa69 Dokumen Teknis Modul 8: REST API dengan Route Handlers
+
+$ grep -c "^<<<<<<<\|^>>>>>>>" README.md
+0
