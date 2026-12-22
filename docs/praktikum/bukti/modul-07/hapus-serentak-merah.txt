@@ -1,0 +1,71 @@
+# Uji baru dijalankan pada layanan yang belum diperbaiki (commit 2b4f6b9), 22 Des 2026.
+# npx vitest run --project integrasi tests/integrasi/kegiatan.test.ts -t "di antara pemeriksaan"
+
+
+ RUN  v5.1.2 <repo>
+
+stdout | tests/integrasi/kegiatan.test.ts > CRUD kegiatan > sertifikat yang terbit di antara pemeriksaan dan penghapusan → KONFLIK, bukan galat basis data
+prisma:error 
+Invalid `prisma.kegiatan.delete()` invocation:
+
+
+Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`
+
+ ❯ |integrasi| tests/integrasi/kegiatan.test.ts (6 tests | 1 failed | 5 skipped) 139ms
+   ❯ CRUD kegiatan (6)
+     × sertifikat yang terbit di antara pemeriksaan dan penghapusan → KONFLIK, bukan galat basis data 137ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integrasi| tests/integrasi/kegiatan.test.ts > CRUD kegiatan > sertifikat yang terbit di antara pemeriksaan dan penghapusan → KONFLIK, bukan galat basis data
+AssertionError: expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'KONFLIK', …(1) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "jenis": "KONFLIK",
+-   "message": "Kegiatan masih memiliki 1 sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.",
++ PrismaClientKnownRequestError {
++   "message": "
++ Invalid `prisma.kegiatan.delete()` invocation:
++
++
++ Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`",
++   "code": "P2003",
++   "meta": {
++     "driverAdapterError": DriverAdapterError {
++       "message": "RestrictViolation",
++       "cause": {
++         "constraint": {
++           "index": "sertifikat_kegiatanId_fkey",
++         },
++         "kind": "RestrictViolation",
++         "originalCode": "23001",
++         "originalMessage": "update or delete on table \"kegiatan\" violates RESTRICT setting of foreign key constraint \"sertifikat_kegiatanId_fkey\" on table \"sertifikat\"",
++       },
++       "name": "DriverAdapterError",
++     },
++     "modelName": "Kegiatan",
++   },
++   "clientVersion": "7.10.1",
++   "name": "PrismaClientKnownRequestError",
+  }
+
+ ❯ tests/integrasi/kegiatan.test.ts:63:49
+     61|     }) as unknown as typeof hapusAsli);
+     62|     try {
+     63|       await expect(hapusKegiatan(andi.id, k.id)).rejects.toMatchObject…
+       |                                                 ^
+     64|         jenis: "KONFLIK",
+     65|         message: "Kegiatan masih memiliki 1 sertifikat. Hapus atau pin…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 skipped (6)
+   Start at  16:58:50
+   Duration  5.30s (tests 42%, import 21%, transform 20%, setup 17%, worker 1%)
+

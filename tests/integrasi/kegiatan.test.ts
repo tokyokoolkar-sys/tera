@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { ambilKegiatan, daftarKegiatan, hapusKegiatan, ubahKegiatan } from "@/lib/layanan/kegiatan";
 import { terbitkanSertifikat } from "@/lib/layanan/sertifikat";
@@ -47,6 +47,28 @@ describe("CRUD kegiatan", () => {
     await terbitkanSertifikat(andi, k.id, CITRA);
     await expect(hapusKegiatan(andi.id, k.id)).rejects.toMatchObject({ jenis: "KONFLIK" });
     expect(await db.kegiatan.count()).toBe(1);
+  });
+
+  it("sertifikat yang terbit di antara pemeriksaan dan penghapusan → KONFLIK, bukan galat basis data", async () => {
+    const andi = await buatPengguna("Andi Pratama", "PENERBIT");
+    const k = await buatKegiatanUji(andi);
+    // Meniru dua permintaan serentak: hapusKegiatan sudah menghitung 0 sertifikat, lalu permintaan lain
+    // menerbitkan sertifikat tepat sebelum DELETE dijalankan. Batasan FK (onDelete: Restrict) menolak DELETE.
+    const hapusAsli = db.kegiatan.delete.bind(db.kegiatan);
+    const sela = vi.spyOn(db.kegiatan, "delete").mockImplementationOnce((async (argumen: Parameters<typeof hapusAsli>[0]) => {
+      await terbitkanSertifikat(andi, k.id, CITRA);
+      return hapusAsli(argumen);
+    }) as unknown as typeof hapusAsli);
+    try {
+      await expect(hapusKegiatan(andi.id, k.id)).rejects.toMatchObject({
+        jenis: "KONFLIK",
+        message: "Kegiatan masih memiliki 1 sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.",
+      });
+      expect(sela).toHaveBeenCalledTimes(1);
+      expect(await db.kegiatan.count()).toBe(1);
+    } finally {
+      sela.mockRestore();
+    }
   });
 
   it("penerbit lain mendapat TIDAK_DITEMUKAN untuk membaca, mengubah, dan menghapus", async () => {

@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import { Prisma } from "@/generated/prisma/client";
 import type { KegiatanBuat, KegiatanUbah } from "@/lib/validasi/kegiatan";
 import { GalatLayanan, pastikanId, tidakDitemukan } from "./galat";
 
@@ -93,15 +94,30 @@ export async function ubahKegiatan(
   });
 }
 
+function masihPunyaSertifikat(jumlah: number): GalatLayanan {
+  return new GalatLayanan(
+    "KONFLIK",
+    `Kegiatan masih memiliki ${jumlah} sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.`,
+  );
+}
+
+/**
+ * Kegiatan bersertifikat ditolak, tidak dihapus berantai. Hitungan di awal memberi pesan yang jelas pada
+ * kasus biasa, tetapi bukan penjaga: sertifikat dapat terbit dari permintaan lain setelah hitungan dan
+ * sebelum DELETE. Penjaganya adalah batasan FK `onDelete: Restrict` di basis data; pelanggarannya (P2003)
+ * diterjemahkan ke KONFLIK yang sama. Galat basis data lain tetap dilempar.
+ */
 export async function hapusKegiatan(penerbitId: string, id: string): Promise<void> {
   const kegiatan = await ambilKegiatan(penerbitId, id);
-  if (kegiatan._count.sertifikat > 0) {
-    throw new GalatLayanan(
-      "KONFLIK",
-      `Kegiatan masih memiliki ${kegiatan._count.sertifikat} sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.`,
-    );
+  if (kegiatan._count.sertifikat > 0) throw masihPunyaSertifikat(kegiatan._count.sertifikat);
+  try {
+    await db.kegiatan.delete({ where: { id: kegiatan.id } });
+  } catch (galat) {
+    if (galat instanceof Prisma.PrismaClientKnownRequestError && galat.code === "P2003") {
+      throw masihPunyaSertifikat(await db.sertifikat.count({ where: { kegiatanId: kegiatan.id } }));
+    }
+    throw galat;
   }
-  await db.kegiatan.delete({ where: { id: kegiatan.id } });
 }
 
 export async function ringkasanPenerbit(penerbitId: string) {
