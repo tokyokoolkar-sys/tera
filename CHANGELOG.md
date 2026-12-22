@@ -9,6 +9,11 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Cache registri kunci publik (Modul 9): `GET /api/v1/kunci` dibaca lewat `unstable_cache` (tag `registri-kunci`,
+  umur maksimum 300 detik, hash URL basis data di kunci cache) dan kini memuat `diambilPada`. Cache dibatalkan dengan
+  `revalidateTag(tag, { expire: 0 })` sesudah rotasi dan pencabutan (Route Handler dan Server Action), serta sesudah
+  penerbitan atau koreksi yang membuat kunci baru secara diam-diam. Uji integrasi memakai tiruan `next/cache` di
+  memori (`tests/stubs/next-cache.ts`).
 - Paginasi kursor pada `GET /api/v1/kegiatan`, `/api/v1/sertifikat`, dan `/api/v1/kegiatan/{id}/sertifikat` (Modul 8):
   `?batas=` 1–100 (bawaan 50) dan `?setelah=<id>`; body `{ data, berikutnya }` dan header `Link: <…>; rel="next"`
   (RFC 8288) yang mempertahankan `?cari`; kursor yang tidak termasuk daftar yang sama → 422. OpenAPI: parameter

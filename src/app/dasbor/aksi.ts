@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { wajibPenerbit } from "@/lib/dal";
+import { batalkanRegistriKunci, pastikanKunciTerdaftar } from "@/lib/data/registri-kunci";
 import { ambilField, type KeadaanForm } from "@/lib/form";
 import { GalatLayanan } from "@/lib/layanan/galat";
 import { buatKegiatan, hapusKegiatan, ubahKegiatan } from "@/lib/layanan/kegiatan";
@@ -115,6 +116,7 @@ export async function terbitkanAksi(
   } catch (galat) {
     return dariGalat(galat, nilai);
   }
+  await pastikanKunciTerdaftar(baru.kunciId);
   revalidatePath("/dasbor", "layout");
   // Formulir dikosongkan untuk penerima berikutnya; kode yang baru terbit ditampilkan.
   const pesan = `Sertifikat ${baru.kode} untuk ${hasil.data.namaPenerima} telah terbit.`;
@@ -136,11 +138,13 @@ export async function koreksiAksi(idMentah: string, _sebelum: KeadaanForm, data:
   const hasil = sertifikatUbahSchema.safeParse(nilai);
   if (!hasil.success) return { galat: galatPerField(hasil.error), nilai };
 
+  let dikoreksi: Awaited<ReturnType<typeof koreksiSertifikat>>;
   try {
-    await koreksiSertifikat(aktor, id, hasil.data);
+    dikoreksi = await koreksiSertifikat(aktor, id, hasil.data);
   } catch (galat) {
     return dariGalat(galat, nilai);
   }
+  await pastikanKunciTerdaftar(dikoreksi.kunciId);
   revalidatePath("/dasbor", "layout");
   redirect(`/dasbor/sertifikat/${id}?pesan=dikoreksi`);
 }
@@ -200,6 +204,7 @@ export async function rotasiKunciAksi(): Promise<KeadaanForm> {
     // Rotasi bersamaan dari tab lain ditolak indeks unik parsial (P2002) dan dipetakan ke KONFLIK di layanan.
     return dariGalat(galat);
   }
+  batalkanRegistriKunci();
   revalidatePath("/dasbor", "layout");
   redirect("/dasbor/kunci?pesan=kunci-dirotasi");
 }
@@ -215,6 +220,7 @@ export async function cabutKunciAksi(kidMentah: string, _sebelum: KeadaanForm, d
   } catch (galat) {
     return dariGalat(galat, nilai);
   }
+  batalkanRegistriKunci();
   revalidatePath("/dasbor", "layout");
   redirect("/dasbor/kunci?pesan=kunci-dicabut");
 }

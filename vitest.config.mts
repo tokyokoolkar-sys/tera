@@ -15,6 +15,8 @@ const envUji = {
 const alias = {
   "@": path.resolve(import.meta.dirname, "src"),
   "server-only": path.resolve(import.meta.dirname, "tests/stubs/server-only.ts"),
+  // Route Handler dipanggil tanpa server Next.js; cache data diganti tiruan di memori (lihat berkasnya).
+  "next/cache": path.resolve(import.meta.dirname, "tests/stubs/next-cache.ts"),
 };
 
 export default defineConfig({

@@ -17,6 +17,7 @@ import * as verifikasiKode from "@/app/api/v1/verifikasi/[kode]/route";
 import * as verifikasi from "@/app/api/v1/verifikasi/route";
 import * as health from "@/app/api/health/route";
 import { db } from "@/lib/db";
+import { pembatalanTercatat } from "../stubs/next-cache";
 import { ASAL, masukSebagai, panggil } from "./http";
 import { gagalkanKirimanBerikut, kotakSurel } from "./surel-palsu";
 
@@ -292,6 +293,85 @@ describe("A. Verifikasi publik dan registri kunci", () => {
     } finally {
       kueri.mockRestore();
     }
+  });
+});
+
+describe("A. Cache registri kunci publik (unstable_cache, tag registri-kunci)", () => {
+  type Registri = { diambilPada: string; keys: { kid: string; status: string; dicabutSejak: string | null }[] };
+  const ambilRegistri = async () => (await panggil(kunci.GET, { jalur: "/api/v1/kunci" })).isi as Registri;
+  // diambilPada berpresisi milidetik; jeda singkat memastikan pengambilan baru punya waktu yang berbeda.
+  const jeda = () => new Promise((r) => setTimeout(r, 5));
+
+  it("dua GET berurutan → isi dan diambilPada sama; rotasi → kid baru langsung tampil dengan diambilPada baru", async () => {
+    const andi = await penerbitDenganKegiatan();
+    const s = await terbitkan(andi.cookie, andi.kegiatanId);
+    const pertama = await ambilRegistri();
+    await jeda();
+    expect(pertama.diambilPada).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(await ambilRegistri()).toEqual(pertama);
+
+    const baru = await panggil(rotasi.POST, { jalur: "/api/v1/kunci/rotasi", metode: "POST", cookie: andi.cookie });
+    const sesudah = await ambilRegistri();
+    expect(sesudah.diambilPada).not.toBe(pertama.diambilPada);
+    expect(sesudah.keys.map((k) => [k.kid, k.status])).toEqual(
+      expect.arrayContaining([
+        [baru.isi.kid, "AKTIF"],
+        [s.isi.kid, "NONAKTIF"],
+      ]),
+    );
+    expect(pembatalanTercatat).toContainEqual({ tag: "registri-kunci", profil: { expire: 0 } });
+  });
+
+  it("cabut kunci → GET berikutnya langsung menampilkan DICABUT, bukan registri lama", async () => {
+    const andi = await penerbitDenganKegiatan();
+    const s = await terbitkan(andi.cookie, andi.kegiatanId);
+    expect((await ambilRegistri()).keys[0]).toMatchObject({ kid: s.isi.kid, status: "AKTIF" });
+    const kid = s.isi.kid as string;
+    await panggil(cabutKunci.POST, {
+      jalur: `/api/v1/kunci/${kid}/cabut`,
+      metode: "POST",
+      cookie: andi.cookie,
+      params: { kid },
+      body: { alasan: "Laptop hilang" },
+    });
+    expect((await ambilRegistri()).keys[0]).toMatchObject({ kid, status: "DICABUT", dicabutSejak: expect.any(String) });
+  });
+
+  it("penerbitan pertama membuat kunci diam-diam → kunci itu langsung ada di registri yang sudah tersimpan", async () => {
+    const andi = await penerbitDenganKegiatan();
+    expect((await ambilRegistri()).keys).toEqual([]);
+    await jeda();
+    const s = await terbitkan(andi.cookie, andi.kegiatanId);
+    expect((await ambilRegistri()).keys.map((k) => k.kid)).toEqual([s.isi.kid]);
+  });
+
+  it("koreksi sesudah kunci dicabut membuat kunci baru → kunci itu langsung ada di registri", async () => {
+    const andi = await penerbitDenganKegiatan();
+    const s = await terbitkan(andi.cookie, andi.kegiatanId);
+    const kid = s.isi.kid as string;
+    const opsiCabut = { jalur: `/api/v1/kunci/${kid}/cabut`, metode: "POST", cookie: andi.cookie, params: { kid } };
+    await panggil(cabutKunci.POST, { ...opsiCabut, body: { alasan: "Laptop hilang" } });
+    expect((await ambilRegistri()).keys.some((k) => k.status === "AKTIF")).toBe(false);
+    await jeda();
+    const koreksi = await panggil(sertifikatId.PATCH, {
+      jalur: `/api/v1/sertifikat/${s.isi.id}`,
+      metode: "PATCH",
+      cookie: andi.cookie,
+      params: { id: s.isi.id },
+      body: { namaPenerima: "Citra Dewi Lestari" },
+    });
+    expect(koreksi.isi.kid).not.toBe(kid);
+    expect((await ambilRegistri()).keys).toContainEqual(expect.objectContaining({ kid: koreksi.isi.kid, status: "AKTIF" }));
+  });
+
+  it("penerbitan dengan kunci yang sudah terdaftar tidak membatalkan cache", async () => {
+    const andi = await penerbitDenganKegiatan();
+    await terbitkan(andi.cookie, andi.kegiatanId);
+    const sebelum = await ambilRegistri();
+    const jumlahPembatalan = pembatalanTercatat.length;
+    await terbitkan(andi.cookie, andi.kegiatanId, { ...CITRA, namaPenerima: "Dedi Kurniawan", emailPenerima: "dedi@tera.test" });
+    expect(pembatalanTercatat).toHaveLength(jumlahPembatalan);
+    expect(await ambilRegistri()).toEqual(sebelum);
   });
 });
 

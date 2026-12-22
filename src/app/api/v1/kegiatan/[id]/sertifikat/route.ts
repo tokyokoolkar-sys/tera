@@ -1,6 +1,7 @@
 import { sertifikatDto } from "@/lib/api/dto";
 import { json, jsonHalaman } from "@/lib/api/masalah";
 import { bacaJson, bacaKueri, rute } from "@/lib/api/rute";
+import { pastikanKunciTerdaftar } from "@/lib/data/registri-kunci";
 import { ambilKegiatan } from "@/lib/layanan/kegiatan";
 import { halamanSertifikat, terbitkanSertifikat } from "@/lib/layanan/sertifikat";
 import { halamanSchema } from "@/lib/validasi/halaman";
@@ -23,5 +24,6 @@ export const GET = rute<P>("penerbit", async ({ request, aktor, params }) => {
 export const POST = rute<P>("penerbit", async ({ request, aktor, params }) => {
   const data = await bacaJson(request, sertifikatBuatSchema);
   const s = await terbitkanSertifikat(aktor, params.id, data);
+  await pastikanKunciTerdaftar(s.kunciId);
   return json(sertifikatDto(s, true), { status: 201, header: { Location: `/api/v1/sertifikat/${s.id}` } });
 });

@@ -1,6 +1,7 @@
 import { sertifikatDetailDto, sertifikatDto } from "@/lib/api/dto";
 import { json } from "@/lib/api/masalah";
 import { bacaJson, rute } from "@/lib/api/rute";
+import { pastikanKunciTerdaftar } from "@/lib/data/registri-kunci";
 import { ambilSertifikat, hapusSertifikat, koreksiSertifikat } from "@/lib/layanan/sertifikat";
 import { sertifikatUbahSchema } from "@/lib/validasi/sertifikat";
 
@@ -18,7 +19,9 @@ export const PATCH = rute<P>("penerbit", async ({ request, aktor, params }) => {
     request,
     sertifikatUbahSchema.refine((d) => Object.keys(d).length > 0, "Tidak ada perubahan yang dikirim"),
   );
-  return json(sertifikatDto(await koreksiSertifikat(aktor, params.id, data), true));
+  const s = await koreksiSertifikat(aktor, params.id, data);
+  await pastikanKunciTerdaftar(s.kunciId);
+  return json(sertifikatDto(s, true));
 });
 
 /** Hapus permanen (salah terbit). Untuk sertifikat yang sudah dibagikan, gunakan pencabutan. */

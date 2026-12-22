@@ -475,6 +475,12 @@ paths:
         Mirip JWKS (RFC 7517, RFC 8037) ditambah status siklus hidup dan sidik jari SHA-256 dari kunci publik
         mentah. Pemeriksa dapat memverifikasi tanda tangan sertifikat secara mandiri dengan daftar ini dan
         mencocokkan sidik jari dengan yang diumumkan penerbit di kanal resminya.
+
+        Server menyimpan registri di cache data (tag `registri-kunci`, umur maksimum 300 detik). Cache dibatalkan
+        dengan profil `{ expire: 0 }` setiap kali kunci dibuat, dirotasi, atau dicabut lewat aplikasi, jadi
+        perubahan kunci terlihat pada permintaan berikutnya. Perubahan di luar aplikasi (seed, akses basis data
+        langsung) terlihat paling lambat 300 detik kemudian. Header `Cache-Control` mengizinkan klien dan perantara
+        menyimpan jawaban selama 60 detik.
       responses:
         "200":
           description: Semua kunci publik, termasuk yang nonaktif dan dicabut.
@@ -485,11 +491,15 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [keys]
+                required: [keys, diambilPada]
                 properties:
                   keys:
                     type: array
                     items: { $ref: "#/components/schemas/KunciPublik" }
+                  diambilPada:
+                    type: string
+                    format: date-time
+                    description: Waktu registri dibaca dari basis data. Sama pada setiap jawaban yang berasal dari cache.
 
   /api/v1/kunci/rotasi:
     post:
