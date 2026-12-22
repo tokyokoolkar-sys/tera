@@ -6,14 +6,14 @@ Spesifikasi lengkap: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1). Jenis galat: 
 
 | Resource | Metode dan jalur | Akses | Sukses | Galat yang mungkin |
 |---|---|---|---|---|
-| Kegiatan | `GET /api/v1/kegiatan` | Penerbit | 200 | 401, 403 |
+| Kegiatan | `GET /api/v1/kegiatan` | Penerbit | 200 | 401, 403, 422 |
 | | `POST /api/v1/kegiatan` | Penerbit | 201 + `Location` | 400, 401, 403, 413, 415, 422 |
 | | `GET /api/v1/kegiatan/{id}` | Penerbit pemilik | 200 | 401, 403, 404 |
 | | `PATCH /api/v1/kegiatan/{id}` | Penerbit pemilik | 200 | 400, 401, 403, 404, 413, 415, 422 |
 | | `DELETE /api/v1/kegiatan/{id}` | Penerbit pemilik | 204 | 401, 403, 404, 409 |
-| Sertifikat | `GET /api/v1/kegiatan/{id}/sertifikat` | Penerbit pemilik | 200 | 401, 403, 404 |
+| Sertifikat | `GET /api/v1/kegiatan/{id}/sertifikat` | Penerbit pemilik | 200 | 401, 403, 404, 422 |
 | | `POST /api/v1/kegiatan/{id}/sertifikat` | Penerbit pemilik | 201 + `Location` | 400, 401, 403, 404, 413, 415, 422 |
-| | `GET /api/v1/sertifikat` | Masuk (penerbit/penerima) | 200 | 401 |
+| | `GET /api/v1/sertifikat` | Masuk (penerbit/penerima) | 200 | 401, 422 |
 | | `GET /api/v1/sertifikat/{id}` | Pemilik | 200 | 401, 404 |
 | | `PATCH /api/v1/sertifikat/{id}` | Penerbit pemilik | 200 | 400, 401, 403, 404, 409, 413, 415, 422 |
 | | `DELETE /api/v1/sertifikat/{id}` | Penerbit pemilik | 204 | 401, 403, 404 |
@@ -23,9 +23,10 @@ Spesifikasi lengkap: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1). Jenis galat: 
 | Verifikasi | `GET /api/v1/verifikasi/{kode}` | Publik | 200 | 400, 404 |
 | | `POST /api/v1/verifikasi` | Publik | 200 | 400, 403, 404, 413, 415 |
 | Kunci | `GET /api/v1/kunci` | Publik | 200 | — |
-| | `POST /api/v1/kunci/rotasi` | Penerbit | 201 | 401, 403 |
+| | `POST /api/v1/kunci/rotasi` | Penerbit | 201 | 401, 403, 409 (rotasi bersamaan) |
 | | `POST /api/v1/kunci/{kid}/cabut` | Penerbit pemilik | 200 | 400, 401, 403, 404, 409, 413, 415, 422 |
 | Sistem | `GET /api/health` | Publik | 200 | 503 |
+| | `POST /api/vitals` | Publik (laporan Web Vitals peramban) | 204 | 403, 413, 415, 422, 429 |
 
 ## Alasan desain
 

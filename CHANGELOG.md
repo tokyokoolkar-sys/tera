@@ -66,6 +66,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   klien luar, jadi perubahan tetap di `/api/v1`. Daftar untuk dasbor (lapisan layanan) tidak berubah.
 - OpenAPI: daftar sertifikat penerbit mendeklarasikan `notifikasi` pada setiap baris (sebelumnya hanya operasi satu
   sertifikat), ditemukan dengan mencocokkan respons nyata terhadap skema.
+- OpenAPI: `POST /api/v1/kunci/rotasi` mendeklarasikan 409 untuk rotasi bersamaan (sudah dijawab sejak pemetaan
+  P2002); `docs/api/README.md` mencantumkan 422 pada tiga daftar dan `POST /api/vitals`.
 
 ### Diubah (performa, Modul 14)
 - Dasbor penerbit membaca 10 sertifikat terbaru dengan `LIMIT` lewat indeks baru

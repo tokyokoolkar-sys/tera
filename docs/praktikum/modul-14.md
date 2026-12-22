@@ -84,6 +84,11 @@ sesudah].
   cukup. API `/api/v1/sertifikat` tetap tanpa paginasi; daftar penerima Citra (42 baris) dan daftar per kegiatan
   (50 baris) diukur dan tidak menjadi masalah pada data ini.
 
+  *Pembaruan sesudah pengukuran ini:* sejak commit `2b4f072` (Modul 8), ketiga daftar API dipaginasi dengan kursor
+  (`?batas=` 1–100, bawaan 50). Alasannya batas ukuran respons API, bukan performa yang diukur di sini; angka di
+  dokumen ini tidak diukur ulang. Daftar penerima di dasbor dan daftar di halaman kegiatan tetap tanpa batas. Lihat
+  [`modul-08.md` §6](modul-08.md).
+
 **Ukuran JS halaman katalog (`/dasbor`).** Dari `next analyze` (ukuran modul setelah minifikasi, dan perkiraan gzip
 analyzer) dan dari Lighthouse (byte yang benar-benar ditransfer):
 

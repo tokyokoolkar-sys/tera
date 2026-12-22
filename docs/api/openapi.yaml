@@ -496,7 +496,9 @@ paths:
       tags: [Kunci]
       operationId: rotasiKunci
       summary: Rotasi kunci penanda tangan
-      description: Kunci aktif menjadi NONAKTIF (tetap memverifikasi sertifikat lama) dan kunci baru dibuat.
+      description: >-
+        Kunci aktif menjadi NONAKTIF (tetap memverifikasi sertifikat lama) dan kunci baru dibuat. Dua rotasi bersamaan:
+        indeks unik parsial menolak kunci aktif kedua, dan permintaan yang kalah menerima 409 tanpa perubahan apa pun.
       security: [{ cookieSesi: [] }]
       responses:
         "201":
@@ -506,6 +508,7 @@ paths:
               schema: { $ref: "#/components/schemas/KunciPublik" }
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
+        "409": { $ref: "#/components/responses/Konflik" }
 
   /api/v1/kunci/{kid}/cabut:
     parameters:
