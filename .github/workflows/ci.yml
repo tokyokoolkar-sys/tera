@@ -26,8 +26,9 @@ jobs:
         image: postgres:18-alpine
         env:
           POSTGRES_USER: tera
-          POSTGRES_PASSWORD: tera-ci-sekali-pakai
           POSTGRES_DB: tera_test
+          # Tanpa kata sandi di repositori: container hanya hidup selama run dan hanya terjangkau dari runner ini.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -37,7 +38,7 @@ jobs:
           --health-retries 10
     env:
       # Nama basis data berakhiran _test: uji integrasi dan E2E menolak basis data lain.
-      DATABASE_URL: postgresql://tera:tera-ci-sekali-pakai@localhost:5432/tera_test?schema=public
+      DATABASE_URL: postgresql://tera@localhost:5432/tera_test?schema=public
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v7
