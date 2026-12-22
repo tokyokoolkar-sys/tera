@@ -1,0 +1,28 @@
+# Konteks build Docker hanya berisi yang dibutuhkan `npm ci` dan `next build`.
+# Rahasia: tidak pernah masuk konteks, apalagi image.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dibangun ulang di dalam image
+node_modules
+.next
+src/generated
+
+# Tidak dibutuhkan untuk menjalankan aplikasi
+.git
+.github
+.vscode
+.claude
+docs
+tests
+playwright
+playwright-report
+test-results
+coverage
+scripts
+*.md
+Dockerfile
+docker-compose.yml

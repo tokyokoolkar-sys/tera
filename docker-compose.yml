@@ -1,4 +1,7 @@
 # Lingkungan lokal Tera. Nilai rahasia dibaca dari berkas .env (tidak di-commit).
+#
+#   docker compose up -d                  → hanya basis data (pengembangan dengan `npm run dev`)
+#   docker compose --profile penuh up -d  → basis data + migrasi + aplikasi dari image produksi
 services:
   db:
     image: postgres:18-alpine
@@ -17,6 +20,42 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Sekali jalan: menerapkan migrasi yang sudah di-commit (prisma migrate deploy), lalu keluar.
+  # Tidak pernah `migrate dev` atau `db push`: keduanya dapat membuat atau mengubah skema tanpa berkas migrasi.
+  migrate:
+    profiles: ["penuh"]
+    build:
+      context: .
+      target: migrasi
+    environment:
+      DATABASE_URL: postgresql://tera:${POSTGRES_PASSWORD}@db:5432/tera?schema=public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    profiles: ["penuh"]
+    build:
+      context: .
+      target: runner
+    image: tera-app:lokal
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://tera:${POSTGRES_PASSWORD}@db:5432/tera?schema=public
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?isi BETTER_AUTH_SECRET di .env}
+      BETTER_AUTH_URL: http://localhost:3000
+      TERA_MASTER_KEY: ${TERA_MASTER_KEY:?isi TERA_MASTER_KEY di .env}
+      MAILTRAP_API_TOKEN: ${MAILTRAP_API_TOKEN:-}
+      MAILTRAP_SANDBOX_ID: ${MAILTRAP_SANDBOX_ID:-}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   tera-db:

@@ -34,6 +34,9 @@ const headerKeamanan = [
 ];
 
 const nextConfig: NextConfig = {
+  // Server mandiri (.next/standalone/server.js) dengan node_modules hasil penelusuran: image Docker tidak perlu
+  // menyalin seluruh node_modules. Lihat Dockerfile.
+  output: "standalone",
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: headerKeamanan }];

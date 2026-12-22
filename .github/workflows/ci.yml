@@ -1,0 +1,141 @@
+# CI Tera: setiap push dan pull request. Tidak memakai secret repositori: rahasia uji dibangkitkan acak
+# per run dan disamarkan dari log. Basis data uji adalah container layanan yang hilang setelah run.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  periksa:
+    name: Lint, tipe, uji, build, E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: tera
+          POSTGRES_PASSWORD: tera-ci-sekali-pakai
+          POSTGRES_DB: tera_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tera -d tera_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Nama basis data berakhiran _test: uji integrasi dan E2E menolak basis data lain.
+      DATABASE_URL: postgresql://tera:tera-ci-sekali-pakai@localhost:5432/tera_test?schema=public
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Rahasia uji sekali pakai
+        run: |
+          for kunci in BETTER_AUTH_SECRET TERA_MASTER_KEY SEED_PASSWORD; do
+            nilai="$(openssl rand -base64 32)"
+            echo "::add-mask::$nilai"
+            echo "$kunci=$nilai" >> "$GITHUB_ENV"
+          done
+
+      - name: Pasang dependensi (npm ci, termasuk prisma generate)
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Pemeriksaan tipe
+        run: npm run typecheck
+
+      - name: Uji unit
+        run: npm run test:unit
+
+      - name: Migrasi basis data uji (prisma migrate deploy)
+        run: npx prisma migrate deploy
+
+      - name: Uji integrasi
+        run: npm run test:integrasi
+
+      - name: Build produksi
+        run: npm run build
+
+      - name: Uji E2E (Playwright, Google Chrome bawaan runner)
+        run: npm run e2e
+
+      - name: Simpan laporan E2E bila gagal
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: laporan-playwright
+          path: playwright-report/
+          retention-days: 7
+
+  container:
+    name: Image Docker dan compose
+    needs: periksa
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Berkas .env sekali pakai untuk compose
+        run: |
+          # Kata sandi basis data heksadesimal karena dipakai di dalam URL; TERA_MASTER_KEY harus 32 byte base64.
+          sandi="$(openssl rand -hex 24)"; rahasia="$(openssl rand -base64 32)"; induk="$(openssl rand -base64 32)"
+          for nilai in "$sandi" "$rahasia" "$induk"; do echo "::add-mask::$nilai"; done
+          printf "POSTGRES_PASSWORD=%s\nBETTER_AUTH_SECRET=%s\nTERA_MASTER_KEY=%s\n" "$sandi" "$rahasia" "$induk" > .env
+
+      - name: Build image (tahap runner dan migrasi)
+        run: docker compose --profile penuh build
+
+      - name: Ukuran image
+        run: docker image ls tera-app
+
+      - name: Image tidak memuat .env atau kode sumber
+        run: |
+          docker run --rm --entrypoint sh tera-app:lokal -c 'id; ls -a /app; test ! -e /app/.env && test ! -d /app/src && echo "tanpa .env dan tanpa src: OK"'
+
+      - name: Jalankan basis data, migrasi, dan aplikasi
+        run: docker compose --profile penuh up -d
+
+      - name: /api/health saat basis data hidup (harus 200)
+        run: |
+          for i in $(seq 1 30); do
+            kode="$(curl -s -o /tmp/sehat.json -w '%{http_code}' http://localhost:3000/api/health || true)"
+            [ "$kode" = "200" ] && break
+            sleep 2
+          done
+          echo "HTTP $kode"; cat /tmp/sehat.json; echo
+          test "$kode" = "200"
+
+      - name: docker compose ps -a dan log migrasi
+        run: |
+          docker compose --profile penuh ps -a
+          docker compose --profile penuh logs migrate
+
+      - name: /api/health saat basis data dihentikan (harus 503)
+        run: |
+          docker compose stop db
+          kode="$(curl -s -o /tmp/sakit.json -w '%{http_code}' http://localhost:3000/api/health || true)"
+          echo "HTTP $kode"; cat /tmp/sakit.json; echo
+          docker compose --profile penuh ps -a
+          test "$kode" = "503"
+
+      - name: Bersihkan
+        if: always()
+        run: docker compose --profile penuh down -v
