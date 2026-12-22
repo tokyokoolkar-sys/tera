@@ -1,0 +1,4 @@
+# npx prisma migrate dev --create-only --name cek_indeks_parsial pada tera_m06 (sudah dimigrasi), 2026-12-22T13:27Z
+# Tujuan: apakah Prisma mencoba menghapus indeks unik parsial yang ditulis manual (tidak ada di schema.prisma)?
+# Isi migration.sql yang dihasilkan (folder itu lalu dihapus, tidak di-commit):
+-- This is an empty migration.

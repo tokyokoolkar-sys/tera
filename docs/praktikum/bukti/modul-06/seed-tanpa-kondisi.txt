@@ -1,0 +1,17 @@
+# Seed TANPA --conditions=react-server (npx tsx prisma/seed.ts), basis data tera_m06, 2026-12-22T13:22Z
+<repo>\node_modules\server-only\index.js:1
+throw new Error(
+      ^
+
+Error: This module cannot be imported from a Client Component module. It should only be used from a Server Component.
+    at Object.<anonymous> (<repo>\node_modules\server-only\index.js:1:7)
+    at Module._compile (node:internal/modules/cjs/loader:1968:14)
+    at Object.transformer (<repo>\node_modules\tsx\dist\register-DMa41sX9.cjs:22:2292)
+    at Module.load (node:internal/modules/cjs/loader:1690:32)
+    at Module._load (node:internal/modules/cjs/loader:1480:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1713:12)
+# kode keluar: 1
+
+# Jumlah baris sesudahnya (tidak berubah: galat terjadi saat impor, sebelum kueri apa pun)
+4 pengguna, 7 sertifikat

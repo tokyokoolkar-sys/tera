@@ -1,0 +1,23 @@
+# npx prisma migrate deploy pada basis data kosong tera_m06 (2026-12-22T13:17Z)
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "tera_m06", schema "public" at "localhost:5432"
+
+3 migrations found in prisma/migrations
+
+Applying migration `20261217203527_awal`
+Applying migration `20261217205733_notifikasi_email`
+Applying migration `20261222113744_sertifikat_penerbit_terbaru`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261217203527_awal/
+    └─ migration.sql
+  └─ 20261217205733_notifikasi_email/
+    └─ migration.sql
+  └─ 20261222113744_sertifikat_penerbit_terbaru/
+    └─ migration.sql
+
+All migrations have been successfully applied.

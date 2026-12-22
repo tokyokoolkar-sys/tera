@@ -1,0 +1,18 @@
+# Tangkapan pesan formulir Modul 6, build produksi lokal (next start), basis data tera_test, 22 Des 2026 ±13.23 UTC
+# Skrip: tangkap-form.cjs (Playwright, Chrome, sesi sintetis Andi). Data uji dihapus lagi lewat API.
+1. POST /api/v1/kegiatan → 201
+1. DELETE /api/v1/kegiatan/<id> dari "tab lain" → 204
+1. Pesan di formulir: "Kegiatan tidak ditemukan"
+2. POST /api/v1/kegiatan/<id>/sertifikat dari "tab lain" → 201
+2. Pesan di formulir: "Kegiatan masih memiliki 1 sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu."
+2. Pembersihan: DELETE sertifikat → 204, DELETE kegiatan → 204
+3. Percobaan 1: kedua rotasi berhasil berurutan (tidak bertabrakan)
+3. Percobaan 2: kedua rotasi berhasil berurutan (tidak bertabrakan)
+3. Percobaan 3: kedua rotasi berhasil berurutan (tidak bertabrakan)
+3. Percobaan 4: kedua rotasi berhasil berurutan (tidak bertabrakan)
+3. Percobaan 5: kedua rotasi berhasil berurutan (tidak bertabrakan)
+3. Percobaan 6: kedua rotasi berhasil berurutan (tidak bertabrakan)
+3. Percobaan 7: satu tab mendapat "Kunci sedang dirotasi oleh permintaan lain. Muat ulang halaman untuk melihat kunci aktif."; tab lain: /dasbor/kunci?pesan=kunci-dirotasi
+3. Kunci per penerbit sesudahnya (psql, tera_test): Andi Pratama AKTIF 1, NONAKTIF 14; Bunga Lestari AKTIF 1
+#    (Langkah akhir skrip gagal membaca /api/v1/kunci karena bentuknya JWKS {"keys": [...]} untuk semua penerbit;
+#    jumlah diambil langsung dari basis data.)

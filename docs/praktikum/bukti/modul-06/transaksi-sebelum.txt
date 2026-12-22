@@ -1,0 +1,268 @@
+# Uji tests/integrasi/transaksi.test.ts pada layanan SEBELUM perubahan (commit 88c71f4), basis data tera_test, 2026-12-22T13:16Z
+
+ RUN  v5.1.2 <repo>
+
+stdout | tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > DELETE kegiatan yang masih punya sertifikat ditolak basis data (P2003); kedua baris utuh
+prisma:error 
+Invalid `expect(db.kegiatan.delete()` invocation in
+<repo>/tests/integrasi/transaksi.test.ts:38:30
+
+  35 const k = await buatKegiatanUji(andi);
+  36 await terbitkanSertifikat(andi, k.id, CITRA, { beritahu: false });
+  37 
+→ 38 await expect(db.kegiatan.delete(
+Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`
+
+stdout | tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > sertifikat yang terbit setelah pemeriksaan jumlah: hapusKegiatan menjawab KONFLIK, bukan galat mentah
+prisma:error 
+Invalid `db.kegiatan.delete()` invocation in
+<repo>/src/lib/layanan/kegiatan.ts:105:21
+
+  102     `Kegiatan masih memiliki ${kegiatan._count.sertifikat} sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.`,
+  103   );
+  104 }
+→ 105 await db.kegiatan.delete(
+Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`
+
+ ✓ |integrasi| tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > DELETE kegiatan yang masih punya sertifikat ditolak basis data (P2003); kedua baris utuh 249ms
+ × |integrasi| tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > sertifikat yang terbit setelah pemeriksaan jumlah: hapusKegiatan menjawab KONFLIK, bukan galat mentah 83ms
+   → expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'KONFLIK' }
+(6 matching properties omitted from actual)
+stdout | tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > kegiatan dihapus dari tab lain saat formulir ubah dikirim → TIDAK_DITEMUKAN
+prisma:error 
+Invalid `db.kegiatan.update()` invocation in
+<repo>/src/lib/layanan/kegiatan.ts:83:22
+
+  80 }
+  81 // Sertifikat yang sudah terbit menyimpan nama dan tanggal kegiatan di dalam payload bertanda
+  82 // tangan; perubahan di sini hanya berlaku untuk sertifikat yang terbit setelahnya.
+→ 83 return db.kegiatan.update(
+An operation failed because it depends on one or more records that were required but not found. No record was found for an update.
+
+ × |integrasi| tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > kegiatan dihapus dari tab lain saat formulir ubah dikirim → TIDAK_DITEMUKAN 72ms
+   → expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'TIDAK_DITEMUKAN' }
+(6 matching properties omitted from actual)
+stdout | tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > sertifikat dihapus dua kali bersamaan → yang kedua TIDAK_DITEMUKAN; begitu juga cabut setelah dihapus
+prisma:error 
+Invalid `db.sertifikat.delete()` invocation in
+<repo>/src/lib/layanan/sertifikat.ts:313:23
+
+  310  */
+  311 export async function hapusSertifikat(penerbit: Aktor, id: string): Promise<{ kegiatanId: string }> {
+  312   const lama = await sertifikatMilikPenerbit(penerbit.id, id);
+→ 313   await db.sertifikat.delete(
+An operation failed because it depends on one or more records that were required but not found. No record was found for a delete.
+
+ × |integrasi| tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > sertifikat dihapus dua kali bersamaan → yang kedua TIDAK_DITEMUKAN; begitu juga cabut setelah dihapus 87ms
+   → expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'TIDAK_DITEMUKAN' }
+(6 matching properties omitted from actual)
+stdout | tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > rotasi bersamaan: setiap penolakan berupa KONFLIK dan tetap tepat satu kunci AKTIF
+prisma:error 
+Invalid `tx.kunciTanda.create()` invocation in
+<repo>/src/lib/layanan/kunci.ts:25:24
+
+  22 async function buatKunciBaru(tx: Prisma.TransactionClient, pemilikId: string): Promise<KunciTanda> {
+  23   const kid = buatKid();
+  24   const { kunciPublik, kunciPrivat } = buatPasanganKunci();
+→ 25   return tx.kunciTanda.create(
+Unique constraint failed on the constraint: `kunci_tanda_satu_aktif_per_pemilik`
+
+stdout | tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > rotasi bersamaan: setiap penolakan berupa KONFLIK dan tetap tepat satu kunci AKTIF
+prisma:error 
+Invalid `tx.kunciTanda.create()` invocation in
+<repo>/src/lib/layanan/kunci.ts:25:24
+
+  22 async function buatKunciBaru(tx: Prisma.TransactionClient, pemilikId: string): Promise<KunciTanda> {
+  23   const kid = buatKid();
+  24   const { kunciPublik, kunciPrivat } = buatPasanganKunci();
+→ 25   return tx.kunciTanda.create(
+Unique constraint failed on the constraint: `kunci_tanda_satu_aktif_per_pemilik`
+
+ ✓ |integrasi| tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > langkah kedua gagal → langkah pertama dibatalkan: kunci lama tetap AKTIF, tidak ada kunci baru 87ms
+ × |integrasi| tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > rotasi bersamaan: setiap penolakan berupa KONFLIK dan tetap tepat satu kunci AKTIF 102ms
+   → expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'KONFLIK' }
+(6 matching properties omitted from actual)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integrasi| tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > sertifikat yang terbit setelah pemeriksaan jumlah: hapusKegiatan menjawab KONFLIK, bukan galat mentah
+AssertionError: expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'KONFLIK' }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "jenis": "KONFLIK",
++ PrismaClientKnownRequestError {
++   "message": "
++ Invalid `db.kegiatan.delete()` invocation in
++ <repo>/src/lib/layanan/kegiatan.ts:105:21
++
++   102     `Kegiatan masih memiliki ${kegiatan._count.sertifikat} sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu.`,
++   103   );
++   104 }
++ → 105 await db.kegiatan.delete(
++ Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`",
++   "code": "P2003",
++   "meta": {
++     "driverAdapterError": DriverAdapterError {
++       "message": "RestrictViolation",
++       "cause": {
++         "constraint": {
++           "index": "sertifikat_kegiatanId_fkey",
++         },
++         "kind": "RestrictViolation",
++         "originalCode": "23001",
++         "originalMessage": "update or delete on table \"kegiatan\" violates RESTRICT setting of foreign key constraint \"sertifikat_kegiatanId_fkey\" on table \"sertifikat\"",
++       },
++       "name": "DriverAdapterError",
++     },
++     "modelName": "Kegiatan",
++   },
++   "clientVersion": "7.10.1",
++   "name": "PrismaClientKnownRequestError",
+  }
+
+ ❯ tests/integrasi/transaksi.test.ts:49:47
+     47|     sisipkanSetelahBaca(db.kegiatan, () => terbitkanSertifikat(andi, k…
+     48|
+     49|     await expect(hapusKegiatan(andi.id, k.id)).rejects.toMatchObject({…
+       |                                               ^
+     50|     expect(await db.kegiatan.count({ where: { id: k.id } })).toBe(1);
+     51|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  |integrasi| tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > kegiatan dihapus dari tab lain saat formulir ubah dikirim → TIDAK_DITEMUKAN
+AssertionError: expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'TIDAK_DITEMUKAN' }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "jenis": "TIDAK_DITEMUKAN",
++ PrismaClientKnownRequestError {
++   "message": "
++ Invalid `db.kegiatan.update()` invocation in
++ <repo>/src/lib/layanan/kegiatan.ts:83:22
++
++   80 }
++   81 // Sertifikat yang sudah terbit menyimpan nama dan tanggal kegiatan di dalam payload bertanda
++   82 // tangan; perubahan di sini hanya berlaku untuk sertifikat yang terbit setelahnya.
++ → 83 return db.kegiatan.update(
++ An operation failed because it depends on one or more records that were required but not found. No record was found for an update.",
++   "code": "P2025",
++   "meta": {
++     "modelName": "Kegiatan",
++     "operation": "an update",
++   },
++   "clientVersion": "7.10.1",
++   "name": "PrismaClientKnownRequestError",
+  }
+
+ ❯ tests/integrasi/transaksi.test.ts:60:72
+     58|     sisipkanSetelahBaca(db.kegiatan, () => db.kegiatan.delete({ where:…
+     59|
+     60|     await expect(ubahKegiatan(andi.id, k.id, { lokasi: "Ruang 2.01" })…
+       |                                                                        ^
+     61|       jenis: "TIDAK_DITEMUKAN",
+     62|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  |integrasi| tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > sertifikat dihapus dua kali bersamaan → yang kedua TIDAK_DITEMUKAN; begitu juga cabut setelah dihapus
+AssertionError: expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'TIDAK_DITEMUKAN' }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "jenis": "TIDAK_DITEMUKAN",
++ PrismaClientKnownRequestError {
++   "message": "
++ Invalid `db.sertifikat.delete()` invocation in
++ <repo>/src/lib/layanan/sertifikat.ts:313:23
++
++   310  */
++   311 export async function hapusSertifikat(penerbit: Aktor, id: string): Promise<{ kegiatanId: string }> {
++   312   const lama = await sertifikatMilikPenerbit(penerbit.id, id);
++ → 313   await db.sertifikat.delete(
++ An operation failed because it depends on one or more records that were required but not found. No record was found for a delete.",
++   "code": "P2025",
++   "meta": {
++     "modelName": "Sertifikat",
++     "operation": "a delete",
++   },
++   "clientVersion": "7.10.1",
++   "name": "PrismaClientKnownRequestError",
+  }
+
+ ❯ tests/integrasi/transaksi.test.ts:71:46
+     69|
+     70|     sisipkanSetelahBaca(db.sertifikat, () => db.sertifikat.delete({ wh…
+     71|     await expect(hapusSertifikat(andi, s.id)).rejects.toMatchObject({ …
+       |                                              ^
+     72|
+     73|     const s2 = await terbitkanSertifikat(andi, k.id, CITRA, { beritahu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  |integrasi| tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > rotasi bersamaan: setiap penolakan berupa KONFLIK dan tetap tepat satu kunci AKTIF
+AssertionError: expected PrismaClientKnownRequestError{ …(7) } to match object { jenis: 'KONFLIK' }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+- {
+-   "jenis": "KONFLIK",
++ PrismaClientKnownRequestError {
++   "message": "
++ Invalid `tx.kunciTanda.create()` invocation in
++ <repo>/src/lib/layanan/kunci.ts:25:24
++
++   22 async function buatKunciBaru(tx: Prisma.TransactionClient, pemilikId: string): Promise<KunciTanda> {
++   23   const kid = buatKid();
++   24   const { kunciPublik, kunciPrivat } = buatPasanganKunci();
++ → 25   return tx.kunciTanda.create(
++ Unique constraint failed on the constraint: `kunci_tanda_satu_aktif_per_pemilik`",
++   "code": "P2002",
++   "meta": {
++     "driverAdapterError": DriverAdapterError {
++       "message": "UniqueConstraintViolation",
++       "cause": {
++         "constraint": {
++           "index": "kunci_tanda_satu_aktif_per_pemilik",
++         },
++         "kind": "UniqueConstraintViolation",
++         "originalCode": "23505",
++         "originalMessage": "duplicate key value violates unique constraint \"kunci_tanda_satu_aktif_per_pemilik\"",
++         "table": "kunci_tanda",
++       },
++       "name": "DriverAdapterError",
++     },
++     "modelName": "KunciTanda",
++   },
++   "clientVersion": "7.10.1",
++   "name": "PrismaClientKnownRequestError",
+  }
+
+ ❯ tests/integrasi/transaksi.test.ts:106:53
+    104|
+    105|     for (const h of hasil) {
+    106|       if (h.status === "rejected") expect(h.reason).toMatchObject({ je…
+       |                                                     ^
+    107|     }
+    108|     expect(hasil.some((h) => h.status === "fulfilled")).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed (6)
+   Start at  20:16:50
+   Duration  6.15s (tests 74%, setup 9%, import 8%, transform 8%)
+

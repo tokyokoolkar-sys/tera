@@ -1,0 +1,70 @@
+# psql pada tera_m06: RESTRICT, rotasi tanpa dan dengan transaksi, constraint unik parsial (2026-12-22T13:18Z)
+== 1. RESTRICT: hapus kegiatan yang masih punya sertifikat, tanpa transaksi
+SELECT k.nama, count(s.id) AS sertifikat FROM kegiatan k LEFT JOIN sertifikat s ON s."kegiatanId" = k.id WHERE k.nama = 'Pelatihan Next.js Dasar' GROUP BY k.nama;
+          nama           | sertifikat 
+-------------------------+------------
+ Pelatihan Next.js Dasar |          2
+(1 row)
+
+DELETE FROM kegiatan WHERE nama = 'Pelatihan Next.js Dasar';
+ERROR:  update or delete on table "kegiatan" violates RESTRICT setting of foreign key constraint "sertifikat_kegiatanId_fkey" on table "sertifikat"
+DETAIL:  Key (id)=(<id>) is referenced from table "sertifikat".
+SELECT count(*) AS kegiatan_masih_ada FROM kegiatan WHERE nama = 'Pelatihan Next.js Dasar';
+ kegiatan_masih_ada 
+--------------------
+                  1
+(1 row)
+
+== 2. Rotasi kunci Bunga TANPA transaksi: langkah 1 berhasil, langkah 2 gagal
+-- sebelum
+SELECT status, count(*) FROM kunci_tanda WHERE "pemilikId" = (SELECT id FROM "user" WHERE name = 'Bunga Lestari') GROUP BY status ORDER BY status;
+ status | count 
+--------+-------
+ AKTIF  |     1
+(1 row)
+
+UPDATE kunci_tanda SET status = 'NONAKTIF', "dinonaktifkanPada" = now() WHERE "pemilikId" = (SELECT id FROM "user" WHERE name = 'Bunga Lestari') AND status = 'AKTIF';
+UPDATE 1
+INSERT INTO kunci_tanda (id, "pemilikId", "kunciPublik") SELECT 'kt_demo_m06', id, 'x' FROM "user" WHERE name = 'Bunga Lestari';
+ERROR:  null value in column "kunciPrivatTerbungkus" of relation "kunci_tanda" violates not-null constraint
+DETAIL:  Failing row contains (kt_demo_m06, <id>, x, null, AKTIF, 2026-12-22 13:18:09.331, null, null, null, null).
+-- sesudah: langkah 1 tertinggal, Bunga tidak punya kunci AKTIF
+SELECT status, count(*) FROM kunci_tanda WHERE "pemilikId" = (SELECT id FROM "user" WHERE name = 'Bunga Lestari') GROUP BY status ORDER BY status;
+  status  | count 
+----------+-------
+ NONAKTIF |     1
+(1 row)
+
+-- (pemulihan manual untuk percobaan berikutnya)
+UPDATE kunci_tanda SET status = 'AKTIF', "dinonaktifkanPada" = NULL WHERE "pemilikId" = (SELECT id FROM "user" WHERE name = 'Bunga Lestari');
+UPDATE 1
+== 3. Rotasi kunci Bunga DENGAN transaksi: langkah 2 gagal, seluruhnya dibatalkan
+-- sebelum
+SELECT status, count(*) FROM kunci_tanda WHERE "pemilikId" = (SELECT id FROM "user" WHERE name = 'Bunga Lestari') GROUP BY status ORDER BY status;
+ status | count 
+--------+-------
+ AKTIF  |     1
+(1 row)
+
+BEGIN;
+BEGIN
+UPDATE kunci_tanda SET status = 'NONAKTIF', "dinonaktifkanPada" = now() WHERE "pemilikId" = (SELECT id FROM "user" WHERE name = 'Bunga Lestari') AND status = 'AKTIF';
+UPDATE 1
+INSERT INTO kunci_tanda (id, "pemilikId", "kunciPublik") SELECT 'kt_demo_m06', id, 'x' FROM "user" WHERE name = 'Bunga Lestari';
+ERROR:  null value in column "kunciPrivatTerbungkus" of relation "kunci_tanda" violates not-null constraint
+DETAIL:  Failing row contains (kt_demo_m06, <id>, x, null, AKTIF, 2026-12-22 13:18:09.335, null, null, null, null).
+SELECT 1;
+ROLLBACK;
+ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+-- sesudah: kunci lama tetap AKTIF
+SELECT status, count(*) FROM kunci_tanda WHERE "pemilikId" = (SELECT id FROM "user" WHERE name = 'Bunga Lestari') GROUP BY status ORDER BY status;
+ status | count 
+--------+-------
+ AKTIF  |     1
+(1 row)
+
+== 4. Constraint unik parsial: kunci AKTIF kedua untuk penerbit yang sama
+INSERT INTO kunci_tanda (id, "pemilikId", "kunciPublik", "kunciPrivatTerbungkus") SELECT 'kt_demo_m06', id, 'x', 'x' FROM "user" WHERE name = 'Bunga Lestari';
+ERROR:  duplicate key value violates unique constraint "kunci_tanda_satu_aktif_per_pemilik"
+DETAIL:  Key ("pemilikId")=(<id>) already exists.

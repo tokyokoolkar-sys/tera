@@ -1,0 +1,93 @@
+# Uji tests/integrasi/transaksi.test.ts SESUDAH perubahan (layanan memetakan P2002/P2003/P2025), basis data tera_test, 2026-12-22T13:16Z
+
+ RUN  v5.1.2 <repo>
+
+stdout | tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > DELETE kegiatan yang masih punya sertifikat ditolak basis data (P2003); kedua baris utuh
+prisma:error 
+Invalid `expect(db.kegiatan.delete()` invocation in
+<repo>/tests/integrasi/transaksi.test.ts:38:30
+
+  35 const k = await buatKegiatanUji(andi);
+  36 await terbitkanSertifikat(andi, k.id, CITRA, { beritahu: false });
+  37 
+→ 38 await expect(db.kegiatan.delete(
+Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`
+
+stdout | tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > sertifikat yang terbit setelah pemeriksaan jumlah: hapusKegiatan menjawab KONFLIK, bukan galat mentah
+prisma:error 
+Invalid `db.kegiatan.delete()` invocation in
+<repo>/src/lib/layanan/kegiatan.ts:109:23
+
+  106   );
+  107 }
+  108 try {
+→ 109   await db.kegiatan.delete(
+Foreign key constraint violated on the constraint: `sertifikat_kegiatanId_fkey`
+
+ ✓ |integrasi| tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > DELETE kegiatan yang masih punya sertifikat ditolak basis data (P2003); kedua baris utuh 220ms
+ ✓ |integrasi| tests/integrasi/transaksi.test.ts > ON DELETE RESTRICT > sertifikat yang terbit setelah pemeriksaan jumlah: hapusKegiatan menjawab KONFLIK, bukan galat mentah 87ms
+stdout | tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > kegiatan dihapus dari tab lain saat formulir ubah dikirim → TIDAK_DITEMUKAN
+prisma:error 
+Invalid `.update()` invocation in
+<repo>/src/lib/layanan/kegiatan.ts:85:6
+
+  82 // Sertifikat yang sudah terbit menyimpan nama dan tanggal kegiatan di dalam payload bertanda
+  83 // tangan; perubahan di sini hanya berlaku untuk sertifikat yang terbit setelahnya.
+  84 return db.kegiatan
+→ 85   .update(
+An operation failed because it depends on one or more records that were required but not found. No record was found for an update.
+
+stdout | tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > sertifikat dihapus dua kali bersamaan → yang kedua TIDAK_DITEMUKAN; begitu juga cabut setelah dihapus
+prisma:error 
+Invalid `db.sertifikat.delete()` invocation in
+<repo>/src/lib/layanan/sertifikat.ts:314:23
+
+  311  */
+  312 export async function hapusSertifikat(penerbit: Aktor, id: string): Promise<{ kegiatanId: string }> {
+  313   const lama = await sertifikatMilikPenerbit(penerbit.id, id);
+→ 314   await db.sertifikat.delete(
+An operation failed because it depends on one or more records that were required but not found. No record was found for a delete.
+
+ ✓ |integrasi| tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > kegiatan dihapus dari tab lain saat formulir ubah dikirim → TIDAK_DITEMUKAN 58ms
+stdout | tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > sertifikat dihapus dua kali bersamaan → yang kedua TIDAK_DITEMUKAN; begitu juga cabut setelah dihapus
+prisma:error 
+Invalid `.update()` invocation in
+<repo>/src/lib/layanan/sertifikat.ts:297:6
+
+  294   throw new GalatLayanan("KONFLIK", "Sertifikat ini sudah dicabut");
+  295 }
+  296 const dicabut = await db.sertifikat
+→ 297   .update(
+An operation failed because it depends on one or more records that were required but not found. No record was found for an update.
+
+ ✓ |integrasi| tests/integrasi/transaksi.test.ts > baris hilang di tengah jalan (P2025) > sertifikat dihapus dua kali bersamaan → yang kedua TIDAK_DITEMUKAN; begitu juga cabut setelah dihapus 142ms
+ ✓ |integrasi| tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > langkah kedua gagal → langkah pertama dibatalkan: kunci lama tetap AKTIF, tidak ada kunci baru 90ms
+stdout | tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > rotasi bersamaan: setiap penolakan berupa KONFLIK dan tetap tepat satu kunci AKTIF
+prisma:error 
+Invalid `tx.kunciTanda.create()` invocation in
+<repo>/src/lib/layanan/kunci.ts:26:24
+
+  23 async function buatKunciBaru(tx: Prisma.TransactionClient, pemilikId: string): Promise<KunciTanda> {
+  24   const kid = buatKid();
+  25   const { kunciPublik, kunciPrivat } = buatPasanganKunci();
+→ 26   return tx.kunciTanda.create(
+Unique constraint failed on the constraint: `kunci_tanda_satu_aktif_per_pemilik`
+
+stdout | tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > rotasi bersamaan: setiap penolakan berupa KONFLIK dan tetap tepat satu kunci AKTIF
+prisma:error 
+Invalid `tx.kunciTanda.create()` invocation in
+<repo>/src/lib/layanan/kunci.ts:26:24
+
+  23 async function buatKunciBaru(tx: Prisma.TransactionClient, pemilikId: string): Promise<KunciTanda> {
+  24   const kid = buatKid();
+  25   const { kunciPublik, kunciPrivat } = buatPasanganKunci();
+→ 26   return tx.kunciTanda.create(
+Unique constraint failed on the constraint: `kunci_tanda_satu_aktif_per_pemilik`
+
+ ✓ |integrasi| tests/integrasi/transaksi.test.ts > transaksi rotasi kunci > rotasi bersamaan: setiap penolakan berupa KONFLIK dan tetap tepat satu kunci AKTIF 120ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  20:16:58
+   Duration  6.21s (tests 74%, setup 9%, import 8%, transform 8%)
+

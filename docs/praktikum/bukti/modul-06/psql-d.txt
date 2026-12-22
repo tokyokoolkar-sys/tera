@@ -1,0 +1,86 @@
+# psql \d pada tera_m06 setelah migrasi dan seed
+
+tera_m06=# \d kegiatan
+                                  Table "public.kegiatan"
+     Column     |              Type              | Collation | Nullable |      Default      
+----------------+--------------------------------+-----------+----------+-------------------
+ id             | uuid                           |           | not null | 
+ nama           | character varying(120)         |           | not null | 
+ deskripsi      | character varying(1000)        |           |          | 
+ kategori       | "KategoriKegiatan"             |           | not null | 
+ lokasi         | character varying(120)         |           | not null | 
+ tanggalMulai   | date                           |           | not null | 
+ tanggalSelesai | date                           |           |          | 
+ penerbitId     | text                           |           | not null | 
+ dibuatPada     | timestamp(3) without time zone |           | not null | CURRENT_TIMESTAMP
+ diperbaruiPada | timestamp(3) without time zone |           | not null | 
+Indexes:
+    "kegiatan_pkey" PRIMARY KEY, btree (id)
+    "kegiatan_penerbitId_idx" btree ("penerbitId")
+Foreign-key constraints:
+    "kegiatan_penerbitId_fkey" FOREIGN KEY ("penerbitId") REFERENCES "user"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Referenced by:
+    TABLE "sertifikat" CONSTRAINT "sertifikat_kegiatanId_fkey" FOREIGN KEY ("kegiatanId") REFERENCES kegiatan(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+
+tera_m06=# \d sertifikat
+                                        Table "public.sertifikat"
+      Column      |              Type              | Collation | Nullable |           Default            
+------------------+--------------------------------+-----------+----------+------------------------------
+ id               | uuid                           |           | not null | 
+ kode             | character varying(24)          |           | not null | 
+ kegiatanId       | uuid                           |           | not null | 
+ namaPenerima     | character varying(100)         |           | not null | 
+ peran            | "PeranSertifikat"              |           | not null | 
+ emailTerenkripsi | text                           |           | not null | 
+ emailIndeks      | character(64)                  |           | not null | 
+ status           | "StatusSertifikat"             |           | not null | 'TERBIT'::"StatusSertifikat"
+ alasanCabut      | character varying(200)         |           |          | 
+ dicabutPada      | timestamp(3) without time zone |           |          | 
+ diterbitkanPada  | timestamp(3) without time zone |           | not null | 
+ payload          | text                           |           | not null | 
+ tandaTangan      | character varying(100)         |           | not null | 
+ sidikJari        | character(64)                  |           | not null | 
+ kunciId          | character varying(40)          |           | not null | 
+ dibuatPada       | timestamp(3) without time zone |           | not null | CURRENT_TIMESTAMP
+ diperbaruiPada   | timestamp(3) without time zone |           | not null | 
+ notifikasiGalat  | character varying(200)         |           |          | 
+ notifikasiPada   | timestamp(3) without time zone |           |          | 
+ notifikasiStatus | "StatusNotifikasi"             |           | not null | 'BELUM'::"StatusNotifikasi"
+ penerbitId       | text                           |           | not null | 
+Indexes:
+    "sertifikat_pkey" PRIMARY KEY, btree (id)
+    "sertifikat_emailIndeks_idx" btree ("emailIndeks")
+    "sertifikat_kegiatanId_idx" btree ("kegiatanId")
+    "sertifikat_kode_key" UNIQUE, btree (kode)
+    "sertifikat_kunciId_idx" btree ("kunciId")
+    "sertifikat_penerbitId_diterbitkanPada_idx" btree ("penerbitId", "diterbitkanPada" DESC)
+Foreign-key constraints:
+    "sertifikat_kegiatanId_fkey" FOREIGN KEY ("kegiatanId") REFERENCES kegiatan(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "sertifikat_kunciId_fkey" FOREIGN KEY ("kunciId") REFERENCES kunci_tanda(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "sertifikat_penerbitId_fkey" FOREIGN KEY ("penerbitId") REFERENCES "user"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+
+tera_m06=# \d kunci_tanda
+                                       Table "public.kunci_tanda"
+        Column         |              Type              | Collation | Nullable |        Default         
+-----------------------+--------------------------------+-----------+----------+------------------------
+ id                    | character varying(40)          |           | not null | 
+ pemilikId             | text                           |           | not null | 
+ kunciPublik           | character varying(64)          |           | not null | 
+ kunciPrivatTerbungkus | text                           |           | not null | 
+ status                | "StatusKunci"                  |           | not null | 'AKTIF'::"StatusKunci"
+ dibuatPada            | timestamp(3) without time zone |           | not null | CURRENT_TIMESTAMP
+ dinonaktifkanPada     | timestamp(3) without time zone |           |          | 
+ dicabutPada           | timestamp(3) without time zone |           |          | 
+ dicabutSejak          | timestamp(3) without time zone |           |          | 
+ alasanCabut           | character varying(200)         |           |          | 
+Indexes:
+    "kunci_tanda_pkey" PRIMARY KEY, btree (id)
+    "kunci_tanda_pemilikId_status_idx" btree ("pemilikId", status)
+    "kunci_tanda_satu_aktif_per_pemilik" UNIQUE, btree ("pemilikId") WHERE status = 'AKTIF'::"StatusKunci"
+Foreign-key constraints:
+    "kunci_tanda_pemilikId_fkey" FOREIGN KEY ("pemilikId") REFERENCES "user"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Referenced by:
+    TABLE "sertifikat" CONSTRAINT "sertifikat_kunciId_fkey" FOREIGN KEY ("kunciId") REFERENCES kunci_tanda(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
