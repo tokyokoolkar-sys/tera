@@ -10,10 +10,12 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 
 ### Ditambahkan
 - Cache registri kunci publik (Modul 9): `GET /api/v1/kunci` dibaca lewat `unstable_cache` (tag `registri-kunci`,
-  umur maksimum 300 detik, hash URL basis data di kunci cache) dan kini memuat `diambilPada`. Cache dibatalkan dengan
+  umur maksimum 300 detik, identitas proses di kunci cache) dan kini memuat `diambilPada`. Cache dibatalkan dengan
   `revalidateTag(tag, { expire: 0 })` sesudah rotasi dan pencabutan (Route Handler dan Server Action), serta sesudah
   penerbitan atau koreksi yang membuat kunci baru secara diam-diam. Uji integrasi memakai tiruan `next/cache` di
-  memori (`tests/stubs/next-cache.ts`).
+  memori (`tests/stubs/next-cache.ts`) yang meniru kunci cache dan catatan pembatalan Next.js 16.5.
+- OpenAPI: respons `GalatServer` (500, `#galat-server`) dicantumkan di setiap operasi yang melewati `rute()`; sebelumnya
+  500 hanya dijelaskan di `docs/api/masalah.md`.
 - Paginasi kursor pada `GET /api/v1/kegiatan`, `/api/v1/sertifikat`, dan `/api/v1/kegiatan/{id}/sertifikat` (Modul 8):
   `?batas=` 1–100 (bawaan 50) dan `?setelah=<id>`; body `{ data, berikutnya }` dan header `Link: <…>; rel="next"`
   (RFC 8288) yang mempertahankan `?cari`; kursor yang tidak termasuk daftar yang sama → 422. OpenAPI: parameter
@@ -94,6 +96,12 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   `mysql2` 3.25.0) → 0 temuan.
 
 ### Diperbaiki
+- Cache registri kunci (belum dirilis) diperbaiki sebelum rilis setelah diuji pada build produksi. (1) Kunci yang dibuat
+  diam-diam oleh penerbitan lewat dasbor tidak masuk registri hingga 300 detik: `unstable_cache` memakai teks fungsi
+  sebagai bagian kunci cache, dan hasil minify bundel Server Action berbeda dari bundel Route Handler, sehingga
+  pemeriksaan sesudah penerbitan membaca entri lain. Kini yang di-cache adalah fungsi hasil `bind`, yang teksnya sama
+  di semua bundel. (2) Kunci yang dicabut tepat sebelum server dimulai ulang tampil AKTIF lagi: entri cache bertahan di
+  `.next/cache`, sedangkan catatan pembatalan tag hanya di memori. Kunci cache kini memuat identitas proses.
 - Jawaban layanan eksternal divalidasi sebelum dipakai (Modul 9). Pwned Passwords: jawaban 200 yang bukan daftar
   `SUFIKS:JUMLAH` (halaman pemeliharaan, JSON, body kosong) sebelumnya dibaca sebagai "aman"; kini `tidak-tersedia`
   dengan `alasan` (`format`, `batas-waktu`, `jaringan`, `http-NNN`) yang ikut dicatat di log. Mailtrap: HTTP 200 dengan

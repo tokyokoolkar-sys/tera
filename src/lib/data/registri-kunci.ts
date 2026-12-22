@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { kunciPublikDto } from "@/lib/api/dto";
 import { daftarKunciPublik } from "@/lib/layanan/kunci";
@@ -14,24 +14,35 @@ import { daftarKunciPublik } from "@/lib/layanan/kunci";
 
 export const TAG_REGISTRI_KUNCI = "registri-kunci";
 
-// Batas umur bila kunci berubah di luar aplikasi (seed, psql) tanpa membatalkan tag.
+// Batas umur bila kunci berubah di luar aplikasi (seed, psql) tanpa membatalkan tag. Sesudah batas ini Next.js masih
+// menyajikan nilai lama sekali sambil memperbarui di latar (stale-while-revalidate).
 const UMUR_MAKS_DETIK = 300;
 
-// Cache data Next.js tersimpan di disk (.next/cache) dan bertahan saat server dimulai ulang. Hash URL basis data ikut
-// menjadi kunci cache agar server yang diarahkan ke basis data lain tidak menyajikan registri basis data sebelumnya.
-function identitasBasisData(): string {
-  return createHash("sha256")
-    .update(process.env.DATABASE_URL ?? "")
-    .digest("hex")
-    .slice(0, 16);
+// Entri cache tersimpan di .next/cache dan bertahan saat server dimulai ulang, tetapi catatan pembatalan tag hanya ada
+// di memori proses (node_modules/next/dist/server/lib/incremental-cache/tags-manifest.external.js). Tanpa identitas
+// proses di kunci cache, kunci yang dicabut tepat sebelum restart tampil AKTIF lagi sesudahnya (modul-09.md §2).
+// Disimpan di globalThis agar semua bundel dalam satu proses memakai identitas yang sama.
+const IDENTITAS_PROSES = Symbol.for("tera.identitasProses");
+
+function identitasProses(): string {
+  const global = globalThis as Record<symbol, string | undefined>;
+  return (global[IDENTITAS_PROSES] ??= randomUUID());
 }
 
+async function muatRegistri() {
+  return { diambilPada: new Date().toISOString(), keys: (await daftarKunciPublik()).map(kunciPublikDto) };
+}
+
+// unstable_cache memakai teks fungsi (toString) sebagai bagian kunci cache. Hasil minify fungsi yang sama berbeda
+// antara bundel Route Handler dan bundel Server Action, sehingga keduanya membaca entri yang berbeda. Teks fungsi hasil
+// bind selalu "function () { [native code] }", jadi kunci cache hanya ditentukan keyParts di bawah.
+const muatRegistriTanpaTeks = muatRegistri.bind(null);
+
 function ambilRegistri() {
-  return unstable_cache(
-    async () => ({ diambilPada: new Date().toISOString(), keys: (await daftarKunciPublik()).map(kunciPublikDto) }),
-    ["registri-kunci-publik", identitasBasisData()],
-    { tags: [TAG_REGISTRI_KUNCI], revalidate: UMUR_MAKS_DETIK },
-  )();
+  return unstable_cache(muatRegistriTanpaTeks, ["registri-kunci-publik", identitasProses()], {
+    tags: [TAG_REGISTRI_KUNCI],
+    revalidate: UMUR_MAKS_DETIK,
+  })();
 }
 
 /** Registri beserta waktu ia dibaca dari basis data (`diambilPada`), dari cache bila masih berlaku. */
@@ -50,7 +61,7 @@ export function batalkanRegistriKunci() {
 /**
  * Penerbitan dan koreksi membuat kunci baru secara diam-diam bila penerbit belum punya kunci aktif (pertama kali, atau
  * sesudah kuncinya dicabut). Bila kunci penanda belum ada di registri yang tersimpan, registri dibatalkan; bila sudah
- * ada, cache tetap dipakai.
+ * ada, cache tetap dipakai. Ini juga menutup kunci yang dibuat oleh penerbitan yang kemudian gagal.
  */
 export async function pastikanKunciTerdaftar(kid: string) {
   const { keys } = await ambilRegistri();

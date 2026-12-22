@@ -17,7 +17,7 @@ import * as verifikasiKode from "@/app/api/v1/verifikasi/[kode]/route";
 import * as verifikasi from "@/app/api/v1/verifikasi/route";
 import * as health from "@/app/api/health/route";
 import { db } from "@/lib/db";
-import { pembatalanTercatat } from "../stubs/next-cache";
+import { lupakanPembatalanTag, pembatalanTercatat, teksFungsiDicache } from "../stubs/next-cache";
 import { ASAL, masukSebagai, panggil } from "./http";
 import { gagalkanKirimanBerikut, kotakSurel } from "./surel-palsu";
 
@@ -372,6 +372,28 @@ describe("A. Cache registri kunci publik (unstable_cache, tag registri-kunci)", 
     await terbitkan(andi.cookie, andi.kegiatanId, { ...CITRA, namaPenerima: "Dedi Kurniawan", emailPenerima: "dedi@tera.test" });
     expect(pembatalanTercatat).toHaveLength(jumlahPembatalan);
     expect(await ambilRegistri()).toEqual(sebelum);
+  });
+
+  it("fungsi yang di-cache berteks sama di setiap bundel → Route Handler dan Server Action membaca entri yang sama", async () => {
+    // Next.js memakai fn.toString() sebagai bagian kunci cache. Pada build produksi, hasil minify fungsi yang sama
+    // berbeda antara bundel Route Handler dan bundel Server Action (diamati: `.map(f.t)` dan `.map(f.f)`), sehingga
+    // pemeriksaan sesudah penerbitan lewat dasbor membaca entri lain dari GET /api/v1/kunci.
+    await ambilRegistri();
+    expect([...teksFungsiDicache]).toEqual(["function () { [native code] }"]);
+  });
+
+  it("restart server sesudah kunci dicabut → registri tidak memakai entri dari proses sebelumnya", async () => {
+    const andi = await penerbitDenganKegiatan();
+    const s = await terbitkan(andi.cookie, andi.kegiatanId);
+    const kid = s.isi.kid as string;
+    expect((await ambilRegistri()).keys[0]).toMatchObject({ kid, status: "AKTIF" });
+    const opsiCabut = { jalur: `/api/v1/kunci/${kid}/cabut`, metode: "POST", cookie: andi.cookie, params: { kid } };
+    await panggil(cabutKunci.POST, { ...opsiCabut, body: { alasan: "Laptop hilang" } });
+    // Restart tanpa GET di antaranya: entri di .next/cache tetap ada, catatan pembatalan tag (memori) hilang, dan
+    // proses baru punya identitas baru.
+    lupakanPembatalanTag();
+    delete (globalThis as Record<symbol, unknown>)[Symbol.for("tera.identitasProses")];
+    expect((await ambilRegistri()).keys[0]).toMatchObject({ kid, status: "DICABUT" });
   });
 });
 

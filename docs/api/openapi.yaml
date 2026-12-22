@@ -91,6 +91,7 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: "#/components/schemas/Masalah" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/kegiatan:
     get:
@@ -112,6 +113,7 @@ paths:
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "403": { $ref: "#/components/responses/Dilarang" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
     post:
       tags: [Kegiatan]
       operationId: buatKegiatan
@@ -143,6 +145,7 @@ paths:
         "413": { $ref: "#/components/responses/TerlaluBesar" }
         "415": { $ref: "#/components/responses/MediaTidakDidukung" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/kegiatan/{id}:
     parameters:
@@ -161,6 +164,7 @@ paths:
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "403": { $ref: "#/components/responses/Dilarang" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "500": { $ref: "#/components/responses/GalatServer" }
     patch:
       tags: [Kegiatan]
       operationId: ubahKegiatan
@@ -188,6 +192,7 @@ paths:
         "413": { $ref: "#/components/responses/TerlaluBesar" }
         "415": { $ref: "#/components/responses/MediaTidakDidukung" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
     delete:
       tags: [Kegiatan]
       operationId: hapusKegiatan
@@ -199,6 +204,7 @@ paths:
         "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
         "409": { $ref: "#/components/responses/Konflik" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/kegiatan/{id}/sertifikat:
     parameters:
@@ -223,6 +229,7 @@ paths:
         "403": { $ref: "#/components/responses/Dilarang" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
     post:
       tags: [Sertifikat]
       operationId: terbitkanSertifikat
@@ -257,6 +264,7 @@ paths:
         "413": { $ref: "#/components/responses/TerlaluBesar" }
         "415": { $ref: "#/components/responses/MediaTidakDidukung" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/sertifikat:
     get:
@@ -291,6 +299,7 @@ paths:
                   - $ref: "#/components/schemas/DaftarSertifikat"
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/sertifikat/{id}:
     parameters:
@@ -308,6 +317,7 @@ paths:
               schema: { $ref: "#/components/schemas/SertifikatDetail" }
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "500": { $ref: "#/components/responses/GalatServer" }
     patch:
       tags: [Sertifikat]
       operationId: koreksiSertifikat
@@ -336,6 +346,7 @@ paths:
         "413": { $ref: "#/components/responses/TerlaluBesar" }
         "415": { $ref: "#/components/responses/MediaTidakDidukung" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
     delete:
       tags: [Sertifikat]
       operationId: hapusSertifikat
@@ -347,6 +358,7 @@ paths:
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/sertifikat/{id}/cabut:
     parameters:
@@ -376,6 +388,7 @@ paths:
         "413": { $ref: "#/components/responses/TerlaluBesar" }
         "415": { $ref: "#/components/responses/MediaTidakDidukung" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/sertifikat/{id}/notifikasi:
     parameters:
@@ -396,6 +409,7 @@ paths:
         "404": { $ref: "#/components/responses/TidakDitemukan" }
         "409": { $ref: "#/components/responses/Konflik" }
         "502": { $ref: "#/components/responses/LayananEksternal" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/sertifikat/{id}/berkas:
     parameters:
@@ -418,6 +432,7 @@ paths:
               schema: { $ref: "#/components/schemas/BerkasTera" }
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/verifikasi/{kode}:
     get:
@@ -442,6 +457,7 @@ paths:
               schema: { $ref: "#/components/schemas/HasilVerifikasi" }
         "400": { $ref: "#/components/responses/PermintaanTidakSah" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/verifikasi:
     post:
@@ -465,6 +481,7 @@ paths:
         "404": { $ref: "#/components/responses/TidakDitemukan" }
         "413": { $ref: "#/components/responses/TerlaluBesar" }
         "415": { $ref: "#/components/responses/MediaTidakDidukung" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/kunci:
     get:
@@ -478,9 +495,10 @@ paths:
 
         Server menyimpan registri di cache data (tag `registri-kunci`, umur maksimum 300 detik). Cache dibatalkan
         dengan profil `{ expire: 0 }` setiap kali kunci dibuat, dirotasi, atau dicabut lewat aplikasi, jadi
-        perubahan kunci terlihat pada permintaan berikutnya. Perubahan di luar aplikasi (seed, akses basis data
-        langsung) terlihat paling lambat 300 detik kemudian. Header `Cache-Control` mengizinkan klien dan perantara
-        menyimpan jawaban selama 60 detik.
+        perubahan kunci terlihat pada permintaan berikutnya, juga sesudah server dimulai ulang. Perubahan di luar
+        aplikasi (seed, akses basis data langsung) tidak membatalkan cache: sesudah 300 detik permintaan pertama masih
+        menerima registri lama sekali sementara cache diperbarui, dan permintaan sesudahnya menerima data baru.
+        Header `Cache-Control` mengizinkan klien dan perantara menyimpan jawaban selama 60 detik.
       responses:
         "200":
           description: Semua kunci publik, termasuk yang nonaktif dan dicabut.
@@ -500,6 +518,7 @@ paths:
                     type: string
                     format: date-time
                     description: Waktu registri dibaca dari basis data. Sama pada setiap jawaban yang berasal dari cache.
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/kunci/rotasi:
     post:
@@ -519,6 +538,7 @@ paths:
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "403": { $ref: "#/components/responses/DilarangAtauAsalDitolak" }
         "409": { $ref: "#/components/responses/Konflik" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
   /api/v1/kunci/{kid}/cabut:
     parameters:
@@ -556,6 +576,7 @@ paths:
         "413": { $ref: "#/components/responses/TerlaluBesar" }
         "415": { $ref: "#/components/responses/MediaTidakDidukung" }
         "422": { $ref: "#/components/responses/Validasi" }
+        "500": { $ref: "#/components/responses/GalatServer" }
 
 components:
   securitySchemes:
@@ -675,6 +696,16 @@ components:
             errors:
               - { field: tanggalMulai, pesan: Tanggal mulai wajib diisi }
               - { field: penerbitId, pesan: Field ini tidak dikenal dan tidak boleh dikirim }
+    GalatServer:
+      description: Kesalahan tak terduga, mis. basis data tidak dapat dihubungi. Rincian hanya dicatat di log server.
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Masalah" }
+          example:
+            type: https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#galat-server
+            title: Galat server
+            status: 500
+            detail: Terjadi galat di server. Coba lagi beberapa saat lagi.
     LayananEksternal:
       description: Layanan email gagal atau tidak dapat dihubungi.
       content:
