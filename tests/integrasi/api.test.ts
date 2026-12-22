@@ -2,7 +2,7 @@
 // Nama uji ditulis "skenario → hasil yang diharapkan"; hasil aktual dan status dicatat oleh
 // reporter Vitest (lihat docs/evaluasi/laporan-uji.md).
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as kegiatanId from "@/app/api/v1/kegiatan/[id]/route";
 import * as sertifikatKegiatan from "@/app/api/v1/kegiatan/[id]/sertifikat/route";
 import * as kegiatan from "@/app/api/v1/kegiatan/route";
@@ -262,6 +262,36 @@ describe("A. Verifikasi publik dan registri kunci", () => {
     const r = await health.GET();
     expect(r.status).toBe(200);
     expect(await r.json()).toEqual({ status: "ok", basisData: "ok" });
+    expect(r.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("GET /api/health → 503 dalam 2 detik bila basis data tidak menjawab sama sekali", async () => {
+    // Host basis data hilang dari jaringan: kueri tidak pernah selesai maupun gagal (teramati di job container CI,
+    // probe HEALTHCHECK habis waktu). Pemeriksaan kesehatan harus tetap menjawab 503, bukan menggantung.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const kueri = vi.spyOn(db, "$queryRaw").mockImplementationOnce((() => new Promise(() => {})) as never);
+    try {
+      const jawaban = health.GET();
+      await vi.advanceTimersByTimeAsync(2000);
+      const r = await jawaban;
+      expect(r.status).toBe(503);
+      expect(await r.json()).toEqual({ status: "galat", basisData: "tidak-terjangkau" });
+      expect(r.headers.get("cache-control")).toBe("no-store");
+    } finally {
+      kueri.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
+  it("GET /api/health → 503 bila kueri basis data gagal", async () => {
+    const kueri = vi.spyOn(db, "$queryRaw").mockRejectedValueOnce(new Error("koneksi ditolak"));
+    try {
+      const r = await health.GET();
+      expect(r.status).toBe(503);
+      expect(await r.json()).toEqual({ status: "galat", basisData: "tidak-terjangkau" });
+    } finally {
+      kueri.mockRestore();
+    }
   });
 });
 

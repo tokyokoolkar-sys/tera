@@ -1,0 +1,6 @@
+# Sebelum perbaikan (route.ts di 8252ab8): npx vitest run --project integrasi tests/integrasi/api.test.ts -t health
+     × GET /api/health → 503 dalam 2 detik bila basis data tidak menjawab sama sekali 20028ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > GET /api/health → 503 dalam 2 detik bila basis data tidak menjawab sama sekali
+TestTimeoutError: Test timed out in 20000ms.
+      Tests  1 failed | 2 passed | 25 skipped (28)

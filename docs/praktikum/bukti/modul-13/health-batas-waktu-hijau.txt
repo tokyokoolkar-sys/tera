@@ -1,0 +1,2 @@
+# Sesudah perbaikan (batas tunggu 2 detik di route.ts): perintah yang sama
+      Tests  3 passed | 25 skipped (28)
