@@ -140,6 +140,8 @@ test.describe("akses tidak sah (halaman)", () => {
       const respons = await page.goto(`/dasbor/kegiatan/${lomba.id}`);
       expect(respons?.status()).toBe(404);
       await expect(page.getByText("Lomba CTF Kampus")).toHaveCount(0);
+      // not-found.tsx: pesan yang sama untuk "tidak ada" dan "bukan milik Anda".
+      await expect(page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan." })).toBeVisible();
     });
   });
 });

@@ -20,3 +20,24 @@ test("sertifikat yang dicabut penerbit → asli tetapi dicabut", async ({ page, 
   await page.goto(`/verifikasi/${dicabut!.kode}`);
   await expect(page.getByRole("heading", { level: 1, name: "Sertifikat ini asli, tetapi sudah dicabut oleh penerbitnya." })).toBeVisible();
 });
+
+test("hasil verifikasi dialirkan: kerangka loading.tsx terkirim lebih dulu, lalu diganti hasil", async ({ page, request }) => {
+  const respons = await request.get("/verifikasi/TERA-AAAA-BBBB-CCCC-DDDD");
+  expect(respons.status()).toBe(200);
+  const html = await respons.text();
+  const kerangka = html.indexOf("Memeriksa tanda tangan dan status sertifikat");
+  const hasil = html.indexOf("Kode ini tidak terdaftar di Tera.");
+  expect(kerangka, "kerangka loading.tsx ada di HTML").toBeGreaterThan(-1);
+  expect(hasil, "hasil menyusul di aliran yang sama, setelah kerangka").toBeGreaterThan(kerangka);
+
+  await page.goto("/verifikasi/TERA-AAAA-BBBB-CCCC-DDDD");
+  await expect(page.getByRole("heading", { level: 1, name: "Kode ini tidak terdaftar di Tera." })).toBeVisible();
+  await expect(page.getByText("Memeriksa tanda tangan dan status sertifikat")).toHaveCount(0);
+});
+
+test("URL yang tidak cocok dengan rute mana pun → 404 dengan halaman Tera", async ({ page }) => {
+  const respons = await page.goto("/tidak-ada");
+  expect(respons?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1, name: "Halaman tidak ditemukan." })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Periksa sertifikat" })).toHaveAttribute("href", "/verifikasi");
+});
