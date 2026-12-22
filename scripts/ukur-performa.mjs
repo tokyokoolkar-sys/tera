@@ -155,7 +155,17 @@ async function main() {
           writeFileSync(berkasHeader, JSON.stringify({ Cookie: cookies.get(h.akun) }));
           argumen.push(`--extra-headers=${berkasHeader}`);
         }
-        execFileSync("npx", argumen, { stdio: "inherit", shell: process.platform === "win32" });
+        // Satu kali coba ulang: di Windows, Lighthouse sesekali keluar dengan galat peluncur Chrome sebelum menulis
+        // laporan. Percobaan yang gagal dicatat ke stderr, bukan disembunyikan.
+        for (let percobaan = 1; ; percobaan++) {
+          try {
+            execFileSync("npx", argumen, { stdio: "inherit", shell: process.platform === "win32" });
+            break;
+          } catch (galat) {
+            console.error(`${h.nama} #${i}: Lighthouse gagal (percobaan ${percobaan}, status ${galat.status})`);
+            if (percobaan >= 2) throw galat;
+          }
+        }
         const lhr = JSON.parse(readFileSync(target, "utf8"));
         // Cookie sesi tidak boleh tersimpan di laporan: hapus header tambahan dari konfigurasi yang dicatat.
         delete lhr.configSettings.extraHeaders;
