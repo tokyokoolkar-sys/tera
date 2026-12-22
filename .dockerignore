@@ -23,6 +23,11 @@ playwright-report
 test-results
 coverage
 scripts
+# Konfigurasi alat uji/lint: next build memeriksa tipe semua berkas .ts, dan playwright.config.ts
+# mengimpor dari tests/ yang tidak ikut disalin.
+playwright.config.ts
+vitest.config.mts
+eslint.config.mjs
 *.md
 Dockerfile
 docker-compose.yml
