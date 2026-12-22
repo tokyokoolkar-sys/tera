@@ -1,0 +1,12 @@
+$ npx vitest run   # main
+npm notice run tera@0.3.0 npx
+npm notice run vitest run
+
+ RUN  v5.1.2 <repo>
+
+
+ Test Files  14 passed (14)
+      Tests  183 passed (183)
+   Start at  16:07:53
+   Duration  24.23s (tests 86%, import 11%, setup 2%, transform 1%)
+

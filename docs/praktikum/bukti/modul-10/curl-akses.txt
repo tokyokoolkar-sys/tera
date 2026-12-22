@@ -1,0 +1,68 @@
+# Uji akses dengan curl terhadap build produksi main (next start), 22 Des 2026. Cookie disimpan di berkas jar; nilainya tidak dicetak.
+
+$ curl -i $U/api/v1/kegiatan   # tanpa sesi
+HTTP/1.1 401 Unauthorized
+content-type: application/problem+json
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-terautentikasi","title":"Perlu masuk","status":401,"detail":"Masuk terlebih dahulu untuk mengakses sumber daya ini."}
+
+$ curl -i -X POST $U/api/v1/kegiatan -b citra.txt -H "$O" -H "$J" -d {...}   # PENERIMA membuat kegiatan
+HTTP/1.1 403 Forbidden
+content-type: application/problem+json
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#dilarang","title":"Tidak berwenang","status":403,"detail":"Hanya akun penerbit yang dapat melakukan tindakan ini."}
+
+$ curl -i $U/api/v1/kegiatan -b andi.txt   # PENERBIT membaca kegiatannya
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+{"data":[{"id":"…","nama":"Lomba CTF Kampus","deskripsi":null,"kategori":"LOMBA","lokasi":"Laboratorium Komputer 3","tanggalMulai":"2026-11-21","tanggalSelesai":"2026-11-22","jumlahSertifikat":2,"dibuatPada":"2026-12-17T20:44:18.453Z","diperbaruiPada":"2026-
+
+$ curl -i $U/api/v1/kegiatan/01a285bf-a295-7528-a5e6-946f9c9fed91 -b bunga.txt   # PENERBIT lain membaca kegiatan milik Andi
+HTTP/1.1 404 Not Found
+content-type: application/problem+json
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-ditemukan","title":"Tidak ditemukan","status":404,"detail":"Kegiatan tidak ditemukan","instance":"/api/v1/kegiatan/01a285bf-a295-7528-a5e6-946f9c9fed91"}
+
+$ curl -i $U/api/v1/kegiatan -H "Cookie: better-auth.session_token=palsu.tandatanganpalsu"   # cookie palsu ke API
+HTTP/1.1 401 Unauthorized
+content-type: application/problem+json
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-terautentikasi","title":"Perlu masuk","status":401,"detail":"Masuk terlebih dahulu untuk mengakses sumber daya ini."}
+
+$ curl -i $U/dasbor   # halaman tanpa cookie: dialihkan proxy.ts
+HTTP/1.1 307 Temporary Redirect
+location: /masuk?kembali=%2Fdasbor
+
+$ curl -i $U/dasbor -H "Cookie: better-auth.session_token=palsu.tandatanganpalsu"   # cookie palsu lolos proxy.ts, ditolak wajibMasuk()
+HTTP/1.1 307 Temporary Redirect
+location: /masuk?kembali=%2Fdasbor
+Content-Type: text/html; charset=utf-8
+
+$ curl -i -X POST $U/api/auth/sign-out -b citra.txt -H "$O"   # keluar
+HTTP/1.1 200 OK
+content-type: application/json
+{"success":true}
+
+$ curl -i $U/api/v1/sertifikat -b citra.txt   # cookie lama setelah keluar
+HTTP/1.1 401 Unauthorized
+content-type: application/problem+json
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#tidak-terautentikasi","title":"Perlu masuk","status":401,"detail":"Masuk terlebih dahulu untuk mengakses sumber daya ini."}
+
+# Perbandingan header lengkap kedua pengalihan /dasbor (tanpa baris CSP):
+# - tanpa cookie: dijawab proxy.ts, tanpa header render App Router
+HTTP/1.1 307 Temporary Redirect
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+location: /masuk?kembali=%2Fdasbor
+# - cookie palsu: lolos proxy.ts, halaman dirender lalu wajibMasuk() mengalihkan (Vary rsc, Content-Type text/html, Cache-Control no-store)
+HTTP/1.1 307 Temporary Redirect
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+Cross-Origin-Opener-Policy: same-origin
+Strict-Transport-Security: max-age=63072000; includeSubDomains
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+location: /masuk?kembali=%2Fdasbor
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Type: text/html; charset=utf-8

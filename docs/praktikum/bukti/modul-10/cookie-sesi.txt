@@ -1,0 +1,3 @@
+$ curl -i -X POST $U/api/auth/sign-in/email -H "Content-Type: application/json" -H "Origin: $U" -d @masuk-andi.json -c andi.txt
+HTTP/1.1 200 OK
+set-cookie: better-auth.session_token=<disamarkan>; Max-Age=604800; Path=/; HttpOnly; SameSite=Lax

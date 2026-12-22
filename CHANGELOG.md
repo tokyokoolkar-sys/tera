@@ -19,6 +19,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   saringan akses; lebih dari 100 karakter → 422.
 - `docs/praktikum/modul-11.md` dan `docs/praktikum/bukti/modul-11/`: Dokumen Teknis Modul 11 (laboratorium keamanan)
   dengan bukti sebelum/sesudah untuk IDOR, SQL injection, XSS, header, `npm audit`, batas masuk, dan log.
+- `docs/praktikum/modul-10.md` dan `docs/praktikum/bukti/modul-10/`: Dokumen Teknis Modul 10 (autentikasi dan
+  otorisasi): uji curl 401/403/404, cookie palsu terhadap `proxy.ts`, injeksi role, dan uji regresi.
 - `scripts/cek-header.mjs`, `tests/integrasi/kegiatan-idor.test.ts`, `tests/integrasi/sertifikat-cari.test.ts`.
 - `scripts/tangkap-layar.mjs`: tangkapan layar bukti lewat Chrome DevTools Protocol, tanpa dependensi tambahan.
 

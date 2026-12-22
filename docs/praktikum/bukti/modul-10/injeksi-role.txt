@@ -1,0 +1,23 @@
+# Injeksi role saat pendaftaran (build produksi main, 22 Des 2026). Kata sandi acak dibuat di berkas, tidak dicetak.
+
+$ curl -i -X POST $U/api/auth/sign-up/email -H "$O" -H "$J" -d @daftar-admin.json -c uji-admin.txt   # body: name, email uji.admin@tera.test, password, role: "ADMIN"
+HTTP/1.1 200 OK
+{"token":"<disamarkan>","user":{"name":"Uji Peran Admin","email":"uji.admin@tera.test","emailVerified":false,"image":null,"createdAt":"2026-12-22T09:06:33.750Z","updatedAt":"2026-12-22T09:06:33.750Z","role":"PENERIMA","id":"…"}}
+$ curl -i -X POST $U/api/v1/kegiatan -b uji-admin.txt ...   # mencoba aksi PENERBIT dengan akun baru
+HTTP/1.1 403 Forbidden
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#dilarang","title":"Tidak berwenang","status":403,"detail":"Hanya akun penerbit yang dapat melakukan tindakan ini."}
+
+$ curl -i -X POST $U/api/auth/sign-up/email -H "$O" -H "$J" -d @daftar-penerbit.json -c uji-penerbit.txt   # body: name, email uji.penerbit@tera.test, password, role: "PENERBIT"
+HTTP/1.1 200 OK
+{"token":"<disamarkan>","user":{"name":"Uji Peran Penerbit","email":"uji.penerbit@tera.test","emailVerified":false,"image":null,"createdAt":"2026-12-22T09:06:34.068Z","updatedAt":"2026-12-22T09:06:34.068Z","role":"PENERIMA","id":"…"}}
+$ curl -i -X POST $U/api/v1/kegiatan -b uji-penerbit.txt ...   # mencoba aksi PENERBIT dengan akun baru
+HTTP/1.1 403 Forbidden
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#dilarang","title":"Tidak berwenang","status":403,"detail":"Hanya akun penerbit yang dapat melakukan tindakan ini."}
+
+$ psql -d tera -c "SELECT email, role FROM \"user\" WHERE email LIKE 'uji.%@tera.test'"
+         email          |   role   
+------------------------+----------
+ uji.admin@tera.test    | PENERIMA
+ uji.penerbit@tera.test | PENERIMA
+(2 rows)
+
