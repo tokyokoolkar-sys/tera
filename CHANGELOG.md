@@ -31,6 +31,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   otorisasi): uji curl 401/403/404, cookie palsu terhadap `proxy.ts`, injeksi role, dan uji regresi.
 - `scripts/cek-header.mjs`, `tests/integrasi/kegiatan-idor.test.ts`, `tests/integrasi/sertifikat-cari.test.ts`.
 - `scripts/tangkap-layar.mjs`: tangkapan layar bukti lewat Chrome DevTools Protocol, tanpa dependensi tambahan.
+- `Dockerfile` multi-stage (deps → migrasi → build → runner; image aplikasi hanya keluaran standalone, pengguna `node`,
+  `HEALTHCHECK` ke `/api/health`) dan `.dockerignore` yang menyingkirkan `.env*`, kunci, dan berkas uji.
+- `docker-compose.yml` profil `penuh`: layanan `migrate` (`prisma migrate deploy`, sekali jalan) dan `app`;
+  `docker compose up` biasa tetap hanya basis data.
+- `.github/workflows/ci.yml`: lint, tipe, uji unit, migrasi + uji integrasi, build, E2E, lalu job container (build image,
+  compose, uji asap header/401/sesi, health 200 dan 503). Rahasia uji dibangkitkan per run; tanpa GitHub Secrets.
+- `docs/praktikum/modul-13.md` dan `docs/praktikum/bukti/modul-13/`: Dokumen Teknis Modul 13 dengan run CI hijau dan
+  merah, `docker compose ps -a`, dan health 200/503.
+- `TERA_PORT_E2E` opsional untuk menjalankan E2E bila port 3100 terpakai.
 
 ### Keamanan
 - CSP menambah `script-src-attr 'none'`: atribut penangan kejadian (`onerror=`) tidak dijalankan.

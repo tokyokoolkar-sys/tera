@@ -1,0 +1,13 @@
+# Riwayat run workflow CI selama Modul 13 (gh run list --workflow ci.yml), 22 Des 2026.
+# Run "cancelled" dihentikan oleh concurrency (cancel-in-progress) karena commit yang lebih baru di-push ke ref yang sama.
+
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51030982409	main	aab36ba	failure	Modul 13: Dockerfile multi-stage, layanan compose migrate/app, dan CI
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51031084080	lab/ci-merah	fb4f848	failure	Lab CI Modul 13: sengaja memasukkan galat tipe untuk run merah
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51031426340	lab/ci-merah	9f1a748	failure	Lab CI Modul 13: perbaiki galat tipe yang disengaja (revert fb4f848)
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51031857180	main	f957e1e	success	Konteks Docker tanpa konfigurasi alat uji
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51032919632	lab/ci-merah	3c2d711	success	Merge branch 'main' into lab/ci-merah
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51033398339	main	d9ba705	cancelled	Standalone hanya untuk image Docker; pemicu CI dipersempit
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51033592489	main	fe4fce6	cancelled	CI: basis data uji tanpa kata sandi di repositori (trust, container s…
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51033919902	main	d87ff73	cancelled	CI: uji asap image (header keamanan, 401 tanpa sesi, pengalihan /dasbor)
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51033983525	main	7cade14	success	CI: catat ukuran image app dan migrate
+https://github.com/tokyokoolkar-sys/tera/actions/runs/51035726284	main	5facc46	success	CI: uji asap autentikasi di image (cookie sesi dengan rahasia runtime…

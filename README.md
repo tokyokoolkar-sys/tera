@@ -156,12 +156,23 @@ dari keluaran `npm run kunci:baru`.
 Akun seed (semua sintetis, domain `tera.test`): `andi.penerbit@tera.test` dan `bunga.penerbit@tera.test`
 (penerbit), `citra@tera.test` dan `dedi@tera.test` (penerima). Kata sandinya adalah nilai `SEED_PASSWORD`.
 
+Menjalankan image produksi (Dockerfile multi-stage, keluaran standalone) bersama basis datanya:
+
+```bash
+docker compose --profile penuh up -d --build   # db → migrate (prisma migrate deploy) → app di http://localhost:3000
+curl http://localhost:3000/api/health          # 200 {"status":"ok","basisData":"ok"}; 503 bila basis data mati
+```
+
+Nilainya dibaca dari `.env` yang sama. Hentikan `npm run dev` lebih dulu karena portnya sama. Rincian dan bukti:
+[`docs/praktikum/modul-13.md`](docs/praktikum/modul-13.md).
+
 ## Pengujian
 
 ```bash
 npm run test:unit       # tanpa basis data: kriptografi, validasi, verifikasi, layanan eksternal (fetch tiruan), keterlacakan OpenAPI
 npm run test:integrasi  # basis data tera_test: API, keamanan akses, autentikasi, siklus kunci, email
 npm test                # keduanya
+npm run build && npm run e2e   # Playwright: next start di port 3100 dengan basis data tera_test, Google Chrome terpasang
 npm run test:laporan    # keduanya + menulis docs/evaluasi/laporan-uji.md (skenario, harapan, aktual, status)
 npm run typecheck && npm run lint
 uvx --from openapi-spec-validator openapi-spec-validator docs/api/openapi.yaml   # validasi OpenAPI 3.1 (opsional)
@@ -169,7 +180,9 @@ node scripts/ukur-tanda.mjs                                                     
 ```
 
 Uji integrasi menolak berjalan bila nama basis data tidak berakhiran `_test`, karena setiap uji mengosongkan
-tabel. Layanan email dan Pwned Passwords diganti tiruan dalam uji.
+tabel. Layanan email dan Pwned Passwords diganti tiruan dalam uji. Setiap push ke `main` dan setiap pull request
+menjalankan semua pemeriksaan di atas, ditambah build image dan uji asapnya, lewat
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Struktur
 

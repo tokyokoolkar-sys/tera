@@ -1,0 +1,38 @@
+# Run CI merah yang disengaja: https://github.com/tokyokoolkar-sys/tera/actions/runs/51031084080
+# Branch lab/ci-merah, commit fb4f848 (galat tipe sengaja di src/lib/domain.ts). Diambil dengan gh run view --log-failed.
+
+Job "Lint, tipe, uji, build, E2E": failure
+  SUCCESS	Set up job
+  SUCCESS	Initialize containers
+  SUCCESS	Run actions/checkout@v7
+  SUCCESS	Run actions/setup-node@v7
+  SUCCESS	Rahasia uji sekali pakai
+  SUCCESS	Pasang dependensi (npm ci, termasuk prisma generate)
+  SUCCESS	Lint
+  FAILURE	Pemeriksaan tipe
+  SKIPPED	Uji unit
+  SKIPPED	Migrasi basis data uji (prisma migrate deploy)
+  SKIPPED	Uji integrasi
+  SKIPPED	Build produksi
+  SKIPPED	Uji E2E (Playwright, Google Chrome bawaan runner)
+  SUCCESS	Simpan laporan E2E bila gagal
+  SKIPPED	Post Run actions/setup-node@v7
+  SUCCESS	Post Run actions/checkout@v7
+  SUCCESS	Stop containers
+  SUCCESS	Complete job
+Job "Image Docker dan compose": skipped
+
+## Keluaran langkah yang gagal
+[Pemeriksaan tipe] npm run typecheck
+[Pemeriksaan tipe] env:
+[Pemeriksaan tipe]   DATABASE_URL: ***localhost:5432/tera_test?schema=public
+[Pemeriksaan tipe]   NEXT_TELEMETRY_DISABLED: 1
+[Pemeriksaan tipe]   BETTER_AUTH_SECRET: ***
+[Pemeriksaan tipe]   TERA_MASTER_KEY: ***
+[Pemeriksaan tipe]   SEED_PASSWORD: ***
+[Pemeriksaan tipe] > tera@0.3.0 typecheck
+[Pemeriksaan tipe] > next typegen && tsc --noEmit
+[Pemeriksaan tipe] Generating route types...
+[Pemeriksaan tipe] ✓ Types generated successfully
+[Pemeriksaan tipe] ##[error]src/lib/domain.ts(29,14): error TS2322: Type '"RAPAT"' is not assignable to type '"SEMINAR" | "LOMBA" | "PELATIHAN" | "KEPANITIAAN" | "LAINNYA"'.
+[Pemeriksaan tipe] ##[error]Process completed with exit code 2.

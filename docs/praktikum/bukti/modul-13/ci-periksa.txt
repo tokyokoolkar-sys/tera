@@ -1,0 +1,57 @@
+# Job "Lint, tipe, uji, build, E2E", run CI 51035726284 (commit 5facc46): hasil per langkah.
+# https://github.com/tokyokoolkar-sys/tera/actions/runs/51035726284
+
+Job "Lint, tipe, uji, build, E2E": success
+  SUCCESS	Set up job
+  SUCCESS	Initialize containers
+  SUCCESS	Run actions/checkout@v7
+  SUCCESS	Run actions/setup-node@v7
+  SUCCESS	Rahasia uji sekali pakai
+  SUCCESS	Pasang dependensi (npm ci, termasuk prisma generate)
+  SUCCESS	Lint
+  SUCCESS	Pemeriksaan tipe
+  SUCCESS	Uji unit
+  SUCCESS	Migrasi basis data uji (prisma migrate deploy)
+  SUCCESS	Uji integrasi
+  SUCCESS	Build produksi
+  SUCCESS	Uji E2E (Playwright, Google Chrome bawaan runner)
+  SKIPPED	Simpan laporan E2E bila gagal
+  SUCCESS	Post Run actions/setup-node@v7
+  SUCCESS	Post Run actions/checkout@v7
+  SUCCESS	Stop containers
+  SUCCESS	Complete job
+Job "Image Docker dan compose": success
+  SUCCESS	Set up job
+  SUCCESS	Run actions/checkout@v7
+  SUCCESS	Berkas .env sekali pakai untuk compose
+  SUCCESS	Build image (tahap runner dan migrasi)
+  SUCCESS	Ukuran image
+  SUCCESS	Image tidak memuat .env atau kode sumber
+  SUCCESS	Jalankan basis data, migrasi, dan aplikasi
+  SUCCESS	/api/health saat basis data hidup (harus 200)
+  SUCCESS	Uji asap container (header, endpoint terlindungi, pengalihan dasbor)
+  SUCCESS	Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)
+  SUCCESS	docker compose ps -a dan log migrasi
+  SUCCESS	/api/health saat basis data dihentikan (harus 503)
+  SUCCESS	Bersihkan
+  SUCCESS	Post Run actions/checkout@v7
+  SUCCESS	Complete job
+
+## Lingkungan langkah (nilai rahasia disamarkan GitHub sebagai ***)
+[Lint]   DATABASE_URL: postgresql://tera@localhost:5432/tera_test?schema=public
+[Lint]   NEXT_TELEMETRY_DISABLED: 1
+[Lint]   BETTER_AUTH_SECRET: ***
+[Lint]   TERA_MASTER_KEY: ***
+[Lint]   SEED_PASSWORD: ***
+
+## Baris hasil
+[Uji unit]  Test Files  9 passed (9)
+[Uji unit]       Tests  119 passed (119)
+[Migrasi basis data uji (prisma migrate deploy)] 2 migrations found in prisma/migrations
+[Migrasi basis data uji (prisma migrate deploy)] Applying migration `20261217203527_awal`
+[Migrasi basis data uji (prisma migrate deploy)] Applying migration `20261217205733_notifikasi_email`
+[Migrasi basis data uji (prisma migrate deploy)] All migrations have been successfully applied.
+[Uji integrasi]  Test Files  6 passed (6)
+[Uji integrasi]       Tests  75 passed (75)
+[Build produksi] ✓ Compiled successfully in 4.4s
+[Uji E2E (Playwright, Google Chrome bawaan runner)]   16 passed (26.2s)

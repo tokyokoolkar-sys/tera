@@ -1,0 +1,38 @@
+# Bukti lokal Modul 13 (Windows 11, Node v26.12.1, Docker Compose 5.7.0), 22 Des 2026.
+
+$ git ls-files | grep -i env
+.env.example
+.env.test.example
+
+$ git check-ignore -v .env .env.test .next/standalone/.env
+.gitignore:25:.env*	.env
+.gitignore:25:.env*	.env.test
+.gitignore:5:/.next/	.next/standalone/.env
+
+$ npx prisma migrate status   (basis data pengembangan, container tera-db-1)
+2 migrations found in prisma/migrations
+Database schema is up to date!
+
+$ npx prisma migrate deploy   (dijalankan kedua kalinya: idempoten)
+2 migrations found in prisma/migrations
+No pending migrations to apply.
+
+# next build tanpa .env dan tanpa rahasia (sama dengan tahap build Dockerfile, sebelum output standalone dibuat bersyarat):
+#   DATABASE_URL=postgresql://build-tanpa-koneksi@127.0.0.1:1/build BETTER_AUTH_SECRET= TERA_MASTER_KEY= npx next build
+exit 0; 13 baris peringatan Better Auth "You are using the default secret" saat build, 27 rute dalam tabel hasil build.
+# Tanpa DATABASE_URL sama sekali, build gagal: src/lib/db.ts melempar "DATABASE_URL belum diatur" saat Next mengumpulkan konfigurasi rute.
+
+# Build standalone dengan .env ada di folder proyek:
+$ TERA_STANDALONE=1 npx next build   (exit 0)
+$ ls -a .next/standalone
+.
+..
+.env
+.next
+node_modules
+package.json
+server.js
+# → .env ikut tersalin. Image Docker tidak terpengaruh karena .dockerignore mengecualikan .env*; job CI memeriksa /app/.env tidak ada.
+
+$ du -sh .next/standalone node_modules   (Windows)
+# .next/standalone 28M; node_modules 861M (termasuk devDependencies: Playwright, Vitest, ESLint, TypeScript).
