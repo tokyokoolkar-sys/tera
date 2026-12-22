@@ -93,6 +93,34 @@ describe("kegiatanBuatSchema", () => {
     expect(hasil.error?.issues[0].path).toEqual(["tanggalSelesai"]);
   });
 
+  it("galat urutan tanggal tetap dilaporkan walau kolom lain juga salah", () => {
+    const hasil = kegiatanBuatSchema.safeParse({
+      nama: "Abcd",
+      lokasi: undefined,
+      tanggalMulai: "2026-12-30",
+      tanggalSelesai: "2026-12-29",
+    });
+    const perKolom = Object.fromEntries((hasil.error?.issues ?? []).map((i) => [String(i.path[0]), i.message]));
+    expect(perKolom).toEqual({
+      nama: "Nama kegiatan minimal 5 karakter",
+      kategori: "Kategori wajib dipilih",
+      lokasi: "Lokasi wajib diisi",
+      tanggalSelesai: "Tanggal selesai tidak boleh sebelum tanggal mulai",
+    });
+  });
+
+  it("urutan tanggal tidak dibandingkan bila salah satu tanggal tidak sah", () => {
+    const hasil = kegiatanBuatSchema.safeParse({ ...kegiatan, tanggalMulai: "2026-13-45", tanggalSelesai: "2026-01-01" });
+    expect(hasil.error?.issues.map((i) => [i.path[0], i.message])).toEqual([
+      ["tanggalMulai", "Tanggal harus berformat YYYY-MM-DD"],
+    ]);
+  });
+
+  it("PATCH sebagian: urutan tetap diperiksa walau kolom lain salah", () => {
+    const hasil = kegiatanUbahSchema.safeParse({ nama: "Abc", tanggalMulai: "2026-12-30", tanggalSelesai: "2026-12-01" });
+    expect(hasil.error?.issues.map((i) => i.path[0])).toEqual(["nama", "tanggalSelesai"]);
+  });
+
   it("tanggal tidak nyata (2026-02-30) ditolak", () => {
     expect(kegiatanBuatSchema.safeParse({ ...kegiatan, tanggalMulai: "2026-02-30" }).success).toBe(false);
   });

@@ -1,0 +1,69 @@
+# Tiga uji baru dijalankan pada skema yang belum diperbaiki (commit d8dc2d7), 22 Des 2026.
+# npx vitest run --project unit tests/unit/validasi.test.ts
+
+
+ RUN  v5.1.2 <repo>
+
+ ❯ |unit| tests/unit/validasi.test.ts (20 tests | 2 failed) 11ms
+   ❯ kegiatanBuatSchema (8)
+     × galat urutan tanggal tetap dilaporkan walau kolom lain juga salah 4ms
+     × urutan tanggal tidak dibandingkan bila salah satu tanggal tidak sah 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/validasi.test.ts > kegiatanBuatSchema > galat urutan tanggal tetap dilaporkan walau kolom lain juga salah
+AssertionError: expected { …(3) } to deeply equal { …(4) }
+
+- Expected
++ Received
+
+  {
+    "kategori": "Kategori wajib dipilih",
+    "lokasi": "Lokasi wajib diisi",
+    "nama": "Nama kegiatan minimal 5 karakter",
+-   "tanggalSelesai": "Tanggal selesai tidak boleh sebelum tanggal mulai",
+  }
+
+ ❯ tests/unit/validasi.test.ts:104:22
+    102|     });
+    103|     const perKolom = Object.fromEntries((hasil.error?.issues ?? []).ma…
+    104|     expect(perKolom).toEqual({
+       |                      ^
+    105|       nama: "Nama kegiatan minimal 5 karakter",
+    106|       kategori: "Kategori wajib dipilih",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit| tests/unit/validasi.test.ts > kegiatanBuatSchema > urutan tanggal tidak dibandingkan bila salah satu tanggal tidak sah
+AssertionError: expected [ [ 'tanggalMulai', …(1) ], …(1) ] to deeply equal [ [ 'tanggalMulai', …(1) ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      "tanggalMulai",
+      "Tanggal harus berformat YYYY-MM-DD",
+    ],
++   [
++     "tanggalSelesai",
++     "Tanggal selesai tidak boleh sebelum tanggal mulai",
++   ],
+  ]
+
+ ❯ tests/unit/validasi.test.ts:114:68
+    112|   it("urutan tanggal tidak dibandingkan bila salah satu tanggal tidak …
+    113|     const hasil = kegiatanBuatSchema.safeParse({ ...kegiatan, tanggalM…
+    114|     expect(hasil.error?.issues.map((i) => [i.path[0], i.message])).toE…
+       |                                                                    ^
+    115|       ["tanggalMulai", "Tanggal harus berformat YYYY-MM-DD"],
+    116|     ]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  17:01:09
+   Duration  193ms (import 64%, transform 21%, tests 11%, worker 3%)
+

@@ -1,0 +1,52 @@
+[
+  {
+    "putaran": 1,
+    "url": "/dasbor/kegiatan/baru",
+    "galat": [
+      "nama: Nama kegiatan minimal 5 karakter",
+      "kategori: Kategori wajib dipilih",
+      "lokasi: Lokasi wajib diisi",
+      "tanggalSelesai: Tanggal selesai tidak boleh sebelum tanggal mulai"
+    ]
+  },
+  {
+    "putaran": 2,
+    "url": "/dasbor/kegiatan/baru",
+    "galat": [
+      "nama: Nama kegiatan minimal 5 karakter",
+      "kategori: Kategori wajib dipilih",
+      "lokasi: Lokasi wajib diisi",
+      "tanggalSelesai: Tanggal selesai tidak boleh sebelum tanggal mulai"
+    ]
+  },
+  {
+    "putaran": 3,
+    "url": "/dasbor/kegiatan/baru",
+    "galat": [
+      "nama: Nama kegiatan minimal 5 karakter",
+      "kategori: Kategori wajib dipilih",
+      "lokasi: Lokasi wajib diisi",
+      "tanggalSelesai: Tanggal selesai tidak boleh sebelum tanggal mulai"
+    ]
+  },
+  {
+    "putaran": 4,
+    "url": "/dasbor/kegiatan/baru",
+    "galat": [
+      "nama: Nama kegiatan minimal 5 karakter",
+      "kategori: Kategori wajib dipilih",
+      "lokasi: Lokasi wajib diisi",
+      "tanggalSelesai: Tanggal selesai tidak boleh sebelum tanggal mulai"
+    ]
+  },
+  {
+    "putaran": 5,
+    "url": "/dasbor/kegiatan/baru",
+    "galat": [
+      "nama: Nama kegiatan minimal 5 karakter",
+      "kategori: Kategori wajib dipilih",
+      "lokasi: Lokasi wajib diisi",
+      "tanggalSelesai: Tanggal selesai tidak boleh sebelum tanggal mulai"
+    ]
+  }
+]

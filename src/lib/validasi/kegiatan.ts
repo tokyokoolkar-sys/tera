@@ -36,9 +36,25 @@ function urutanTanggalBenar(data: { tanggalMulai?: string; tanggalSelesai?: stri
   return data.tanggalSelesai >= data.tanggalMulai;
 }
 
+const KOLOM_TANGGAL = new Set<PropertyKey>(["tanggalMulai", "tanggalSelesai"]);
+
+/**
+ * Secara bawaan Zod 4 melewati refine tingkat objek bila parsing sebelumnya menghasilkan isu yang
+ * menghentikan, mis. kolom wajib yang tidak dikirim; galat urutan tanggal lalu baru muncul setelah pengguna
+ * memperbaiki kolom lain. Urutan tanggal tidak bergantung pada kolom lain, jadi diperiksa selama kedua
+ * tanggal itu sendiri tanpa isu. Sebaliknya, tanggal yang formatnya salah tidak dibandingkan sama sekali.
+ */
+function tanggalSiapDibandingkan(payload: z.core.ParsePayload): boolean {
+  return payload.issues.every((isu) => {
+    const kolom = isu.path?.[0];
+    return kolom !== undefined && !KOLOM_TANGGAL.has(kolom);
+  });
+}
+
 const pesanUrutan = {
   message: "Tanggal selesai tidak boleh sebelum tanggal mulai",
   path: ["tanggalSelesai"],
+  when: tanggalSiapDibandingkan,
 };
 
 export const kegiatanBuatSchema = dasar.refine(urutanTanggalBenar, pesanUrutan);
