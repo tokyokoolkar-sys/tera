@@ -8,7 +8,8 @@ untuk produk sebelumnya (HedgeHound).
 
 Stack: Next.js 16.5.3 (Turbopack, Cache Components tidak aktif), React 19.3.1, TypeScript 5.9.3, Vitest 5.1.2,
 Playwright 1.66, PostgreSQL 18.7. Bukti diambil hari ini pada build produksi lokal dengan basis data uji `tera_test`
-dan akun seed sintetis. Bukti cache akhir memakai build commit `34304b8`. Berkasnya ada di
+dan akun seed sintetis. Bukti cache akhir memakai build yang dibuat sesaat sebelum commit `34304b8` dari kode yang
+identik dengan commit itu (`docs/` tidak ikut build). Berkasnya ada di
 [`bukti/modul-09/`](bukti/modul-09/). Di bukti teks, kode sertifikat, id, cookie, dan kid disamarkan (`{kode}`, `<id>`,
 `<cookie>`, `<kid>`, atau `K1`, `K2`, ... per berkas). Tangkapan layar menampilkan data sintetis apa adanya.
 
@@ -254,12 +255,28 @@ export async function pastikanKunciTerdaftar(kid: string) {
 }
 ```
 
-Batas yang tersisa dan sengaja dibiarkan: (a) perubahan di luar aplikasi tidak membatalkan cache, dan sesudah 300 detik
-Next.js masih menyajikan nilai lama sekali sambil memperbarui di latar. Ini terbaca di kode Next
-(`web/spec-extension/unstable-cache.js`: "If the entry is stale we return it but revalidate the entry in the background")
-dan dituliskan di OpenAPI. (b) Satu berkas kecil yatim di `.next/cache/fetch-cache` per restart. (c) Bila Tera
-dijalankan lebih dari satu instans, catatan pembatalan tidak dibagi antarproses. Untuk itu diperlukan cache handler
-bersama, dan saat ini Tera berjalan satu instans.
+Batas yang tersisa dan sengaja dibiarkan:
+
+- **(a) Perubahan di luar aplikasi** tidak membatalkan cache, dan sesudah 300 detik Next.js masih menyajikan nilai lama
+  sekali sambil memperbarui di latar (`web/spec-extension/unstable-cache.js`: "If the entry is stale we return it but
+  revalidate the entry in the background"). Baris 1 [`lapisan-cache-sebelum.tsv`](bukti/modul-09/lapisan-cache-sebelum.tsv)
+  memperlihatkannya pada build lama. Pada 15:33:18 registri masih menyajikan entri 15:20:31 dari proses sebelumnya,
+  padahal seed E2E di antaranya sudah mengubah kunci langsung di basis data, sehingga kunci AKTIF di basis data tidak
+  ada di registri. Pada build akhir entri proses lama tidak dibaca lagi, tetapi di dalam satu proses perilaku "basi
+  sekali" ini tetap ada. Batas ini dituliskan di OpenAPI.
+- **(b) Pembacaan yang berjalan bersamaan dengan perubahan.** Dari pembacaan kode (belum direproduksi): `unstable_cache`
+  menyimpan hasil sesudah pembacaan basis data selesai (`cacheNewResult`), dan entri diberi waktu saat disimpan
+  (`file-system-cache.js`). GET yang mulai membaca sebelum pencabutan dan selesai sesudahnya dapat menyimpan
+  registri lama dengan waktu yang lebih baru dari pembatalan. Registri itu bisa bertahan hingga 300 detik atau sampai
+  perubahan kunci berikutnya. Celahnya sesempit lama satu kueri (milidetik).
+- **(c) Cache HTTP.** `Cache-Control: public, max-age=60` mengizinkan klien dan perantara menyimpan jawaban 60 detik,
+  dan cache itu tidak dapat dibatalkan dari server.
+- **(d) Satu berkas kecil yatim** di `.next/cache/fetch-cache` per restart.
+- **(e) Lebih dari satu instans:** catatan pembatalan tidak dibagi antarproses, sehingga diperlukan cache handler
+  bersama. Saat ini Tera berjalan satu instans.
+
+Jadi jaminan "kunci yang dicabut langsung tampil DICABUT" berlaku untuk cache server pada permintaan sesudah
+pencabutan selesai, dengan pengecualian (b) dan (c).
 
 ## 3. Kondisi Antarmuka
 

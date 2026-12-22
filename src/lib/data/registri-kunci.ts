@@ -51,8 +51,9 @@ export function registriKunciPublik() {
 }
 
 /**
- * Dipanggil sesudah setiap perubahan kunci. Profil `{ expire: 0 }`: permintaan berikutnya menunggu data baru dan tidak
- * pernah menerima registri lama. Dengan `"max"` verifikator pertama sesudah pencabutan masih melihat kunci itu AKTIF.
+ * Dipanggil sesudah setiap perubahan kunci. Profil `{ expire: 0 }`: permintaan berikutnya menunggu data baru, bukan
+ * registri lama. Dengan `"max"` verifikator pertama sesudah pencabutan masih melihat kunci itu AKTIF. Pembacaan yang sudah
+ * berjalan saat perubahan terjadi masih dapat menyimpan registri lama (docs/praktikum/modul-09.md §2.4).
  */
 export function batalkanRegistriKunci() {
   revalidateTag(TAG_REGISTRI_KUNCI, { expire: 0 });
