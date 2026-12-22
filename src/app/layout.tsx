@@ -6,11 +6,8 @@ import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
+// Hanya wajah tegak; wajah italic dimuat di src/app/page.tsx, satu-satunya tempat yang memakainya.
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Tera — Sertifikat yang dapat dibuktikan", template: "%s · Tera" },

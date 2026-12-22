@@ -1,5 +1,10 @@
+import { Fraunces } from "next/font/google";
 import { FormVerifikasiKode } from "@/components/form-verifikasi";
 import { TautanTombol } from "@/components/ui/button";
+
+// Wajah italic Fraunces hanya dipakai di judul beranda. Dipanggil di halaman ini (bukan root layout) agar hanya
+// di-preload di rute "/": rute lain tidak lagi mengunduh berkas font terbesar (45 KiB) yang tidak dipakai (Modul 14).
+const frauncesMiring = Fraunces({ subsets: ["latin"], style: "italic" });
 
 const LANGKAH = [
   {
@@ -36,7 +41,7 @@ export default function Beranda() {
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-muted">Sertifikat kegiatan kampus</p>
           <h1 className="mt-4 font-serif text-4xl leading-[1.08] md:text-6xl">
-            Sertifikat yang dapat <em className="text-ember">dibuktikan</em>, bukan sekadar dipercaya.
+            Sertifikat yang dapat <em className={`${frauncesMiring.className} text-ember`}>dibuktikan</em>, bukan sekadar dipercaya.
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted">
             Setiap sertifikat Tera ditandatangani secara digital. Siapa pun dapat memeriksa keasliannya dalam
