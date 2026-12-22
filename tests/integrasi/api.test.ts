@@ -365,6 +365,22 @@ describe("B. Pengujian keamanan akses", () => {
     expect((await db.kunciTanda.findUniqueOrThrow({ where: { id: kid } })).status).toBe("AKTIF");
   });
 
+  it("penerima melihat sertifikatnya tanpa status pemberitahuan email penerbit (notifikasi)", async () => {
+    const andi = await penerbitDenganKegiatan();
+    const s = await terbitkan(andi.cookie, andi.kegiatanId);
+    const citra = await masukSebagai("Citra Dewi", "PENERIMA", { email: "citra@tera.test" });
+
+    const daftar = await panggil(sertifikat.GET, { jalur: "/api/v1/sertifikat", cookie: citra.cookie });
+    expect(daftar.isi.data).toHaveLength(1);
+    expect(daftar.isi.data[0]).not.toHaveProperty("notifikasi");
+    const detail = await panggil(sertifikatId.GET, { jalur: `/api/v1/sertifikat/${s.isi.id}`, cookie: citra.cookie, params: { id: s.isi.id } });
+    expect(detail.status).toBe(200);
+    expect(detail.isi).not.toHaveProperty("notifikasi");
+    // Penerbit yang sama tetap melihatnya.
+    const milikAndi = await panggil(sertifikat.GET, { jalur: "/api/v1/sertifikat", cookie: andi.cookie });
+    expect(milikAndi.isi.data[0]).toHaveProperty("notifikasi.status", "TERKIRIM");
+  });
+
   it("penerima dengan email belum terverifikasi tidak melihat sertifikat untuk emailnya", async () => {
     const andi = await penerbitDenganKegiatan();
     await terbitkan(andi.cookie, andi.kegiatanId);

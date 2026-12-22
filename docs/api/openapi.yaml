@@ -218,7 +218,7 @@ paths:
             Link: { $ref: "#/components/headers/LinkBerikutnya" }
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/DaftarSertifikat" }
+              schema: { $ref: "#/components/schemas/DaftarSertifikatPenerbit" }
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "403": { $ref: "#/components/responses/Dilarang" }
         "404": { $ref: "#/components/responses/TidakDitemukan" }
@@ -278,12 +278,17 @@ paths:
         - $ref: "#/components/parameters/Setelah"
       responses:
         "200":
-          description: Satu halaman sertifikat, terbaru lebih dulu (lalu id).
+          description: |
+            Satu halaman sertifikat, terbaru lebih dulu (lalu id). Penerbit menerima `DaftarSertifikatPenerbit`
+            (setiap baris membawa `notifikasi`); penerima menerima `DaftarSertifikat` tanpa `notifikasi`.
           headers:
             Link: { $ref: "#/components/headers/LinkBerikutnya" }
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/DaftarSertifikat" }
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/DaftarSertifikatPenerbit"
+                  - $ref: "#/components/schemas/DaftarSertifikat"
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
         "422": { $ref: "#/components/responses/Validasi" }
 
@@ -862,6 +867,14 @@ components:
         data:
           type: array
           items: { $ref: "#/components/schemas/Sertifikat" }
+        berikutnya: { $ref: "#/components/schemas/KursorBerikutnya" }
+    DaftarSertifikatPenerbit:
+      type: object
+      required: [data, berikutnya]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/SertifikatPenerbit" }
         berikutnya: { $ref: "#/components/schemas/KursorBerikutnya" }
     DaftarKegiatan:
       type: object
