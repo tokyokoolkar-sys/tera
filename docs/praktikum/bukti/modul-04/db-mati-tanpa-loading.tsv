@@ -1,0 +1,12 @@
+# Basis data tidak terjangkau (DATABASE_URL ke 127.0.0.1:5999, koneksi ditolak). Build produksi 763072d dengan src/app/verifikasi/[kode]/loading.tsx dihapus sementara.
+label	jalur	status	error.tsx	loading.tsx	kode rujukan di HTML	digest di aliran RSC	kebocoran
+tanpa-loading	/	200	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/verifikasi	200	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/verifikasi/TERA-ABCD-EFGH-JKMN-PQRS	500	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/verifikasi/bukan-kode	200	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/dasbor	307	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/dasbor	307	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/dasbor/kunci	307	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/api/health	503	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/api/v1/verifikasi/TERA-ABCD-EFGH-JKMN-PQRS	500	galat.tsx=0	loading=0	-	-	bocor=[]
+tanpa-loading	/tidak-ada	404	galat.tsx=0	loading=0	-	-	bocor=[]

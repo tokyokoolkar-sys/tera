@@ -1,0 +1,15 @@
+# Lab Modul 9, commit 7d79cdd di branch lab/cache-components (tidak digabung): cacheComponents: true dan
+# instant = false di enam halaman dasbor. Build produksi, basis data tera_test, 22 Des 2026.
+# Pertanyaan: respons 200 yang menggantikan 307/404 memuat data terlindung atau tidak?
+# Diperiksa: apakah nama kegiatan milik Andi muncul di HTML, ada meta refresh, noindex, dan penanda Next.js.
+bunga /dasbor/kegiatan/<id>: 200, 10114 B, nama kegiatan Andi di HTML: tidak, noindex: true, NEXT_REDIRECT: false, NEXT_HTTP_ERROR_FALLBACK;404: true
+   meta refresh: -
+palsu /dasbor: 200, 8927 B, nama kegiatan Andi di HTML: tidak, noindex: false, NEXT_REDIRECT: true, NEXT_HTTP_ERROR_FALLBACK;404: false
+   meta refresh: -
+citra /dasbor/kunci: 200, 9446 B, nama kegiatan Andi di HTML: tidak, noindex: false, NEXT_REDIRECT: true, NEXT_HTTP_ERROR_FALLBACK;404: false
+   meta refresh: -
+# Cakupan: 3 dari 16 kasus yang berubah status, satu penanda (nama kegiatan Andi), hanya HTML dokumen (bukan
+# respons RSC navigasi klien). Pada 3 kasus itu nama kegiatan tidak muncul. Ini belum membuktikan tidak ada kebocoran
+# pada 13 kasus lain atau pada respons RSC; uji lengkap diperlukan sebelum dikutip sebagai kesimpulan.
+# Teramati: pengalihan hanya lewat JavaScript (NEXT_REDIRECT di aliran RSC, tanpa meta refresh), 404 menjadi soft 404
+# dengan noindex.

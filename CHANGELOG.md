@@ -17,7 +17,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   dan ujinya.
 - Halaman galat `src/app/error.tsx` (hanya menampilkan kode rujukan `digest`), `src/app/not-found.tsx`, dan kerangka
   memuat `src/app/verifikasi/[kode]/loading.tsx` (Modul 4).
-- Dokumen Teknis Modul 1, 3, 6, dan 8 (`docs/praktikum/modul-0{1,3,6,8}.md`) beserta buktinya.
+- Dokumen Teknis Modul 1, 3, 4, 6, dan 8 (`docs/praktikum/modul-0{1,3,4,6,8}.md`) beserta buktinya. Modul 4 memuat uji
+  layout vs template, `loading.tsx`/`error.tsx` dev dan produksi dengan basis data mati, uji impor `server-only`, dan
+  pengaruh `loading.tsx` di dasbor terhadap kode status (16 dari 45 kasus 307/404 menjadi 200; tidak dipakai).
 - Uji: `tests/integrasi/transaksi.test.ts` (celah antara pemeriksaan dan penulisan, rollback, rotasi bersamaan),
   `tests/integrasi/halaman.test.ts` (paginasi, urutan seri, perubahan di antara dua halaman), penerima tidak menerima
   `notifikasi`, dan klien Pwned Passwords pada 404.

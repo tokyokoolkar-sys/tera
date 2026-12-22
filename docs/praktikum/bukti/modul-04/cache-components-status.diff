@@ -1,0 +1,48 @@
+12c12
+< palsu	/dasbor	307	/masuk?kembali=%2Fdasbor
+---
+> palsu	/dasbor	200	
+16,17c16,17
+< palsu	/dasbor/kunci	307	/masuk?kembali=%2Fdasbor%2Fkunci
+< citra	/dasbor/kunci	307	/dasbor?pesan=peran
+---
+> palsu	/dasbor/kunci	200	
+> citra	/dasbor/kunci	200	
+20,21c20,21
+< palsu	/dasbor/kegiatan/baru	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2Fbaru
+< citra	/dasbor/kegiatan/baru	307	/dasbor?pesan=peran
+---
+> palsu	/dasbor/kegiatan/baru	200	
+> citra	/dasbor/kegiatan/baru	200	
+24,26c24,26
+< palsu	/dasbor/kegiatan/<id-kegiatan>	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2F<id-kegiatan>
+< citra	/dasbor/kegiatan/<id-kegiatan>	307	/dasbor?pesan=peran
+< bunga	/dasbor/kegiatan/<id-kegiatan>	404	
+---
+> palsu	/dasbor/kegiatan/<id-kegiatan>	200	
+> citra	/dasbor/kegiatan/<id-kegiatan>	200	
+> bunga	/dasbor/kegiatan/<id-kegiatan>	200	
+29,31c29,31
+< palsu	/dasbor/kegiatan/<id-kegiatan>/ubah	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2F<id-kegiatan>%2Fubah
+< citra	/dasbor/kegiatan/<id-kegiatan>/ubah	307	/dasbor?pesan=peran
+< bunga	/dasbor/kegiatan/<id-kegiatan>/ubah	404	
+---
+> palsu	/dasbor/kegiatan/<id-kegiatan>/ubah	200	
+> citra	/dasbor/kegiatan/<id-kegiatan>/ubah	200	
+> bunga	/dasbor/kegiatan/<id-kegiatan>/ubah	200	
+33,34c33,34
+< andi	/dasbor/kegiatan/3f6c1a2e-0000-4000-8000-000000000000	404	
+< andi	/dasbor/kegiatan/bukan-uuid	404	
+---
+> andi	/dasbor/kegiatan/3f6c1a2e-0000-4000-8000-000000000000	200	
+> andi	/dasbor/kegiatan/bukan-uuid	200	
+36,37c36,37
+< palsu	/dasbor/sertifikat/<id-sertifikat>	307	/masuk?kembali=%2Fdasbor%2Fsertifikat%2F<id-sertifikat>
+< dedi	/dasbor/sertifikat/<id-sertifikat>	404	
+---
+> palsu	/dasbor/sertifikat/<id-sertifikat>	200	
+> dedi	/dasbor/sertifikat/<id-sertifikat>	200	
+40c40
+< citra	/dasbor/sertifikat/bukan-uuid	404	
+---
+> citra	/dasbor/sertifikat/bukan-uuid	200	

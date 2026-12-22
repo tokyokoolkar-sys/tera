@@ -1,0 +1,12 @@
+# Basis data tidak terjangkau (DATABASE_URL ke 127.0.0.1:5999, koneksi ditolak). Build produksi 763072d, dengan loading.tsx.
+label	jalur	status	error.tsx	loading.tsx	kode rujukan di HTML	digest di aliran RSC	kebocoran
+dengan-loading	/	200	galat.tsx=0	loading=0	-	-	bocor=[]
+dengan-loading	/verifikasi	200	galat.tsx=0	loading=0	-	-	bocor=[]
+dengan-loading	/verifikasi/TERA-ABCD-EFGH-JKMN-PQRS	200	galat.tsx=0	loading=1	-	-	bocor=[]
+dengan-loading	/verifikasi/bukan-kode	200	galat.tsx=0	loading=1	-	-	bocor=[]
+dengan-loading	/dasbor	307	galat.tsx=0	loading=0	-	-	bocor=[]
+dengan-loading	/dasbor	307	galat.tsx=0	loading=0	-	-	bocor=[]
+dengan-loading	/dasbor/kunci	307	galat.tsx=0	loading=0	-	-	bocor=[]
+dengan-loading	/api/health	503	galat.tsx=0	loading=0	-	-	bocor=[]
+dengan-loading	/api/v1/verifikasi/TERA-ABCD-EFGH-JKMN-PQRS	500	galat.tsx=0	loading=0	-	-	bocor=[]
+dengan-loading	/tidak-ada	404	galat.tsx=0	loading=0	-	-	bocor=[]

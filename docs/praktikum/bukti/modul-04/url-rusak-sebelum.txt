@@ -1,0 +1,46 @@
+$ git rev-parse --short HEAD   # proxy belum memeriksa pengodean persen
+8410d12
+$ TERA_PORT_E2E=3110 npx playwright test tests/e2e/verifikasi.spec.ts -g "pengodean persen"
+[WebServer] npm notice run tera@0.3.0 npx
+[WebServer] npm notice run next start -p 3110
+
+Running 5 tests using 1 worker
+
+  ok 1 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Andi Pratama (893ms)
+  ok 2 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Bunga Lestari (539ms)
+  ok 3 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Citra Dewi (498ms)
+  ok 4 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Dedi Kurniawan (496ms)
+  x  5 [chrome] › tests\e2e\verifikasi.spec.ts:38:1 › pengodean persen rusak di segmen dinamis → 400, bukan 500 polos dari Next.js (32ms)
+
+
+  1) [chrome] › tests\e2e\verifikasi.spec.ts:38:1 › pengodean persen rusak di segmen dinamis → 400, bukan 500 polos dari Next.js 
+
+    Error: /verifikasi/TERA-%ZZ
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 400
+    Received: 500
+
+      40 |   for (const jalur of ["/verifikasi/TERA-%ZZ", "/verifikasi/%E0%A4%A", "/dasbor/kegiatan/%ZZ", "/api/auth/%ZZ"]) {
+      41 |     const respons = await request.get(jalur, { maxRedirects: 0 });
+    > 42 |     expect(respons.status(), jalur).toBe(400);
+         |                                     ^
+      43 |   }
+      44 |   const api = await request.get("/api/v1/verifikasi/TERA-%ZZ");
+      45 |   expect(api.status()).toBe(400);
+        at <repo>\tests\e2e\verifikasi.spec.ts:42:37
+
+    Error Context: test-results\verifikasi-pengodean-perse-222ac-ukan-500-polos-dari-Next-js-chrome\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\verifikasi-pengodean-perse-222ac-ukan-500-polos-dari-Next-js-chrome\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\verifikasi-pengodean-perse-222ac-ukan-500-polos-dari-Next-js-chrome\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chrome] › tests\e2e\verifikasi.spec.ts:38:1 › pengodean persen rusak di segmen dinamis → 400, bukan 500 polos dari Next.js 
+  4 passed (10.8s)

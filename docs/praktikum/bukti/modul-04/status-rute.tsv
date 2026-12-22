@@ -1,0 +1,48 @@
+# Status rute per kondisi akun, build produksi 763072d, basis data tera_test, 22 Des 2026. Redirect tidak diikuti.
+# palsu = cookie sesi berformat benar tetapi tidak terdaftar. Dibuat dengan status-rute.mjs.
+kondisi	jalur	status	location
+tamu	/	200	
+tamu	/verifikasi	200	
+tamu	/verifikasi/{kode}	200	
+tamu	/verifikasi/TERA-0000-0000-0000-0000	200	
+tamu	/verifikasi/bukan-kode	200	
+tamu	/masuk	200	
+andi	/masuk	200	
+tamu	/daftar	200	
+tamu	/tidak-ada	404	
+tamu	/dasbor	307	/masuk?kembali=%2Fdasbor
+palsu	/dasbor	307	/masuk?kembali=%2Fdasbor
+citra	/dasbor	200	
+andi	/dasbor	200	
+tamu	/dasbor/kunci	307	/masuk?kembali=%2Fdasbor%2Fkunci
+palsu	/dasbor/kunci	307	/masuk?kembali=%2Fdasbor%2Fkunci
+citra	/dasbor/kunci	307	/dasbor?pesan=peran
+andi	/dasbor/kunci	200	
+tamu	/dasbor/kegiatan/baru	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2Fbaru
+palsu	/dasbor/kegiatan/baru	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2Fbaru
+citra	/dasbor/kegiatan/baru	307	/dasbor?pesan=peran
+andi	/dasbor/kegiatan/baru	200	
+tamu	/dasbor/kegiatan/<id-kegiatan>	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2F<id-kegiatan>
+palsu	/dasbor/kegiatan/<id-kegiatan>	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2F<id-kegiatan>
+citra	/dasbor/kegiatan/<id-kegiatan>	307	/dasbor?pesan=peran
+bunga	/dasbor/kegiatan/<id-kegiatan>	404	
+andi	/dasbor/kegiatan/<id-kegiatan>	200	
+tamu	/dasbor/kegiatan/<id-kegiatan>/ubah	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2F<id-kegiatan>%2Fubah
+palsu	/dasbor/kegiatan/<id-kegiatan>/ubah	307	/masuk?kembali=%2Fdasbor%2Fkegiatan%2F<id-kegiatan>%2Fubah
+citra	/dasbor/kegiatan/<id-kegiatan>/ubah	307	/dasbor?pesan=peran
+bunga	/dasbor/kegiatan/<id-kegiatan>/ubah	404	
+andi	/dasbor/kegiatan/<id-kegiatan>/ubah	200	
+andi	/dasbor/kegiatan/3f6c1a2e-0000-4000-8000-000000000000	404	
+andi	/dasbor/kegiatan/bukan-uuid	404	
+tamu	/dasbor/sertifikat/<id-sertifikat>	307	/masuk?kembali=%2Fdasbor%2Fsertifikat%2F<id-sertifikat>
+palsu	/dasbor/sertifikat/<id-sertifikat>	307	/masuk?kembali=%2Fdasbor%2Fsertifikat%2F<id-sertifikat>
+dedi	/dasbor/sertifikat/<id-sertifikat>	404	
+andi	/dasbor/sertifikat/<id-sertifikat>	200	
+citra	/dasbor/sertifikat/<id-sertifikat>	200	
+citra	/dasbor/sertifikat/bukan-uuid	404	
+tamu	/api/v1/kegiatan	401	
+palsu	/api/v1/kegiatan	401	
+andi	/api/v1/kegiatan	200	
+bunga	/api/v1/kegiatan/<id-kegiatan>	404	
+andi	/api/v1/kegiatan/<id-kegiatan>	200	
+tamu	/api/v1/verifikasi/{kode}	200	

@@ -1,0 +1,65 @@
+# Verifikasi DT4 sesudah semua mutasi sementara dipulihkan, 2026-12-22T14:58:26Z
+$ git status --short   (kosong = bersih)
+$ git rev-parse --short HEAD
+763072d
+$ npx tsc --noEmit
+.next/types/validator.ts(409,39): error TS2307: Cannot find module '../../src/app/dasbor/layout.js' or its corresponding type declarations.
+.next/types/validator.ts(417,69): error TS2344: Type '__InvalidParamMatchingKeys' does not satisfy the constraint 'never'.
+  Type 'string' is not assignable to type 'never'.
+kode keluar: 2
+$ npm run lint
+kode keluar: 0
+$ npm run build
+▲ Next.js 16.5.3 (Turbopack)
+- Environments: .env
+✓ Running next.config.ts took 18ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 713ms
+  Running TypeScript ...
+  Finished TypeScript in 2.7s ...
+  Collecting page data using 19 workers ...
+  Generating static pages using 19 workers (0/16) ...
+  Generating static pages using 19 workers (4/16) 
+  Generating static pages using 19 workers (8/16) 
+  Generating static pages using 19 workers (12/16) 
+✓ Generating static pages using 19 workers (16/16) in 165ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/auth/[...all]
+├ ƒ /api/health
+├ ƒ /api/v1/kegiatan
+├ ƒ /api/v1/kegiatan/[id]
+├ ƒ /api/v1/kegiatan/[id]/sertifikat
+├ ƒ /api/v1/kunci
+├ ƒ /api/v1/kunci/[kid]/cabut
+├ ƒ /api/v1/kunci/rotasi
+├ ƒ /api/v1/sertifikat
+├ ƒ /api/v1/sertifikat/[id]
+├ ƒ /api/v1/sertifikat/[id]/berkas
+├ ƒ /api/v1/sertifikat/[id]/cabut
+├ ƒ /api/v1/sertifikat/[id]/notifikasi
+├ ƒ /api/v1/verifikasi
+├ ƒ /api/v1/verifikasi/[kode]
+├ ƒ /api/vitals
+├ ○ /daftar
+├ ƒ /dasbor
+├ ƒ /dasbor/kegiatan/[id]
+├ ƒ /dasbor/kegiatan/[id]/ubah
+├ ƒ /dasbor/kegiatan/baru
+├ ƒ /dasbor/kunci
+├ ƒ /dasbor/sertifikat/[id]
+├ ƒ /masuk
+├ ○ /verifikasi
+└ ƒ /verifikasi/[kode]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+kode keluar: 0

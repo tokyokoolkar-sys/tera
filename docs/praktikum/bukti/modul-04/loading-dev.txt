@@ -1,0 +1,4 @@
+# 2026-12-22T14:56:16.396Z http://localhost:<port>/verifikasi/TERA-ABCD-EFGH-JKMN-PQRS
+status dokumen: 200; penanda "Memeriksa tanda tangan dan status sertifikat" tampil setelah 560 ms
+h1: []
+galat konsol peramban: (tidak ada)

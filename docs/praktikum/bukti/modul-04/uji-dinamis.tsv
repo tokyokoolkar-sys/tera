@@ -1,0 +1,21 @@
+# Uji rute dinamis, build produksi 763072d, basis data tera_test, 2026-12-22T15:01:08Z
+akun	jalur	curl	status (fetch)	content-type	pesan yang tampil
+tamu	/verifikasi/{kode-sah}	200	200	text/html	Sertifikat ini asli dan masih berlaku.
+tamu	/verifikasi/{kode-dicabut}	200	200	text/html	Sertifikat ini asli, tetapi sudah dicabut oleh penerbitnya.
+tamu	/verifikasi/{kode-sah, huruf kecil}	200	200	text/html	Sertifikat ini asli dan masih berlaku.
+tamu	/verifikasi/TERA-0000-0000-0000-0000	200	200	text/html	Kode ini tidak terdaftar di Tera.
+tamu	/verifikasi/bukan-kode	200	200	text/html	Masukan tidak dapat diperiksa.
+tamu	/verifikasi/TERA-%ZZ	400	400	text/plain	teks: Permintaan tidak sah: URL memuat pengodean persen yang rusak.
+tamu	/verifikasi/%E0%A4%A	400	400	text/plain	teks: Permintaan tidak sah: URL memuat pengodean persen yang rusak.
+tamu	/api/v1/verifikasi/{kode-sah}	200	200	application/json	SAH
+tamu	/api/v1/verifikasi/TERA-0000-0000-0000-0000	404	404	application/problem+json	404
+tamu	/api/v1/verifikasi/bukan-kode	400	400	application/problem+json	400
+tamu	/api/v1/verifikasi/TERA-%ZZ	400	400	application/problem+json	400
+andi	/dasbor/kegiatan/<id-kegiatan-andi>	200	200	text/html	Lokakarya Uji E2E 1797951027752
+andi	/dasbor/kegiatan/<id-kegiatan-bunga>	404	404	text/html	title: Halaman tidak ditemukan · Tera (isi dirender di peramban)
+andi	/dasbor/kegiatan/3f6c1a2e-0000-4000-8000-000000000000	404	404	text/html	title: Halaman tidak ditemukan · Tera (isi dirender di peramban)
+andi	/dasbor/kegiatan/bukan-uuid	404	404	text/html	title: Halaman tidak ditemukan · Tera (isi dirender di peramban)
+andi	/dasbor/kegiatan/%ZZ	400	400	text/plain	teks: Permintaan tidak sah: URL memuat pengodean persen yang rusak.
+andi	/dasbor/kegiatan/<ID-KEGIATAN-ANDI, huruf besar>	200	200	text/html	Lokakarya Uji E2E 1797951027752
+andi	/dasbor/kegiatan/<id-kegiatan-andi>/ubah	200	200	text/html	Ubah kegiatan
+bunga	/dasbor/kegiatan/<id-kegiatan-andi>/ubah	404	404	text/html	title: Halaman tidak ditemukan · Tera (isi dirender di peramban)
