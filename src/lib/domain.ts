@@ -23,7 +23,3 @@ export const LABEL_KATEGORI: Record<KategoriKegiatan, string> = {
 
 export type StatusSertifikat = "TERBIT" | "DICABUT";
 export type StatusKunci = "AKTIF" | "NONAKTIF" | "DICABUT";
-
-// SENGAJA SALAH (lab CI Modul 13, branch lab/ci-merah): "RAPAT" bukan anggota KategoriKegiatan,
-// sehingga langkah "Pemeriksaan tipe" harus gagal dan langkah sesudahnya tidak dijalankan.
-export const KATEGORI_BAWAAN: KategoriKegiatan = "RAPAT";
