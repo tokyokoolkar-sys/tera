@@ -1,0 +1,21 @@
+Lighthouse 13.9.1, kategori Accessibility, emulasi seluler bawaan, Chrome/159.0.0.0 headless
+Target: build produksi lokal (next start) http://localhost:3000, data sintetis. {kode} = kode sertifikat sintetis berstatus TERBIT.
+
+== sebelum perbaikan ==
+/                    skor 100  waktu 2026-12-22T09:40:15.511Z
+    gagal: label-content-name-mismatch (bobot 0) -> body.flex > header.border-b > div.mx-auto > a.flex
+/verifikasi          skor 100  waktu 2026-12-22T09:40:22.739Z
+    gagal: label-content-name-mismatch (bobot 0) -> body.flex > header.border-b > div.mx-auto > a.flex
+/verifikasi/{kode}   skor  91  waktu 2026-12-22T09:40:29.766Z
+    gagal: definition-list (bobot 7) -> section.bg-paper > div.flex > div.min-w-0 > dl.mt-8
+    gagal: dlitem (bobot 7) -> dl.mt-8 > div.sm:col-span-2 > div.min-w-0 > dt.font-mono | dl.mt-8 > div.sm:col-span-2 > div.min-w-0 > dd.mt-1
+    gagal: label-content-name-mismatch (bobot 0) -> body.flex > header.border-b > div.mx-auto > a.flex
+/masuk               skor 100  waktu 2026-12-22T09:40:37.043Z
+    gagal: label-content-name-mismatch (bobot 0) -> body.flex > header.border-b > div.mx-auto > a.flex
+
+== sesudah perbaikan ==
+/                    skor 100  waktu 2026-12-22T09:42:45.650Z
+/verifikasi          skor 100  waktu 2026-12-22T09:42:52.784Z
+/verifikasi/{kode}   skor 100  waktu 2026-12-22T09:42:59.660Z
+/masuk               skor 100  waktu 2026-12-22T09:43:06.496Z
+

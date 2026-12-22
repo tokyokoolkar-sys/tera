@@ -19,6 +19,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   saringan akses; lebih dari 100 karakter → 422.
 - `docs/praktikum/modul-11.md` dan `docs/praktikum/bukti/modul-11/`: Dokumen Teknis Modul 11 (laboratorium keamanan)
   dengan bukti sebelum/sesudah untuk IDOR, SQL injection, XSS, header, `npm audit`, batas masuk, dan log.
+- `docs/praktikum/modul-02.md` dan `docs/praktikum/bukti/modul-02/`: Dokumen Teknis Modul 2 dengan audit axe-core,
+  Lighthouse, papan ketik, dan tangkapan layar 360/768/1280 px.
 - `docs/praktikum/modul-05.md` dan `docs/praktikum/bukti/modul-05/`: Dokumen Teknis Modul 5 dengan 15 kasus uji validasi
   formulir (5 melewati batasan klien) dan tangkapan layar galat per kolom.
 - Uji E2E Playwright (`playwright.config.ts`, `tests/e2e/`, `npm run e2e`): proyek setup dengan storageState, server
@@ -36,6 +38,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   `mysql2` 3.25.0) → 0 temuan.
 
 ### Diperbaiki
+- Aksesibilitas: nama tautan logo memuat teks terlihatnya (WCAG 2.5.3); halaman hasil verifikasi punya `h1` dan
+  struktur `dl` yang sah (Lighthouse 91 → 100); `main` menerima fokus dari tautan lewati.
 - `/dasbor` dan `/dasbor/kegiatan/[id]` milik penerbit tidak lagi lebih lebar dari layar ponsel. Pada lebar 360
   dan 390 px kedua halaman tampil 596 px karena bagian grid melebar mengikuti tabel sertifikat; kini bagian grid
   diberi `min-w-0` sehingga tabel menggulir di dalam kotaknya sendiri. Lebar minimum tabel sertifikat diturunkan

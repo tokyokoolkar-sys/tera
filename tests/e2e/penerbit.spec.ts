@@ -36,7 +36,7 @@ test("Andi membuat kegiatan, menerbitkan sertifikat, lalu tamu memverifikasinya"
   await halaman.getByLabel("Kode sertifikat").fill(kode!.toLowerCase());
   await halaman.getByRole("button", { name: "Periksa keaslian" }).click();
   await expect(halaman).toHaveURL(new RegExp(`/verifikasi/${kode}$`));
-  await expect(halaman.getByText("Sertifikat ini asli dan masih berlaku.")).toBeVisible();
+  await expect(halaman.getByRole("heading", { level: 1, name: "Sertifikat ini asli dan masih berlaku." })).toBeVisible();
   await expect(halaman.getByText(nama)).toBeVisible();
   await tamu.close();
 });

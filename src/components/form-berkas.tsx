@@ -55,7 +55,7 @@ export function FormBerkas({ periksa }: { periksa: (teks: string) => Promise<Has
           {sibuk ? "Memeriksa tanda tangan…" : "Periksa berkas"}
         </Tombol>
       </form>
-      {keadaan.tahap === "selesai" ? <HasilVerifikasi hasil={keadaan.hasil} /> : null}
+      {keadaan.tahap === "selesai" ? <HasilVerifikasi hasil={keadaan.hasil} judul="h3" /> : null}
     </div>
   );
 }

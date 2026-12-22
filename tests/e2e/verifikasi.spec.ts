@@ -8,7 +8,7 @@ test("kode yang formatnya benar tetapi tidak terdaftar → pesan tidak terdaftar
   await page.getByLabel("Kode sertifikat").fill("TERA-AAAA-BBBB-CCCC-DDDD");
   await page.getByRole("button", { name: "Periksa keaslian" }).click();
   await expect(page).toHaveURL(/\/verifikasi\/TERA-AAAA-BBBB-CCCC-DDDD$/);
-  await expect(page.getByText("Kode ini tidak terdaftar di Tera.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Kode ini tidak terdaftar di Tera." })).toBeVisible();
 });
 
 test("sertifikat yang dicabut penerbit → asli tetapi dicabut", async ({ page, playwright }) => {
@@ -18,5 +18,5 @@ test("sertifikat yang dicabut penerbit → asli tetapi dicabut", async ({ page, 
   expect(dicabut, "seed memuat satu sertifikat yang dicabut").toBeDefined();
 
   await page.goto(`/verifikasi/${dicabut!.kode}`);
-  await expect(page.getByText("Sertifikat ini asli, tetapi sudah dicabut oleh penerbitnya.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Sertifikat ini asli, tetapi sudah dicabut oleh penerbitnya." })).toBeVisible();
 });

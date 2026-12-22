@@ -16,7 +16,7 @@ export default async function HalamanHasil({ params }: PageProps<"/verifikasi/[k
     <div className="mx-auto max-w-4xl px-5 py-12">
       <p className="font-mono text-xs uppercase tracking-widest text-muted">Hasil verifikasi</p>
       <div className="mt-4">
-        <HasilVerifikasi hasil={hasil} />
+        <HasilVerifikasi hasil={hasil} judul="h1" />
       </div>
       <p className="mt-8 text-sm text-muted">
         Hasil ini dihitung ulang setiap kali halaman dibuka.{" "}

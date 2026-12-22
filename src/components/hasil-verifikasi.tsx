@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { LABEL_KATEGORI, LABEL_PERAN_SERTIFIKAT } from "@/lib/domain";
 import type { HasilPeriksa } from "@/lib/sertifikat/periksa";
 import type { HasilTampil } from "@/lib/sertifikat/tampil";
@@ -16,7 +17,11 @@ function tanggal(iso: string): string {
   return new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(new Date(iso));
 }
 
-export function HasilVerifikasi({ hasil }: { hasil: HasilTampil }) {
+/**
+ * `judul` mengikuti letak komponen: `h1` di halaman hasil (satu-satunya judul halaman),
+ * `h3` di dalam bagian "Dengan berkas" yang sudah berjudul `h2`.
+ */
+export function HasilVerifikasi({ hasil, judul: Judul }: { hasil: HasilTampil; judul: "h1" | "h3" }) {
   const payload = "payload" in hasil ? hasil.payload : null;
   const alasan = "alasan" in hasil ? hasil.alasan : null;
   const catatanKunci = hasil.status === "SAH" ? hasil.catatanKunci : null;
@@ -26,9 +31,9 @@ export function HasilVerifikasi({ hasil }: { hasil: HasilTampil }) {
       <div className="flex flex-col gap-8 md:flex-row md:items-start">
         {hasil.status === "MASUKAN_TIDAK_SAH" ? null : <StatusCap status={hasil.status} />}
         <div className="min-w-0 flex-1">
-          <h2 id="judul-hasil" className="font-serif text-2xl md:text-3xl">
+          <Judul id="judul-hasil" className="font-serif text-2xl md:text-3xl">
             {RINGKASAN[hasil.status]}
-          </h2>
+          </Judul>
           {alasan ? <p className="mt-2 text-muted">{alasan}</p> : null}
           {catatanKunci ? <p className="mt-2 text-amber">{catatanKunci}</p> : null}
 
@@ -45,16 +50,21 @@ export function HasilVerifikasi({ hasil }: { hasil: HasilTampil }) {
               <Baris label="Diterbitkan" nilai={tanggal(payload.diterbitkan)} />
               {hasil.status === "DICABUT" ? <Baris label="Dicabut" nilai={tanggal(hasil.dicabutPada)} /> : null}
               {hasil.sidikJariKunci ? (
-                <div className="sm:col-span-2">
-                  <Baris label="Sidik jari kunci publik (SHA-256)" nilai={hasil.sidikJariKunci} mono />
-                  <p className="mt-1 text-xs text-muted">
-                    Cocokkan dengan sidik jari yang diumumkan penerbit di kanal resminya, atau lihat registri{" "}
-                    <a href="/api/v1/kunci" className="underline underline-offset-2">
-                      /api/v1/kunci
-                    </a>
-                    .
-                  </p>
-                </div>
+                <Baris
+                  label="Sidik jari kunci publik (SHA-256)"
+                  nilai={hasil.sidikJariKunci}
+                  mono
+                  lebar
+                  catatan={
+                    <>
+                      Cocokkan dengan sidik jari yang diumumkan penerbit di kanal resminya, atau lihat registri{" "}
+                      <a href="/api/v1/kunci" className="underline underline-offset-2">
+                        /api/v1/kunci
+                      </a>
+                      .
+                    </>
+                  }
+                />
               ) : null}
             </dl>
           ) : null}
@@ -64,11 +74,16 @@ export function HasilVerifikasi({ hasil }: { hasil: HasilTampil }) {
   );
 }
 
-function Baris({ label, nilai, mono, besar }: { label: string; nilai: string; mono?: boolean; besar?: boolean }) {
+type PropsBaris = { label: string; nilai: string; mono?: boolean; besar?: boolean; lebar?: boolean; catatan?: ReactNode };
+
+// Satu pembungkus <div> per pasangan dt/dd: HTML hanya mengizinkan satu tingkat <div> di dalam <dl>,
+// dan isinya hanya dt lalu dd. Catatan tambahan karena itu menjadi <dd> kedua, bukan <p>.
+function Baris({ label, nilai, mono, besar, lebar, catatan }: PropsBaris) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${lebar ? "sm:col-span-2" : ""}`}>
       <dt className="font-mono text-xs uppercase tracking-wider text-muted">{label}</dt>
       <dd className={`mt-1 break-words ${mono ? "font-mono text-sm" : ""} ${besar ? "font-serif text-xl" : ""}`}>{nilai}</dd>
+      {catatan ? <dd className="mt-1 text-xs text-muted">{catatan}</dd> : null}
     </div>
   );
 }

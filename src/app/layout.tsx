@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Lewati ke isi utama
         </a>
         <SiteHeader />
-        <main id="isi" className="flex-1">
+        <main id="isi" tabIndex={-1} className="flex-1 focus-visible:outline-none">
           {children}
         </main>
         <SiteFooter />

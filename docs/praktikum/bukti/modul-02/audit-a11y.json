@@ -1,0 +1,541 @@
+{
+  "kode": "TERA-Q84J…",
+  "halaman": [
+    {
+      "nama": "Beranda",
+      "jalur": "/",
+      "masuk": false,
+      "lang": "id",
+      "title": "Tera — Sertifikat yang dapat dibuktikan",
+      "landmark": [
+        {
+          "peran": "banner",
+          "elemen": "header",
+          "label": ""
+        },
+        {
+          "peran": "navigation",
+          "elemen": "nav",
+          "label": "Navigasi utama"
+        },
+        {
+          "peran": "main",
+          "elemen": "main",
+          "label": ""
+        },
+        {
+          "peran": "region",
+          "elemen": "section",
+          "label": "Cara kerja"
+        },
+        {
+          "peran": "region",
+          "elemen": "section",
+          "label": "Apa yang tertangkap"
+        },
+        {
+          "peran": "contentinfo",
+          "elemen": "footer",
+          "label": ""
+        }
+      ],
+      "judul": [
+        "h1 Sertifikat yang dapat dibuktikan, bukan sekadar dipercaya.",
+        "h2 Periksa sertifikat",
+        "h2 Cara kerja",
+        "h3 Penerbit menerbitkan",
+        "h3 Penerima menyimpan",
+        "h3 Siapa pun memeriksa",
+        "h2 Apa yang tertangkap"
+      ],
+      "lompat": [],
+      "axe": {
+        "versi": "4.14.1",
+        "pelanggaran": [],
+        "lulus": 48,
+        "tidakTentu": [
+          "color-contrast"
+        ]
+      },
+      "lebar": [
+        {
+          "lebar": 360,
+          "scrollWidth": 360,
+          "clientWidth": 360,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 1280,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "gulirSamping": false
+        }
+      ]
+    },
+    {
+      "nama": "Verifikasi",
+      "jalur": "/verifikasi",
+      "masuk": false,
+      "lang": "id",
+      "title": "Verifikasi sertifikat · Tera",
+      "landmark": [
+        {
+          "peran": "banner",
+          "elemen": "header",
+          "label": ""
+        },
+        {
+          "peran": "navigation",
+          "elemen": "nav",
+          "label": "Navigasi utama"
+        },
+        {
+          "peran": "main",
+          "elemen": "main",
+          "label": ""
+        },
+        {
+          "peran": "region",
+          "elemen": "section",
+          "label": "Dengan kode"
+        },
+        {
+          "peran": "region",
+          "elemen": "section",
+          "label": "Dengan berkas"
+        },
+        {
+          "peran": "contentinfo",
+          "elemen": "footer",
+          "label": ""
+        }
+      ],
+      "judul": [
+        "h1 Verifikasi sertifikat",
+        "h2 Dengan kode",
+        "h2 Dengan berkas"
+      ],
+      "lompat": [],
+      "axe": {
+        "versi": "4.14.1",
+        "pelanggaran": [],
+        "lulus": 41,
+        "tidakTentu": [
+          "color-contrast"
+        ]
+      },
+      "lebar": [
+        {
+          "lebar": 360,
+          "scrollWidth": 360,
+          "clientWidth": 360,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 1280,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "gulirSamping": false
+        }
+      ]
+    },
+    {
+      "nama": "Hasil verifikasi",
+      "jalur": "/verifikasi/{kode}",
+      "masuk": false,
+      "lang": "id",
+      "title": "Hasil verifikasi · Tera",
+      "landmark": [
+        {
+          "peran": "banner",
+          "elemen": "header",
+          "label": ""
+        },
+        {
+          "peran": "navigation",
+          "elemen": "nav",
+          "label": "Navigasi utama"
+        },
+        {
+          "peran": "main",
+          "elemen": "main",
+          "label": ""
+        },
+        {
+          "peran": "region",
+          "elemen": "section",
+          "label": "Sertifikat ini asli dan masih berlaku."
+        },
+        {
+          "peran": "contentinfo",
+          "elemen": "footer",
+          "label": ""
+        }
+      ],
+      "judul": [
+        "h1 Sertifikat ini asli dan masih berlaku."
+      ],
+      "lompat": [],
+      "axe": {
+        "versi": "4.14.1",
+        "pelanggaran": [],
+        "lulus": 40,
+        "tidakTentu": [
+          "color-contrast"
+        ]
+      },
+      "lebar": [
+        {
+          "lebar": 360,
+          "scrollWidth": 360,
+          "clientWidth": 360,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 1280,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "gulirSamping": false
+        }
+      ]
+    },
+    {
+      "nama": "Masuk",
+      "jalur": "/masuk",
+      "masuk": false,
+      "lang": "id",
+      "title": "Masuk · Tera",
+      "landmark": [
+        {
+          "peran": "banner",
+          "elemen": "header",
+          "label": ""
+        },
+        {
+          "peran": "navigation",
+          "elemen": "nav",
+          "label": "Navigasi utama"
+        },
+        {
+          "peran": "main",
+          "elemen": "main",
+          "label": ""
+        },
+        {
+          "peran": "contentinfo",
+          "elemen": "footer",
+          "label": ""
+        }
+      ],
+      "judul": [
+        "h1 Masuk ke Tera"
+      ],
+      "lompat": [],
+      "axe": {
+        "versi": "4.14.1",
+        "pelanggaran": [],
+        "lulus": 42,
+        "tidakTentu": [
+          "color-contrast"
+        ]
+      },
+      "lebar": [
+        {
+          "lebar": 360,
+          "scrollWidth": 360,
+          "clientWidth": 360,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 1280,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "gulirSamping": false
+        }
+      ]
+    },
+    {
+      "nama": "Dasbor (penerbit)",
+      "jalur": "/dasbor",
+      "masuk": true,
+      "lang": "id",
+      "title": "Dasbor · Tera",
+      "landmark": [
+        {
+          "peran": "banner",
+          "elemen": "header",
+          "label": ""
+        },
+        {
+          "peran": "navigation",
+          "elemen": "nav",
+          "label": "Navigasi utama"
+        },
+        {
+          "peran": "main",
+          "elemen": "main",
+          "label": ""
+        },
+        {
+          "peran": "region",
+          "elemen": "section",
+          "label": "Sertifikat terbaru"
+        },
+        {
+          "peran": "region",
+          "elemen": "section",
+          "label": "Kegiatan"
+        },
+        {
+          "peran": "contentinfo",
+          "elemen": "footer",
+          "label": ""
+        }
+      ],
+      "judul": [
+        "h1 Dasbor penerbit",
+        "h2 Sertifikat terbaru",
+        "h2 Kegiatan"
+      ],
+      "lompat": [],
+      "axe": {
+        "versi": "4.14.1",
+        "pelanggaran": [],
+        "lulus": 46,
+        "tidakTentu": [
+          "color-contrast"
+        ]
+      },
+      "lebar": [
+        {
+          "lebar": 360,
+          "scrollWidth": 360,
+          "clientWidth": 360,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 1280,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "gulirSamping": false
+        }
+      ]
+    },
+    {
+      "nama": "Buat kegiatan",
+      "jalur": "/dasbor/kegiatan/baru",
+      "masuk": true,
+      "lang": "id",
+      "title": "Kegiatan baru · Tera",
+      "landmark": [
+        {
+          "peran": "banner",
+          "elemen": "header",
+          "label": ""
+        },
+        {
+          "peran": "navigation",
+          "elemen": "nav",
+          "label": "Navigasi utama"
+        },
+        {
+          "peran": "main",
+          "elemen": "main",
+          "label": ""
+        },
+        {
+          "peran": "contentinfo",
+          "elemen": "footer",
+          "label": ""
+        }
+      ],
+      "judul": [
+        "h1 Kegiatan baru"
+      ],
+      "lompat": [],
+      "axe": {
+        "versi": "4.14.1",
+        "pelanggaran": [],
+        "lulus": 41,
+        "tidakTentu": [
+          "color-contrast"
+        ]
+      },
+      "lebar": [
+        {
+          "lebar": 360,
+          "scrollWidth": 360,
+          "clientWidth": 360,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 768,
+          "scrollWidth": 768,
+          "clientWidth": 768,
+          "gulirSamping": false
+        },
+        {
+          "lebar": 1280,
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "gulirSamping": false
+        }
+      ]
+    }
+  ],
+  "papanKetik": {
+    "urutan": [
+      {
+        "n": 1,
+        "elemen": "a",
+        "teks": "Lewati ke isi utama",
+        "tujuan": "#isi",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 2,
+        "elemen": "a",
+        "teks": "TTera, ke beranda",
+        "tujuan": "/",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 3,
+        "elemen": "a",
+        "teks": "Verifikasi",
+        "tujuan": "/verifikasi",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 4,
+        "elemen": "a",
+        "teks": "Masuk",
+        "tujuan": "/masuk",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 5,
+        "elemen": "a",
+        "teks": "Terbitkan sertifikat",
+        "tujuan": "/dasbor",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 6,
+        "elemen": "a",
+        "teks": "Periksa berkas",
+        "tujuan": "/verifikasi",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 7,
+        "elemen": "input",
+        "teks": "TERA-XXXX-XXXX-XXXX-XXXX",
+        "tujuan": "",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 8,
+        "elemen": "button",
+        "teks": "Periksa keaslian",
+        "tujuan": "",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 9,
+        "elemen": "body",
+        "teks": "Lewati ke isi utamaTTera, ke berandaVerifikasiMasu",
+        "tujuan": "",
+        "fokusTerlihat": false,
+        "outline": "3px none"
+      },
+      {
+        "n": 10,
+        "elemen": "a",
+        "teks": "Lewati ke isi utama",
+        "tujuan": "#isi",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 11,
+        "elemen": "a",
+        "teks": "TTera, ke beranda",
+        "tujuan": "/",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 12,
+        "elemen": "a",
+        "teks": "Verifikasi",
+        "tujuan": "/verifikasi",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 13,
+        "elemen": "a",
+        "teks": "Masuk",
+        "tujuan": "/masuk",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      },
+      {
+        "n": 14,
+        "elemen": "a",
+        "teks": "Terbitkan sertifikat",
+        "tujuan": "/dasbor",
+        "fokusTerlihat": true,
+        "outline": "2px solid"
+      }
+    ],
+    "sesudahLewati": {
+      "hash": "#isi",
+      "aktif": "isi",
+      "tabBerikutnya": "Terbitkan sertifikat"
+    },
+    "verifikasiPapanKetik": {
+      "url": "/verifikasi/{kode}",
+      "sah": true
+    }
+  }
+}
