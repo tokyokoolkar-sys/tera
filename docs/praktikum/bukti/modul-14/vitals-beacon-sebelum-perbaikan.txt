@@ -1,0 +1,15 @@
+# Respons /api/vitals dilihat dari Playwright, 2026-12-22 12:26:34Z.
+# Build antara: 2185ec7 + percobaan pertama perbaikan rute (rute dari entri navigation); enum navigasi belum diubah,
+# sama dengan 2185ec7. Hanya baris selain 204 yang dicetak. 24 beacon, 10 ditolak 422, semuanya pada field navigasi.
+# Kode sertifikat diganti {kode}, id kegiatan <id>.
+beacon terkirim: 24
+2026-12-22T12:26:34.908Z POST 422 dari /verifikasi/{kode} [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:35.590Z POST 422 dari /dasbor [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:36.581Z POST 422 dari /dasbor/kegiatan/<id> [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:37.094Z POST 422 dari /dasbor [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:37.094Z POST 422 dari /dasbor [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:37.094Z POST 422 dari /dasbor [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:37.612Z POST 422 dari /dasbor [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:37.645Z POST 422 dari / [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:37.646Z POST 422 dari / [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]
+2026-12-22T12:26:37.647Z POST 422 dari / [{"field":"navigasi","pesan":"Invalid option: expected one of \"navigate\"|\"reload\"|\"back-forward\"|\"back-forward-cache\"|\"prerender\"|\"restore\""}]

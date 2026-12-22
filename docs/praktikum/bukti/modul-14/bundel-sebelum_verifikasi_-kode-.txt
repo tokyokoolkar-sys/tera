@@ -1,0 +1,9 @@
+== /verifikasi/[kode]: chunk awal: 599.9 KiB asli, ~226.9 KiB gzip, 200 modul
+    313.0 KiB  ~127.9 KiB gzip   147 modul  paket next
+    203.5 KiB  ~ 64.4 KiB gzip     4 modul  paket react-dom (lewat next)
+     23.6 KiB  ~  7.7 KiB gzip     3 modul  paket react-server-dom-turbopack (lewat next)
+   modul tunggal terbesar:
+    199.5 KiB  ~ 62.9 KiB gzip  node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js
+    110.0 KiB  ~ 38.5 KiB gzip  node_modules/next/dist/build/polyfills/polyfill-nomodule.js
+     23.5 KiB  ~  7.6 KiB gzip  node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js
+== /verifikasi/[kode]: chunk asinkron (import dinamis): 0.0 KiB asli, ~0.0 KiB gzip, 0 modul

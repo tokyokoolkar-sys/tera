@@ -1,0 +1,7 @@
+# /dasbor dengan cookie sesi palsu (token dan tanda tangan acak), build dari pohon kerja setelah f118751 + streaming, sesudah streaming
+HTTP/1.1 307 Temporary Redirect
+location: /masuk?kembali=%2Fdasbor
+Content-Type: text/html; charset=utf-8
+# tanpa cookie
+HTTP/1.1 307 Temporary Redirect
+location: /masuk?kembali=%2Fdasbor

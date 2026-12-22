@@ -1,0 +1,16 @@
+== /: chunk awal: 571.1 KiB asli, ~214.1 KiB gzip, 175 modul
+    313.1 KiB  ~128.0 KiB gzip   147 modul  paket next
+    203.5 KiB  ~ 64.4 KiB gzip     4 modul  paket react-dom (lewat next)
+     23.6 KiB  ~  7.7 KiB gzip     3 modul  paket react-server-dom-turbopack (lewat next)
+   modul tunggal terbesar:
+    199.5 KiB  ~ 62.9 KiB gzip  node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js
+    110.0 KiB  ~ 38.5 KiB gzip  node_modules/next/dist/build/polyfills/polyfill-nomodule.js
+     23.5 KiB  ~  7.6 KiB gzip  node_modules/next/dist/compiled/react-server-dom-turbopack/cjs/react-server-dom-turbopack-client.browser.production.js
+== /: chunk asinkron (import dinamis): 33.0 KiB asli, ~15.0 KiB gzip, 30 modul
+     12.8 KiB  ~  6.3 KiB gzip    15 modul  paket better-auth
+     11.4 KiB  ~  4.2 KiB gzip     1 modul  paket @better-fetch/fetch
+      3.9 KiB  ~  1.9 KiB gzip     7 modul  paket @better-auth/core
+   modul tunggal terbesar:
+     11.4 KiB  ~  4.2 KiB gzip  node_modules/@better-fetch/fetch/dist/index.js
+      2.5 KiB  ~  1.0 KiB gzip  node_modules/@better-auth/core/dist/error/codes.mjs
+      2.3 KiB  ~  1.0 KiB gzip  node_modules/better-auth/dist/client/config.mjs

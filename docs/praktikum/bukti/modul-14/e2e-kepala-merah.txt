@@ -1,0 +1,57 @@
+Running 6 tests using 1 worker
+  ok 1 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Andi Pratama (824ms)
+  ok 2 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Bunga Lestari (487ms)
+  ok 3 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Citra Dewi (494ms)
+  ok 4 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Dedi Kurniawan (476ms)
+  x  5 [chrome] › tests\e2e\kepala-situs.spec.ts:24:1 › halaman publik tanpa sesi tidak mengunduh klien Better Auth (869ms)
+  x  6 [chrome] › tests\e2e\kepala-situs.spec.ts:34:1 › masuk mengganti kepala situs tanpa muat ulang; Keluar memuat kodenya saat diklik lalu mengakhiri sesi (1.3s)
+  1) [chrome] › tests\e2e\kepala-situs.spec.ts:24:1 › halaman publik tanpa sesi tidak mengunduh klien Better Auth 
+    Error: expect(received).toEqual(expected) // deep equality
+    - Expected  - 1
+    + Received  + 3
+    - Array []
+    + Array [
+    +   "http://localhost:3110/_next/static/chunks/1gzg13anqskp0.js",
+    + ]
+      29 |   const semua = await skrip();
+      30 |   expect(semua.length).toBeGreaterThan(0);
+    > 31 |   expect(semua.filter((s) => memuatBetterAuth(s.teks)).map((s) => s.url)).toEqual([]);
+         |                                                                           ^
+      32 | });
+      33 |
+      34 | test("masuk mengganti kepala situs tanpa muat ulang; Keluar memuat kodenya saat diklik lalu mengakhiri sesi", async ({
+        at E:\ataspace\playground\Kampus\tera\tests\e2e\kepala-situs.spec.ts:31:75
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\kepala-situs-halaman-publi-89f64-mengunduh-klien-Better-Auth-chrome\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results\kepala-situs-halaman-publi-89f64-mengunduh-klien-Better-Auth-chrome\error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\kepala-situs-halaman-publi-89f64-mengunduh-klien-Better-Auth-chrome\trace.zip
+    Usage:
+        npx playwright show-trace test-results\kepala-situs-halaman-publi-89f64-mengunduh-klien-Better-Auth-chrome\trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2) [chrome] › tests\e2e\kepala-situs.spec.ts:34:1 › masuk mengganti kepala situs tanpa muat ulang; Keluar memuat kodenya saat diklik lalu mengakhiri sesi 
+    Error: expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+      53 |   await expect(kepala.getByRole("link", { name: "Masuk" })).toBeVisible();
+      54 |   // Kode keluar (klien Better Auth) diunduh setelah klik, bukan saat halaman dibuka.
+    > 55 |   expect((await skripSaatKeluar()).some((s) => memuatBetterAuth(s.teks))).toBe(true);
+         |                                                                           ^
+      56 |
+      57 |   // Sesi benar-benar berakhir di server, bukan hanya di tampilan.
+      58 |   await page.goto("/dasbor");
+        at E:\ataspace\playground\Kampus\tera\tests\e2e\kepala-situs.spec.ts:55:75
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\kepala-situs-masuk-menggan-73076-diklik-lalu-mengakhiri-sesi-chrome\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+    Error Context: test-results\kepala-situs-masuk-menggan-73076-diklik-lalu-mengakhiri-sesi-chrome\error-context.md
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\kepala-situs-masuk-menggan-73076-diklik-lalu-mengakhiri-sesi-chrome\trace.zip
+    Usage:
+        npx playwright show-trace test-results\kepala-situs-masuk-menggan-73076-diklik-lalu-mengakhiri-sesi-chrome\trace.zip
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+  2 failed
+    [chrome] › tests\e2e\kepala-situs.spec.ts:24:1 › halaman publik tanpa sesi tidak mengunduh klien Better Auth 
+    [chrome] › tests\e2e\kepala-situs.spec.ts:34:1 › masuk mengganti kepala situs tanpa muat ulang; Keluar memuat kodenya saat diklik lalu mengakhiri sesi 
+  4 passed (13.4s)

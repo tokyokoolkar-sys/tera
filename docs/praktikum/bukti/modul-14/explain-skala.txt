@@ -1,0 +1,75 @@
+Pager usage is off.
+Timing is off.
+BEGIN
+=== Skala (transaksi, ROLLBACK): +98.000 baris sintetis untuk Andi, disalin dari baris yang ada
+INSERT 0 98245
+ANALYZE
+ sertifikat_andi 
+-----------------
+          100250
+(1 row)
+
+=== S1. Dasbor penerbit LIMIT 10, indeks yang ada (kueri Prisma sesudah commit 99eaf8f)
+                                           QUERY PLAN                                            
+-------------------------------------------------------------------------------------------------
+ Limit (actual time=26.527..26.530 rows=10.00 loops=1)
+   Buffers: shared hit=12032
+   ->  Sort (actual time=26.526..26.528 rows=10.00 loops=1)
+         Sort Key: s."diterbitkanPada" DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=12032
+         ->  Hash Join (actual time=0.027..18.851 rows=100250.00 loops=1)
+               Hash Cond: (s."kegiatanId" = j0.id)
+               Buffers: shared hit=12032
+               ->  Seq Scan on sertifikat s (actual time=0.004..10.926 rows=108252.00 loops=1)
+                     Buffers: shared hit=12028
+               ->  Hash (actual time=0.021..0.021 rows=42.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                     Buffers: shared hit=4
+                     ->  Seq Scan on kegiatan j0 (actual time=0.004..0.015 rows=42.00 loops=1)
+                           Filter: ("penerbitId" = '<id>'::text)
+                           Rows Removed by Filter: 161
+                           Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=34
+ Planning Time: 0.246 ms
+ Execution Time: 26.577 ms
+(22 rows)
+
+=== S2. Kolom penerbitId + indeks (penerbitId, diterbitkanPada DESC), filter akses lama tetap ikut (AND)
+ALTER TABLE
+UPDATE 108252
+CREATE INDEX
+ANALYZE
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.027..0.036 rows=10.00 loops=1)
+   Buffers: shared hit=2 read=6
+   ->  Nested Loop (actual time=0.026..0.035 rows=10.00 loops=1)
+         Buffers: shared hit=2 read=6
+         ->  Index Scan using uji_sertifikat_penerbit_diterbitkan on sertifikat s (actual time=0.020..0.026 rows=10.00 loops=1)
+               Index Cond: ("penerbitId" = '<id>'::text)
+               Index Searches: 1
+               Buffers: shared read=6
+         ->  Memoize (actual time=0.001..0.001 rows=1.00 loops=10)
+               Cache Key: s."kegiatanId"
+               Cache Mode: logical
+               Hits: 9  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+               Buffers: shared hit=2
+               ->  Index Scan using kegiatan_pkey on kegiatan j0 (actual time=0.004..0.004 rows=1.00 loops=1)
+                     Index Cond: (id = s."kegiatanId")
+                     Filter: ("penerbitId" = '<id>'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=61 read=13
+ Planning Time: 0.491 ms
+ Execution Time: 0.057 ms
+(22 rows)
+
+ROLLBACK
+ sertifikat_total_setelah_rollback 
+-----------------------------------
+                             10007
+(1 row)
+

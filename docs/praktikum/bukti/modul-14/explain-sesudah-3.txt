@@ -1,0 +1,74 @@
+Pager usage is off.
+=== SESUDAH-1. Kueri daftar dasbor penerbit persis seperti dikirim Prisma (commit f118751), Andi 2.005 sertifikat
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.059..0.086 rows=10.00 loops=1)
+   Buffers: shared hit=18
+   ->  Nested Loop (actual time=0.059..0.085 rows=10.00 loops=1)
+         Buffers: shared hit=18
+         ->  Index Scan using "sertifikat_penerbitId_diterbitkanPada_idx" on sertifikat (actual time=0.016..0.020 rows=10.00 loops=1)
+               Index Cond: ("penerbitId" = '<id>'::text)
+               Index Searches: 1
+               Buffers: shared hit=5
+         ->  Memoize (actual time=0.001..0.001 rows=1.00 loops=10)
+               Cache Key: sertifikat."kegiatanId"
+               Cache Mode: logical
+               Hits: 9  Misses: 1  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+               Buffers: shared hit=2
+               ->  Index Scan using kegiatan_pkey on kegiatan j0 (actual time=0.005..0.005 rows=1.00 loops=1)
+                     Index Cond: (id = sertifikat."kegiatanId")
+                     Filter: ("penerbitId" = '<id>'::text)
+                     Index Searches: 1
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=375
+ Planning Time: 1.488 ms
+ Execution Time: 0.146 ms
+(22 rows)
+
+=== SESUDAH-2. Hitungan per status (groupBy), satu kueri menggantikan dua count
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ HashAggregate (actual time=0.760..0.761 rows=2.00 loops=1)
+   Group Key: sertifikat.status
+   Batches: 1  Memory Usage: 32kB
+   Buffers: shared hit=445
+   ->  Nested Loop (actual time=0.016..0.622 rows=2005.00 loops=1)
+         Buffers: shared hit=443
+         ->  Seq Scan on kegiatan j0 (actual time=0.005..0.018 rows=42.00 loops=1)
+               Filter: ("penerbitId" = '<id>'::text)
+               Rows Removed by Filter: 161
+               Buffers: shared hit=4
+         ->  Index Scan using "sertifikat_kegiatanId_idx" on sertifikat (actual time=0.001..0.012 rows=47.74 loops=42)
+               Index Cond: ("kegiatanId" = j0.id)
+               Index Searches: 42
+               Buffers: shared hit=439
+ Planning:
+   Buffers: shared hit=24
+ Planning Time: 0.199 ms
+ Execution Time: 0.814 ms
+(18 rows)
+
+=== SEBELUM. Kueri daftar lama (tanpa LIMIT, tanpa penerbitId), untuk perbandingan pada kondisi DB yang sama
+                                                      QUERY PLAN                                                       
+-----------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=1.316..1.368 rows=2005.00 loops=1)
+   Sort Key: sertifikat."diterbitkanPada" DESC
+   Sort Method: quicksort  Memory: 487kB
+   Buffers: shared hit=448
+   ->  Nested Loop (actual time=0.012..0.776 rows=2005.00 loops=1)
+         Buffers: shared hit=445
+         ->  Seq Scan on kegiatan j0 (actual time=0.004..0.016 rows=42.00 loops=1)
+               Filter: ("penerbitId" = '<id>'::text)
+               Rows Removed by Filter: 161
+               Buffers: shared hit=4
+         ->  Index Scan using "sertifikat_kegiatanId_idx" on sertifikat (actual time=0.001..0.010 rows=47.74 loops=42)
+               Index Cond: ("kegiatanId" = j0.id)
+               Index Searches: 42
+               Buffers: shared hit=439
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.153 ms
+ Execution Time: 1.455 ms
+(18 rows)
+

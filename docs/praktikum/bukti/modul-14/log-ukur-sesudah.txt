@@ -1,0 +1,86 @@
+beban CPU awal: 40
+commit aplikasi: 5fb67b7 (kode aplikasi sama dengan 99eec26); skrip ukur: pohon kerja (coba ulang Lighthouse)
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/ --only-categories=performance --output=json --output-path=<folder-perf>\beranda-sesudah-1.json --chrome-flags=--headless=new --quiet
+beranda #1: skor 100, LCP 764 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/ --only-categories=performance --output=json --output-path=<folder-perf>\beranda-sesudah-2.json --chrome-flags=--headless=new --quiet
+beranda #2: skor 100, LCP 755 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/ --only-categories=performance --output=json --output-path=<folder-perf>\beranda-sesudah-3.json --chrome-flags=--headless=new --quiet
+beranda #3: skor 100, LCP 764 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/ --only-categories=performance --output=json --output-path=<folder-perf>\beranda-sesudah-4.json --chrome-flags=--headless=new --quiet
+beranda #4: skor 100, LCP 755 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/ --only-categories=performance --output=json --output-path=<folder-perf>\beranda-sesudah-5.json --chrome-flags=--headless=new --quiet
+beranda #5: skor 100, LCP 756 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/verifikasi/{kode} --only-categories=performance --output=json --output-path=<folder-perf>\verifikasi-hasil-sesudah-1.json --chrome-flags=--headless=new --quiet
+verifikasi-hasil #1: skor 100, LCP 632 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/verifikasi/{kode} --only-categories=performance --output=json --output-path=<folder-perf>\verifikasi-hasil-sesudah-2.json --chrome-flags=--headless=new --quiet
+verifikasi-hasil #2: skor 100, LCP 761 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/verifikasi/{kode} --only-categories=performance --output=json --output-path=<folder-perf>\verifikasi-hasil-sesudah-3.json --chrome-flags=--headless=new --quiet
+verifikasi-hasil #3: skor 100, LCP 761 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/verifikasi/{kode} --only-categories=performance --output=json --output-path=<folder-perf>\verifikasi-hasil-sesudah-4.json --chrome-flags=--headless=new --quiet
+verifikasi-hasil #4: skor 100, LCP 762 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/verifikasi/{kode} --only-categories=performance --output=json --output-path=<folder-perf>\verifikasi-hasil-sesudah-5.json --chrome-flags=--headless=new --quiet
+verifikasi-hasil #5: skor 100, LCP 762 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerbit-sesudah-1.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerbit #1: skor 100, LCP 793 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerbit-sesudah-2.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerbit #2: skor 100, LCP 927 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerbit-sesudah-3.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerbit #3: skor 100, LCP 917 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerbit-sesudah-4.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerbit #4: skor 100, LCP 922 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerbit-sesudah-5.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerbit #5: skor 100, LCP 924 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor/kegiatan/<id> --only-categories=performance --output=json --output-path=<folder-perf>\kegiatan-penerbit-sesudah-1.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+kegiatan-penerbit #1: skor 100, LCP 919 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor/kegiatan/<id> --only-categories=performance --output=json --output-path=<folder-perf>\kegiatan-penerbit-sesudah-2.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+kegiatan-penerbit #2: skor 100, LCP 918 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor/kegiatan/<id> --only-categories=performance --output=json --output-path=<folder-perf>\kegiatan-penerbit-sesudah-3.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+kegiatan-penerbit #3: skor 100, LCP 918 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor/kegiatan/<id> --only-categories=performance --output=json --output-path=<folder-perf>\kegiatan-penerbit-sesudah-4.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+kegiatan-penerbit #4: skor 100, LCP 918 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor/kegiatan/<id> --only-categories=performance --output=json --output-path=<folder-perf>\kegiatan-penerbit-sesudah-5.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+kegiatan-penerbit #5: skor 100, LCP 918 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerima-sesudah-1.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerima #1: skor 100, LCP 762 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerima-sesudah-2.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerima #2: skor 100, LCP 772 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerima-sesudah-3.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerima #3: skor 100, LCP 761 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerima-sesudah-4.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerima #4: skor 100, LCP 765 ms
+npm notice run tera@0.3.0 npx
+npm notice run lighthouse http://localhost:3130/dasbor --only-categories=performance --output=json --output-path=<folder-perf>\dasbor-penerima-sesudah-5.json --chrome-flags=--headless=new --quiet --extra-headers=<temp>\tera-lh-<id>.json
+dasbor-penerima #5: skor 100, LCP 766 ms
+(node:23268) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+sesi pengukuran dikeluarkan: HTTP 200
+sesi pengukuran dikeluarkan: HTTP 200
+/                    skor 100 (100–100)  LCP 756 ms  TBT 8 ms  CLS 0.000  JS 151 KiB  | obs LCP 202 (188–202) ms  obs load 82 ms
+/verifikasi/{kode}   skor 100 (100–100)  LCP 761 ms  TBT 9 ms  CLS 0.000  JS 151 KiB  | obs LCP 154 (139–238) ms  obs load 104 ms
+/dasbor              skor 100 (100–100)  LCP 922 ms  TBT 12 ms  CLS 0.004  JS 153 KiB  | obs LCP 185 (157–238) ms  obs load 117 ms
+/dasbor/kegiatan/<id> skor 100 (100–100)  LCP 918 ms  TBT 11 ms  CLS 0.004  JS 154 KiB  | obs LCP 172 (167–185) ms  obs load 127 ms
+/dasbor (penerima)   skor 100 (100–100)  LCP 765 ms  TBT 11 ms  CLS 0.004  JS 153 KiB  | obs LCP 155 (148–168) ms  obs load 112 ms

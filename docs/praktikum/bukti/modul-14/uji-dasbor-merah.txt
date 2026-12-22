@@ -1,0 +1,30 @@
+ RUN  v5.1.2 E:/ataspace/playground/Kampus/tera
+ ❯ |integrasi| tests/integrasi/dasbor.test.ts (3 tests | 2 failed) 399ms
+   ❯ sertifikat terbaru di dasbor (2)
+     × penerbit: n teratas sama dengan n pertama daftar lengkap, terbaru dulu, hanya miliknya 130ms
+     × penerima: hanya sertifikat untuk emailnya; email belum terverifikasi tidak melihat apa pun 49ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  |integrasi| tests/integrasi/dasbor.test.ts > sertifikat terbaru di dasbor > penerbit: n teratas sama dengan n pertama daftar lengkap, terbaru dulu, hanya miliknya
+TypeError: sertifikatTerbaru is not a function
+ ❯ tests/integrasi/dasbor.test.ts:52:27
+     50|     await terbitkanBerurutan(bunga, (await buatKegiatanUji(bunga)).id,…
+     51|
+     52|     const terbaru = await sertifikatTerbaru(andi, 3);
+       |                           ^
+     53|     expect(terbaru.map((s) => s.id)).toEqual([ids[4], ids[3], ids[2]]);
+     54|     expect(terbaru.map((s) => s.id)).toEqual((await daftarSertifikat(a…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+ FAIL  |integrasi| tests/integrasi/dasbor.test.ts > sertifikat terbaru di dasbor > penerima: hanya sertifikat untuk emailnya; email belum terverifikasi tidak melihat apa pun
+TypeError: sertifikatTerbaru is not a function
+ ❯ tests/integrasi/dasbor.test.ts:64:18
+     62|     const tamu = await buatPengguna("Citra Palsu", "PENERIMA", { email…
+     63|
+     64|     expect(await sertifikatTerbaru(citra, 10)).toHaveLength(2);
+       |                  ^
+     65|     expect(await sertifikatTerbaru(tamu, 10)).toHaveLength(0);
+     66|   });
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  18:34:38
+   Duration  5.25s (tests 78%, setup 8%, import 8%, transform 5%)

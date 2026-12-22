@@ -1,0 +1,160 @@
+[
+  {
+    "route": "/daftar",
+    "firstLoadUncompressedJsBytes": 614794,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/175jna55oeus5.js",
+      ".next/static/chunks/0l1wgyy9si-6m.js",
+      ".next/static/chunks/3b4_lgkkd1klv.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/masuk",
+    "firstLoadUncompressedJsBytes": 612999,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/3iawytcn2t6c2.js",
+      ".next/static/chunks/0l1wgyy9si-6m.js",
+      ".next/static/chunks/3b4_lgkkd1klv.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/verifikasi",
+    "firstLoadUncompressedJsBytes": 478744,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/3ykuxodmkzz29.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/dasbor/kegiatan/[id]",
+    "firstLoadUncompressedJsBytes": 477677,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/0yui5jcr6slo3.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/dasbor/sertifikat/[id]",
+    "firstLoadUncompressedJsBytes": 477677,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/0yui5jcr6slo3.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/dasbor/kunci",
+    "firstLoadUncompressedJsBytes": 475993,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/2x-of53yuc0ah.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/dasbor/kegiatan/[id]/ubah",
+    "firstLoadUncompressedJsBytes": 474041,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/1wmrt8jfbju8t.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/dasbor/kegiatan/baru",
+    "firstLoadUncompressedJsBytes": 474041,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/1wmrt8jfbju8t.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/",
+    "firstLoadUncompressedJsBytes": 473314,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/3bswgr-wlf0td.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/dasbor",
+    "firstLoadUncompressedJsBytes": 471613,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/07ypwjr0pu1o9.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/_not-found",
+    "firstLoadUncompressedJsBytes": 469714,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  },
+  {
+    "route": "/verifikasi/[kode]",
+    "firstLoadUncompressedJsBytes": 469714,
+    "firstLoadChunkPaths": [
+      ".next/static/chunks/0gqje72g0jizv.js",
+      ".next/static/chunks/3b2e2hlmp0878.js",
+      ".next/static/chunks/2mq-pu4_mzyzw.js",
+      ".next/static/chunks/07e4l-8cyl-8y.js",
+      ".next/static/chunks/1w998bag4a2ul.js",
+      ".next/static/chunks/turbopack-27u243h3tbor7.js"
+    ]
+  }
+]

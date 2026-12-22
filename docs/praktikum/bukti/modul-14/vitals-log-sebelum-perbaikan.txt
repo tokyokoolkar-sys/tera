@@ -1,0 +1,22 @@
+# Log server, sesi interaksi pertama pada build 2185ec7 (sebelum perbaikan ac11009), 2026-12-22 12:23:46Z.
+# Alur sama dengan vitals-log-lokal.txt, kecuali tautan kegiatan pertama yang diklik adalah /dasbor/kegiatan/baru.
+# Rute diambil dari location.pathname saat laporan dikirim. Yang terlihat:
+# - INP 152 dan CLS milik beranda (muatan penuh) tercatat sebagai /verifikasi/[kode] "navigate"; halaman itu dicapai
+#   lewat navigasi klien dan tidak pernah dimuat penuh.
+# - INP/CLS milik /masuk tercatat sebagai /dasbor, dan milik /dasbor sebagai /dasbor/kegiatan/baru.
+# - Tidak ada satu pun baris "soft-navigation": enum server menolaknya dengan 422 (lihat vitals-beacon-sebelum-perbaikan.txt).
+{"waktu":"2026-12-22T12:23:47.023Z","peristiwa":"web_vital","nama":"TTFB","nilai":4.5,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:47.369Z","peristiwa":"web_vital","nama":"FCP","nilai":408,"rating":"good","rute":"/","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:48.068Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/verifikasi/[kode]","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:48.069Z","peristiwa":"web_vital","nama":"INP","nilai":152,"rating":"good","rute":"/verifikasi/[kode]","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:48.560Z","peristiwa":"web_vital","nama":"TTFB","nilai":3.5,"rating":"good","rute":"/verifikasi","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:48.586Z","peristiwa":"web_vital","nama":"TTFB","nilai":18.6,"rating":"good","rute":"/masuk","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:48.610Z","peristiwa":"web_vital","nama":"FCP","nilai":48,"rating":"good","rute":"/masuk","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:48.645Z","peristiwa":"web_vital","nama":"LCP","nilai":48,"rating":"good","rute":"/masuk","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:48.743Z","peristiwa":"web_vital","nama":"CLS","nilai":0,"rating":"good","rute":"/dasbor","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:48.744Z","peristiwa":"web_vital","nama":"INP","nilai":32,"rating":"good","rute":"/dasbor","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:49.612Z","peristiwa":"web_vital","nama":"TTFB","nilai":9.8,"rating":"good","rute":"/dasbor","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:49.637Z","peristiwa":"web_vital","nama":"FCP","nilai":52,"rating":"good","rute":"/dasbor","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:49.658Z","peristiwa":"web_vital","nama":"LCP","nilai":52,"rating":"good","rute":"/dasbor","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:49.708Z","peristiwa":"web_vital","nama":"CLS","nilai":0.001,"rating":"good","rute":"/dasbor/kegiatan/baru","navigasi":"navigate"}
+{"waktu":"2026-12-22T12:23:49.708Z","peristiwa":"web_vital","nama":"INP","nilai":32,"rating":"good","rute":"/dasbor/kegiatan/baru","navigasi":"navigate"}

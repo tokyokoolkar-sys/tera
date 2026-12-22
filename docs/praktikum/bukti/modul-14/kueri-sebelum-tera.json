@@ -1,0 +1,75 @@
+{
+  "label": "sebelum-tera",
+  "dasar": "http://localhost:3132",
+  "diukur": "2026-12-22T11:27:25.298Z",
+  "hasil": [
+    {
+      "halaman": "/",
+      "jumlahKueri": [
+        0,
+        0
+      ],
+      "kueri": []
+    },
+    {
+      "halaman": "/verifikasi/{kode}",
+      "jumlahKueri": [
+        3,
+        3
+      ],
+      "kueri": [
+        "SELECT \"public\".\"sertifikat\".\"id\", \"public\".\"sertifikat\".\"kode\", \"public\".\"sertifikat\".\"payload\", \"public\".\"sertifikat\".\"tandaTangan\", \"public\".\"sertifikat\".\"status\"::text, \"public\".\"sertifikat\".\"alasanCabut\", \"public\".\"sertifikat\".\"dicabutPada\", \"public\".\"sertifikat\".\"namaPenerima\", \"public\".\"sertifikat\".\"peran\"::text, \"public\".\"sertifikat\".\"kegiatanId\", \"public\".\"sertifikat\".\"kunciId\", \"public\".\"sertifikat\".\"diterbitkanPada\" FROM \"public\".\"sertifikat\" WHERE (\"public\".\"sertifikat\".\"kode\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+        "SELECT \"public\".\"kunci_tanda\".\"id\", \"public\".\"kunci_tanda\".\"kunciPublik\", \"public\".\"kunci_tanda\".\"status\"::text, \"public\".\"kunci_tanda\".\"dicabutSejak\" FROM \"public\".\"kunci_tanda\" WHERE (\"public\".\"kunci_tanda\".\"id\" = $1 AND 1=1) LIMIT $2 OFFSET $3",
+        "SELECT \"public\".\"kunci_tanda\".\"id\", \"public\".\"kunci_tanda\".\"kunciPublik\", \"public\".\"kunci_tanda\".\"status\"::text, \"public\".\"kunci_tanda\".\"dicabutSejak\" FROM \"public\".\"kunci_tanda\" WHERE (\"public\".\"kunci_tanda\".\"id\" = $1 AND 1=1) LIMIT $2 OFFSET $3"
+      ]
+    },
+    {
+      "halaman": "/dasbor",
+      "jumlahKueri": [
+        10,
+        10
+      ],
+      "kueri": [
+        "SELECT \"public\".\"session\".\"id\", \"public\".\"session\".\"expiresAt\", \"public\".\"session\".\"token\", \"public\".\"session\".\"createdAt\", \"public\".\"session\".\"updatedAt\", \"public\".\"session\".\"ipAddress\", \"public\".\"session\".\"userAgent\", \"public\".\"session\".\"userId\" FROM \"public\".\"session\" WHERE \"public\".\"session\".\"token\" = $1 LIMIT $2 OFFSET $3",
+        "SELECT \"public\".\"user\".\"id\", \"public\".\"user\".\"name\", \"public\".\"user\".\"email\", \"public\".\"user\".\"emailVerified\", \"public\".\"user\".\"image\", \"public\".\"user\".\"role\"::text, \"public\".\"user\".\"createdAt\", \"public\".\"user\".\"updatedAt\" FROM \"public\".\"user\" WHERE \"public\".\"user\".\"id\" = $1 LIMIT $2 OFFSET $3",
+        "SELECT \"public\".\"kunci_tanda\".\"id\" FROM \"public\".\"kunci_tanda\" WHERE (\"public\".\"kunci_tanda\".\"pemilikId\" = $1 AND \"public\".\"kunci_tanda\".\"status\" = CAST($2::text AS \"public\".\"StatusKunci\")) LIMIT $3 OFFSET $4",
+        "SELECT COUNT(*) AS \"_count$_all\" FROM (SELECT \"public\".\"kegiatan\".\"id\" FROM \"public\".\"kegiatan\" WHERE \"public\".\"kegiatan\".\"penerbitId\" = $1 OFFSET $2) AS \"sub\"",
+        "SELECT COUNT(*) AS \"_count$_all\" FROM (SELECT \"public\".\"sertifikat\".\"id\" FROM \"public\".\"sertifikat\" LEFT JOIN \"public\".\"kegiatan\" AS \"j0\" ON (\"j0\".\"id\") = (\"public\".\"sertifikat\".\"kegiatanId\") WHERE (\"public\".\"sertifikat\".\"status\" = CAST($1::text AS \"public\".\"StatusSertifikat\") AND (\"j0\".\"penerbitId\" = $2 AND (\"j0\".\"id\" IS NOT NULL))) OFFSET $3) AS \"sub\"",
+        "SELECT \"public\".\"kegiatan\".\"id\", \"public\".\"kegiatan\".\"nama\", \"public\".\"kegiatan\".\"deskripsi\", \"public\".\"kegiatan\".\"kategori\"::text, \"public\".\"kegiatan\".\"lokasi\", \"public\".\"kegiatan\".\"tanggalMulai\", \"public\".\"kegiatan\".\"tanggalSelesai\", \"public\".\"kegiatan\".\"dibuatPada\", \"public\".\"kegiatan\".\"diperbaruiPada\", COALESCE(\"aggr_selection_0_Sertifikat\".\"_aggr_count_sertifikat\", 0) AS \"_aggr_count_sertifikat\" FROM \"public\".\"kegiatan\" LEFT JOIN (SELECT \"public\".\"sertifikat\".\"kegiatanId\", COUNT(*) AS \"_aggr_count_sertifikat\" FROM \"public\".\"sertifikat\" WHERE 1=1 GROUP BY \"public\".\"sertifikat\".\"kegiatanId\") AS \"aggr_selection_0_Sertifikat\" ON (\"public\".\"kegiatan\".\"id\" = \"aggr_selection_0_Sertifikat\".\"kegiatanId\") WHERE \"public\".\"kegiatan\".\"penerbitId\" = $1 ORDER BY \"public\".\"kegiatan\".\"tanggalMulai\" DESC OFFSET $2",
+        "SELECT COUNT(*) AS \"_count$_all\" FROM (SELECT \"public\".\"sertifikat\".\"id\" FROM \"public\".\"sertifikat\" LEFT JOIN \"public\".\"kegiatan\" AS \"j0\" ON (\"j0\".\"id\") = (\"public\".\"sertifikat\".\"kegiatanId\") WHERE (\"public\".\"sertifikat\".\"status\" = CAST($1::text AS \"public\".\"StatusSertifikat\") AND (\"j0\".\"penerbitId\" = $2 AND (\"j0\".\"id\" IS NOT NULL))) OFFSET $3) AS \"sub\"",
+        "SELECT \"public\".\"sertifikat\".\"id\", \"public\".\"sertifikat\".\"kode\", \"public\".\"sertifikat\".\"namaPenerima\", \"public\".\"sertifikat\".\"peran\"::text, \"public\".\"sertifikat\".\"status\"::text, \"public\".\"sertifikat\".\"alasanCabut\", \"public\".\"sertifikat\".\"dicabutPada\", \"public\".\"sertifikat\".\"diterbitkanPada\", \"public\".\"sertifikat\".\"sidikJari\", \"public\".\"sertifikat\".\"kunciId\", \"public\".\"sertifikat\".\"notifikasiStatus\"::text, \"public\".\"sertifikat\".\"notifikasiPada\", \"public\".\"sertifikat\".\"notifikasiGalat\", \"public\".\"sertifikat\".\"kegiatanId\" FROM \"public\".\"sertifikat\" LEFT JOIN \"public\".\"kegiatan\" AS \"j0\" ON (\"j0\".\"id\") = (\"public\".\"sertifikat\".\"kegiatanId\") WHERE (\"j0\".\"penerbitId\" = $1 AND (\"j0\".\"id\" IS NOT NULL)) ORDER BY \"public\".\"sertifikat\".\"diterbitkanPada\" DESC OFFSET $2",
+        "SELECT \"public\".\"kegiatan\".\"id\", \"public\".\"kegiatan\".\"nama\", \"public\".\"kegiatan\".\"kategori\"::text, \"public\".\"kegiatan\".\"tanggalMulai\", \"public\".\"kegiatan\".\"penerbitId\" FROM \"public\".\"kegiatan\" WHERE \"public\".\"kegiatan\".\"id\" IN ($1,$2,$3,$4,$5) OFFSET $6",
+        "SELECT \"public\".\"user\".\"id\", \"public\".\"user\".\"name\" FROM \"public\".\"user\" WHERE \"public\".\"user\".\"id\" IN ($1,$2) OFFSET $3"
+      ]
+    },
+    {
+      "halaman": "/dasbor/kegiatan/<id>",
+      "jumlahKueri": [
+        6,
+        6
+      ],
+      "kueri": [
+        "SELECT \"public\".\"session\".\"id\", \"public\".\"session\".\"expiresAt\", \"public\".\"session\".\"token\", \"public\".\"session\".\"createdAt\", \"public\".\"session\".\"updatedAt\", \"public\".\"session\".\"ipAddress\", \"public\".\"session\".\"userAgent\", \"public\".\"session\".\"userId\" FROM \"public\".\"session\" WHERE \"public\".\"session\".\"token\" = $1 LIMIT $2 OFFSET $3",
+        "SELECT \"public\".\"user\".\"id\", \"public\".\"user\".\"name\", \"public\".\"user\".\"email\", \"public\".\"user\".\"emailVerified\", \"public\".\"user\".\"image\", \"public\".\"user\".\"role\"::text, \"public\".\"user\".\"createdAt\", \"public\".\"user\".\"updatedAt\" FROM \"public\".\"user\" WHERE \"public\".\"user\".\"id\" = $1 LIMIT $2 OFFSET $3",
+        "SELECT \"public\".\"kegiatan\".\"id\", \"public\".\"kegiatan\".\"nama\", \"public\".\"kegiatan\".\"deskripsi\", \"public\".\"kegiatan\".\"kategori\"::text, \"public\".\"kegiatan\".\"lokasi\", \"public\".\"kegiatan\".\"tanggalMulai\", \"public\".\"kegiatan\".\"tanggalSelesai\", \"public\".\"kegiatan\".\"dibuatPada\", \"public\".\"kegiatan\".\"diperbaruiPada\", COALESCE(\"aggr_selection_0_Sertifikat\".\"_aggr_count_sertifikat\", 0) AS \"_aggr_count_sertifikat\" FROM \"public\".\"kegiatan\" LEFT JOIN (SELECT \"public\".\"sertifikat\".\"kegiatanId\", COUNT(*) AS \"_aggr_count_sertifikat\" FROM \"public\".\"sertifikat\" WHERE 1=1 GROUP BY \"public\".\"sertifikat\".\"kegiatanId\") AS \"aggr_selection_0_Sertifikat\" ON (\"public\".\"kegiatan\".\"id\" = \"aggr_selection_0_Sertifikat\".\"kegiatanId\") WHERE (\"public\".\"kegiatan\".\"id\" = $1 AND \"public\".\"kegiatan\".\"penerbitId\" = $2) LIMIT $3 OFFSET $4",
+        "SELECT \"public\".\"sertifikat\".\"id\", \"public\".\"sertifikat\".\"kode\", \"public\".\"sertifikat\".\"namaPenerima\", \"public\".\"sertifikat\".\"peran\"::text, \"public\".\"sertifikat\".\"status\"::text, \"public\".\"sertifikat\".\"alasanCabut\", \"public\".\"sertifikat\".\"dicabutPada\", \"public\".\"sertifikat\".\"diterbitkanPada\", \"public\".\"sertifikat\".\"sidikJari\", \"public\".\"sertifikat\".\"kunciId\", \"public\".\"sertifikat\".\"notifikasiStatus\"::text, \"public\".\"sertifikat\".\"notifikasiPada\", \"public\".\"sertifikat\".\"notifikasiGalat\", \"public\".\"sertifikat\".\"kegiatanId\" FROM \"public\".\"sertifikat\" LEFT JOIN \"public\".\"kegiatan\" AS \"j0\" ON (\"j0\".\"id\") = (\"public\".\"sertifikat\".\"kegiatanId\") WHERE ((\"j0\".\"penerbitId\" = $1 AND (\"j0\".\"id\" IS NOT NULL)) AND \"public\".\"sertifikat\".\"kegiatanId\" = $2) ORDER BY \"public\".\"sertifikat\".\"diterbitkanPada\" DESC OFFSET $3",
+        "SELECT \"public\".\"kegiatan\".\"id\", \"public\".\"kegiatan\".\"nama\", \"public\".\"kegiatan\".\"kategori\"::text, \"public\".\"kegiatan\".\"tanggalMulai\", \"public\".\"kegiatan\".\"penerbitId\" FROM \"public\".\"kegiatan\" WHERE \"public\".\"kegiatan\".\"id\" IN ($1,$2,$3) OFFSET $4",
+        "SELECT \"public\".\"user\".\"id\", \"public\".\"user\".\"name\" FROM \"public\".\"user\" WHERE \"public\".\"user\".\"id\" IN ($1) OFFSET $2"
+      ]
+    },
+    {
+      "halaman": "/dasbor (penerima)",
+      "jumlahKueri": [
+        5,
+        5
+      ],
+      "kueri": [
+        "SELECT \"public\".\"session\".\"id\", \"public\".\"session\".\"expiresAt\", \"public\".\"session\".\"token\", \"public\".\"session\".\"createdAt\", \"public\".\"session\".\"updatedAt\", \"public\".\"session\".\"ipAddress\", \"public\".\"session\".\"userAgent\", \"public\".\"session\".\"userId\" FROM \"public\".\"session\" WHERE \"public\".\"session\".\"token\" = $1 LIMIT $2 OFFSET $3",
+        "SELECT \"public\".\"user\".\"id\", \"public\".\"user\".\"name\", \"public\".\"user\".\"email\", \"public\".\"user\".\"emailVerified\", \"public\".\"user\".\"image\", \"public\".\"user\".\"role\"::text, \"public\".\"user\".\"createdAt\", \"public\".\"user\".\"updatedAt\" FROM \"public\".\"user\" WHERE \"public\".\"user\".\"id\" = $1 LIMIT $2 OFFSET $3",
+        "SELECT \"public\".\"sertifikat\".\"id\", \"public\".\"sertifikat\".\"kode\", \"public\".\"sertifikat\".\"namaPenerima\", \"public\".\"sertifikat\".\"peran\"::text, \"public\".\"sertifikat\".\"status\"::text, \"public\".\"sertifikat\".\"alasanCabut\", \"public\".\"sertifikat\".\"dicabutPada\", \"public\".\"sertifikat\".\"diterbitkanPada\", \"public\".\"sertifikat\".\"sidikJari\", \"public\".\"sertifikat\".\"kunciId\", \"public\".\"sertifikat\".\"notifikasiStatus\"::text, \"public\".\"sertifikat\".\"notifikasiPada\", \"public\".\"sertifikat\".\"notifikasiGalat\", \"public\".\"sertifikat\".\"kegiatanId\" FROM \"public\".\"sertifikat\" WHERE \"public\".\"sertifikat\".\"emailIndeks\" = $1 ORDER BY \"public\".\"sertifikat\".\"diterbitkanPada\" DESC OFFSET $2",
+        "SELECT \"public\".\"kegiatan\".\"id\", \"public\".\"kegiatan\".\"nama\", \"public\".\"kegiatan\".\"kategori\"::text, \"public\".\"kegiatan\".\"tanggalMulai\", \"public\".\"kegiatan\".\"penerbitId\" FROM \"public\".\"kegiatan\" WHERE \"public\".\"kegiatan\".\"id\" IN ($1,$2) OFFSET $3",
+        "SELECT \"public\".\"user\".\"id\", \"public\".\"user\".\"name\" FROM \"public\".\"user\" WHERE \"public\".\"user\".\"id\" IN ($1,$2) OFFSET $3"
+      ]
+    }
+  ]
+}

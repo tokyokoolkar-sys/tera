@@ -1,0 +1,1299 @@
+{
+  "label": "sesudah",
+  "lighthouse": "lighthouse@13.9.1",
+  "dasar": "http://localhost:3130",
+  "pertama": "2026-12-22T11:54:13.588Z",
+  "terakhir": "2026-12-22T11:57:26.367Z",
+  "hasil": [
+    {
+      "halaman": "/",
+      "ulangan": 5,
+      "median": {
+        "skor": {
+          "median": 100,
+          "min": 100,
+          "maks": 100
+        },
+        "fcp": {
+          "median": 905.5543,
+          "min": 904.8369,
+          "maks": 916.9477999999999
+        },
+        "lcp": {
+          "median": 905.5543,
+          "min": 904.8369,
+          "maks": 916.9477999999999
+        },
+        "tbt": {
+          "median": 8,
+          "min": 8,
+          "maks": 9
+        },
+        "cls": {
+          "median": 0.0003070917143462155,
+          "min": 0.0003070917143462155,
+          "maks": 0.0003070917143462155
+        },
+        "si": {
+          "median": 905.5543,
+          "min": 904.8369,
+          "maks": 916.9477999999999
+        },
+        "ttfb": {
+          "median": 2,
+          "min": 1,
+          "maks": 2
+        },
+        "tti": {
+          "median": 2184,
+          "min": 2183,
+          "maks": 2195
+        },
+        "obsFcp": {
+          "median": 157,
+          "min": 140,
+          "maks": 184
+        },
+        "obsLcp": {
+          "median": 157,
+          "min": 140,
+          "maks": 184
+        },
+        "obsDcl": {
+          "median": 23,
+          "min": 0,
+          "maks": 68
+        },
+        "obsLoad": {
+          "median": 80,
+          "min": 75,
+          "maks": 132
+        },
+        "obsCls": {
+          "median": 0.0003070917143462155,
+          "min": 0.0003070917143462155,
+          "maks": 0.0003070917143462155
+        },
+        "jsByte": {
+          "median": 154274,
+          "min": 154274,
+          "maks": 154274
+        },
+        "fontByte": {
+          "median": 137948,
+          "min": 137948,
+          "maks": 137948
+        },
+        "totalByte": {
+          "median": 331716,
+          "min": 331712,
+          "maks": 331718
+        }
+      },
+      "runs": [
+        {
+          "ulangan": 1,
+          "waktu": "2026-12-22T11:54:13.588Z",
+          "skor": 100,
+          "fcp": 916.9477999999999,
+          "lcp": 916.9477999999999,
+          "tbt": 9,
+          "cls": 0.0003070917143462155,
+          "si": 916.9477999999999,
+          "ttfb": 2,
+          "tti": 2195,
+          "obsFcp": 181,
+          "obsLcp": 181,
+          "obsDcl": 68,
+          "obsLoad": 132,
+          "obsCls": 0.0003070917143462155,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 331716,
+          "elemenLcp": {
+            "selector": "main#isi > section.mx-auto > div > h1.mt-4",
+            "teks": "Sertifikat yang dapat dibuktikan, bukan sekadar dipercaya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 3,
+            "elementRenderDelay": 178
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 2,
+          "waktu": "2026-12-22T11:54:21.510Z",
+          "skor": 100,
+          "fcp": 905.4738,
+          "lcp": 905.4738,
+          "tbt": 8,
+          "cls": 0.0003070917143462155,
+          "si": 905.4738,
+          "ttfb": 1,
+          "tti": 2184,
+          "obsFcp": 184,
+          "obsLcp": 184,
+          "obsDcl": 23,
+          "obsLoad": 78,
+          "obsCls": 0.0003070917143462155,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 331716,
+          "elemenLcp": {
+            "selector": "main#isi > section.mx-auto > div > h1.mt-4",
+            "teks": "Sertifikat yang dapat dibuktikan, bukan sekadar dipercaya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 3,
+            "elementRenderDelay": 182
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 3,
+          "waktu": "2026-12-22T11:54:29.120Z",
+          "skor": 100,
+          "fcp": 906.4187,
+          "lcp": 906.4187,
+          "tbt": 9,
+          "cls": 0.0003070917143462155,
+          "si": 906.4187,
+          "ttfb": 2,
+          "tti": 2187,
+          "obsFcp": 151,
+          "obsLcp": 151,
+          "obsDcl": 0,
+          "obsLoad": 80,
+          "obsCls": 0.0003070917143462155,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 331718,
+          "elemenLcp": {
+            "selector": "main#isi > section.mx-auto > div > h1.mt-4",
+            "teks": "Sertifikat yang dapat dibuktikan, bukan sekadar dipercaya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 3,
+            "elementRenderDelay": 147
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 4,
+          "waktu": "2026-12-22T11:54:36.972Z",
+          "skor": 100,
+          "fcp": 905.5543,
+          "lcp": 905.5543,
+          "tbt": 8,
+          "cls": 0.0003070917143462155,
+          "si": 905.5543,
+          "ttfb": 2,
+          "tti": 2184,
+          "obsFcp": 157,
+          "obsLcp": 157,
+          "obsDcl": 23,
+          "obsLoad": 84,
+          "obsCls": 0.0003070917143462155,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 331712,
+          "elemenLcp": {
+            "selector": "main#isi > section.mx-auto > div > h1.mt-4",
+            "teks": "Sertifikat yang dapat dibuktikan, bukan sekadar dipercaya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 3,
+            "elementRenderDelay": 153
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 5,
+          "waktu": "2026-12-22T11:54:44.527Z",
+          "skor": 100,
+          "fcp": 904.8369,
+          "lcp": 904.8369,
+          "tbt": 8,
+          "cls": 0.0003070917143462155,
+          "si": 904.8369,
+          "ttfb": 1,
+          "tti": 2183,
+          "obsFcp": 140,
+          "obsLcp": 140,
+          "obsDcl": 0,
+          "obsLoad": 75,
+          "obsCls": 0.0003070917143462155,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 331713,
+          "elemenLcp": {
+            "selector": "main#isi > section.mx-auto > div > h1.mt-4",
+            "teks": "Sertifikat yang dapat dibuktikan, bukan sekadar dipercaya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 3,
+            "elementRenderDelay": 138
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "halaman": "/verifikasi/{kode}",
+      "ulangan": 5,
+      "median": {
+        "skor": {
+          "median": 100,
+          "min": 100,
+          "maks": 100
+        },
+        "fcp": {
+          "median": 761.1021000000001,
+          "min": 631.58585,
+          "maks": 763.2192
+        },
+        "lcp": {
+          "median": 761.1021000000001,
+          "min": 631.58585,
+          "maks": 763.2192
+        },
+        "tbt": {
+          "median": 8.999999999999773,
+          "min": 8.499999999999773,
+          "maks": 10
+        },
+        "cls": {
+          "median": 0.0003111862705374984,
+          "min": 0.0003111862705374984,
+          "maks": 0.0003111862705374984
+        },
+        "si": {
+          "median": 761.1021000000001,
+          "min": 631.58585,
+          "maks": 763.2192
+        },
+        "ttfb": {
+          "median": 6,
+          "min": 6,
+          "maks": 71
+        },
+        "tti": {
+          "median": 1788,
+          "min": 1728,
+          "maks": 1788
+        },
+        "obsFcp": {
+          "median": 168,
+          "min": 165,
+          "maks": 186
+        },
+        "obsLcp": {
+          "median": 168,
+          "min": 165,
+          "maks": 186
+        },
+        "obsDcl": {
+          "median": 0,
+          "min": 0,
+          "maks": 0
+        },
+        "obsLoad": {
+          "median": 103,
+          "min": 101,
+          "maks": 133
+        },
+        "obsCls": {
+          "median": 0.0003111862705374984,
+          "min": 0.0003111862705374984,
+          "maks": 0.0003111862705374984
+        },
+        "jsByte": {
+          "median": 154274,
+          "min": 154274,
+          "maks": 154274
+        },
+        "fontByte": {
+          "median": 137948,
+          "min": 137948,
+          "maks": 137948
+        },
+        "totalByte": {
+          "median": 327879,
+          "min": 327879,
+          "maks": 327883
+        }
+      },
+      "runs": [
+        {
+          "ulangan": 1,
+          "waktu": "2026-12-22T11:54:52.090Z",
+          "skor": 100,
+          "fcp": 631.58585,
+          "lcp": 631.58585,
+          "tbt": 9,
+          "cls": 0.0003111862705374984,
+          "si": 631.58585,
+          "ttfb": 71,
+          "tti": 1728,
+          "obsFcp": 186,
+          "obsLcp": 186,
+          "obsDcl": 0,
+          "obsLoad": 133,
+          "obsCls": 0.0003111862705374984,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 327879,
+          "elemenLcp": {
+            "selector": "section.bg-paper > div.flex > div.min-w-0 > h1#judul-hasil",
+            "teks": "Sertifikat ini asli dan masih berlaku."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 72,
+            "elementRenderDelay": 113
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 2,
+          "waktu": "2026-12-22T11:54:59.912Z",
+          "skor": 100,
+          "fcp": 761.1021000000001,
+          "lcp": 761.1021000000001,
+          "tbt": 10,
+          "cls": 0.0003111862705374984,
+          "si": 761.1021000000001,
+          "ttfb": 6,
+          "tti": 1788,
+          "obsFcp": 171,
+          "obsLcp": 171,
+          "obsDcl": 0,
+          "obsLoad": 103,
+          "obsCls": 0.0003111862705374984,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 327879,
+          "elemenLcp": {
+            "selector": "section.bg-paper > div.flex > div.min-w-0 > h1#judul-hasil",
+            "teks": "Sertifikat ini asli dan masih berlaku."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 8,
+            "elementRenderDelay": 163
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 3,
+          "waktu": "2026-12-22T11:55:07.899Z",
+          "skor": 100,
+          "fcp": 762.4251999999999,
+          "lcp": 762.4251999999999,
+          "tbt": 8.499999999999773,
+          "cls": 0.0003111862705374984,
+          "si": 762.4251999999999,
+          "ttfb": 8,
+          "tti": 1788,
+          "obsFcp": 168,
+          "obsLcp": 168,
+          "obsDcl": 0,
+          "obsLoad": 101,
+          "obsCls": 0.0003111862705374984,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 327883,
+          "elemenLcp": {
+            "selector": "section.bg-paper > div.flex > div.min-w-0 > h1#judul-hasil",
+            "teks": "Sertifikat ini asli dan masih berlaku."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 10,
+            "elementRenderDelay": 158
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 4,
+          "waktu": "2026-12-22T11:55:16.650Z",
+          "skor": 100,
+          "fcp": 763.2192,
+          "lcp": 763.2192,
+          "tbt": 8.999999999999773,
+          "cls": 0.0003111862705374984,
+          "si": 763.2192,
+          "ttfb": 6,
+          "tti": 1788,
+          "obsFcp": 165,
+          "obsLcp": 165,
+          "obsDcl": 0,
+          "obsLoad": 101,
+          "obsCls": 0.0003111862705374984,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 327879,
+          "elemenLcp": {
+            "selector": "section.bg-paper > div.flex > div.min-w-0 > h1#judul-hasil",
+            "teks": "Sertifikat ini asli dan masih berlaku."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 8,
+            "elementRenderDelay": 157
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 5,
+          "waktu": "2026-12-22T11:55:24.829Z",
+          "skor": 100,
+          "fcp": 760.6536000000001,
+          "lcp": 760.6536000000001,
+          "tbt": 8.499999999999773,
+          "cls": 0.0003111862705374984,
+          "si": 760.6536000000001,
+          "ttfb": 6,
+          "tti": 1785,
+          "obsFcp": 165,
+          "obsLcp": 165,
+          "obsDcl": 0,
+          "obsLoad": 103,
+          "obsCls": 0.0003111862705374984,
+          "jsByte": 154274,
+          "fontByte": 137948,
+          "totalByte": 327880,
+          "elemenLcp": {
+            "selector": "section.bg-paper > div.flex > div.min-w-0 > h1#judul-hasil",
+            "teks": "Sertifikat ini asli dan masih berlaku."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 7,
+            "elementRenderDelay": 158
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0003,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "halaman": "/dasbor",
+      "ulangan": 5,
+      "median": {
+        "skor": {
+          "median": 100,
+          "min": 100,
+          "maks": 100
+        },
+        "fcp": {
+          "median": 922.1604,
+          "min": 786.816,
+          "maks": 923.4579000000001
+        },
+        "lcp": {
+          "median": 922.1604,
+          "min": 786.816,
+          "maks": 923.4579000000001
+        },
+        "tbt": {
+          "median": 8.999999999999773,
+          "min": 7,
+          "maks": 9.5
+        },
+        "cls": {
+          "median": 0.003921486051428708,
+          "min": 0.003921486051428708,
+          "maks": 0.003921486051428708
+        },
+        "si": {
+          "median": 922.1604,
+          "min": 786.816,
+          "maks": 923.4579000000001
+        },
+        "ttfb": {
+          "median": 7,
+          "min": 6,
+          "maks": 64
+        },
+        "tti": {
+          "median": 2024,
+          "min": 1882,
+          "maks": 2025
+        },
+        "obsFcp": {
+          "median": 167,
+          "min": 165,
+          "maks": 217
+        },
+        "obsLcp": {
+          "median": 167,
+          "min": 165,
+          "maks": 217
+        },
+        "obsDcl": {
+          "median": 0,
+          "min": 0,
+          "maks": 64
+        },
+        "obsLoad": {
+          "median": 116,
+          "min": 114,
+          "maks": 133
+        },
+        "obsCls": {
+          "median": 0.003921486051428708,
+          "min": 0.003921486051428708,
+          "maks": 0.003921486051428708
+        },
+        "jsByte": {
+          "median": 156257,
+          "min": 156257,
+          "maks": 156257
+        },
+        "fontByte": {
+          "median": 137948,
+          "min": 137948,
+          "maks": 137948
+        },
+        "totalByte": {
+          "median": 361500,
+          "min": 361495,
+          "maks": 361513
+        }
+      },
+      "runs": [
+        {
+          "ulangan": 1,
+          "waktu": "2026-12-22T11:55:32.904Z",
+          "skor": 100,
+          "fcp": 786.816,
+          "lcp": 786.816,
+          "tbt": 7,
+          "cls": 0.003921486051428708,
+          "si": 786.816,
+          "ttfb": 64,
+          "tti": 1882,
+          "obsFcp": 217,
+          "obsLcp": 217,
+          "obsDcl": 0,
+          "obsLoad": 133,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 361513,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Kelola kegiatan, terbitkan sertifikat, dan pantau statusnya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 65,
+            "elementRenderDelay": 152
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 2,
+          "waktu": "2026-12-22T11:55:41.231Z",
+          "skor": 100,
+          "fcp": 916.1500000000001,
+          "lcp": 916.1500000000001,
+          "tbt": 9.5,
+          "cls": 0.003921486051428708,
+          "si": 916.1500000000001,
+          "ttfb": 9,
+          "tti": 2021,
+          "obsFcp": 165,
+          "obsLcp": 165,
+          "obsDcl": 0,
+          "obsLoad": 118,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 361495,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Kelola kegiatan, terbitkan sertifikat, dan pantau statusnya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 10,
+            "elementRenderDelay": 155
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 3,
+          "waktu": "2026-12-22T11:55:49.136Z",
+          "skor": 100,
+          "fcp": 922.1604,
+          "lcp": 922.1604,
+          "tbt": 8.999999999999773,
+          "cls": 0.003921486051428708,
+          "si": 922.1604,
+          "ttfb": 6,
+          "tti": 2025,
+          "obsFcp": 167,
+          "obsLcp": 167,
+          "obsDcl": 64,
+          "obsLoad": 116,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 361508,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Kelola kegiatan, terbitkan sertifikat, dan pantau statusnya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 8,
+            "elementRenderDelay": 159
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 4,
+          "waktu": "2026-12-22T11:55:56.798Z",
+          "skor": 100,
+          "fcp": 923.4579000000001,
+          "lcp": 923.4579000000001,
+          "tbt": 9,
+          "cls": 0.003921486051428708,
+          "si": 923.4579000000001,
+          "ttfb": 7,
+          "tti": 2025,
+          "obsFcp": 166,
+          "obsLcp": 166,
+          "obsDcl": 0,
+          "obsLoad": 115,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 361497,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Kelola kegiatan, terbitkan sertifikat, dan pantau statusnya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 8,
+            "elementRenderDelay": 157
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 5,
+          "waktu": "2026-12-22T11:56:04.515Z",
+          "skor": 100,
+          "fcp": 923.3647000000001,
+          "lcp": 923.3647000000001,
+          "tbt": 8,
+          "cls": 0.003921486051428708,
+          "si": 923.3647000000001,
+          "ttfb": 6,
+          "tti": 2024,
+          "obsFcp": 168,
+          "obsLcp": 168,
+          "obsDcl": 62,
+          "obsLoad": 114,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 361500,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Kelola kegiatan, terbitkan sertifikat, dan pantau statusnya."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 8,
+            "elementRenderDelay": 160
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "halaman": "/dasbor/kegiatan/<id>",
+      "ulangan": 5,
+      "median": {
+        "skor": {
+          "median": 100,
+          "min": 100,
+          "maks": 100
+        },
+        "fcp": {
+          "median": 919.672,
+          "min": 917.5601999999999,
+          "maks": 921.6075000000001
+        },
+        "lcp": {
+          "median": 919.672,
+          "min": 917.5601999999999,
+          "maks": 921.6075000000001
+        },
+        "tbt": {
+          "median": 11.5,
+          "min": 10,
+          "maks": 17
+        },
+        "cls": {
+          "median": 0.003921486051428708,
+          "min": 0.003921486051428708,
+          "maks": 0.003921486051428708
+        },
+        "si": {
+          "median": 919.672,
+          "min": 917.5601999999999,
+          "maks": 921.6075000000001
+        },
+        "ttfb": {
+          "median": 14,
+          "min": 11,
+          "maks": 20
+        },
+        "tti": {
+          "median": 2028,
+          "min": 2025,
+          "maks": 2875
+        },
+        "obsFcp": {
+          "median": 184,
+          "min": 176,
+          "maks": 190
+        },
+        "obsLcp": {
+          "median": 184,
+          "min": 176,
+          "maks": 190
+        },
+        "obsDcl": {
+          "median": 0,
+          "min": 0,
+          "maks": 61
+        },
+        "obsLoad": {
+          "median": 130,
+          "min": 128,
+          "maks": 136
+        },
+        "obsCls": {
+          "median": 0.003921486051428708,
+          "min": 0.003921486051428708,
+          "maks": 0.003921486051428708
+        },
+        "jsByte": {
+          "median": 157824,
+          "min": 157824,
+          "maks": 157824
+        },
+        "fontByte": {
+          "median": 137948,
+          "min": 137948,
+          "maks": 137948
+        },
+        "totalByte": {
+          "median": 380780,
+          "min": 380777,
+          "maks": 380798
+        }
+      },
+      "runs": [
+        {
+          "ulangan": 1,
+          "waktu": "2026-12-22T11:56:12.819Z",
+          "skor": 100,
+          "fcp": 920.4169999999999,
+          "lcp": 920.4169999999999,
+          "tbt": 11.5,
+          "cls": 0.003921486051428708,
+          "si": 920.4169999999999,
+          "ttfb": 18,
+          "tti": 2193,
+          "obsFcp": 182,
+          "obsLcp": 182,
+          "obsDcl": 0,
+          "obsLoad": 130,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 157824,
+          "fontByte": 137948,
+          "totalByte": 380798,
+          "elemenLcp": {
+            "selector": "div.mt-4 > header.flex > div.max-w-2xl > h1.mt-2",
+            "teks": "Kegiatan Uji A-1"
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 20,
+            "elementRenderDelay": 163
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 2,
+          "waktu": "2026-12-22T11:56:20.739Z",
+          "skor": 100,
+          "fcp": 919.672,
+          "lcp": 919.672,
+          "tbt": 12.000000000000227,
+          "cls": 0.003921486051428708,
+          "si": 919.672,
+          "ttfb": 20,
+          "tti": 2028,
+          "obsFcp": 190,
+          "obsLcp": 190,
+          "obsDcl": 0,
+          "obsLoad": 136,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 157824,
+          "fontByte": 137948,
+          "totalByte": 380777,
+          "elemenLcp": {
+            "selector": "div.mt-4 > header.flex > div.max-w-2xl > h1.mt-2",
+            "teks": "Kegiatan Uji A-1"
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 22,
+            "elementRenderDelay": 168
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 3,
+          "waktu": "2026-12-22T11:56:29.233Z",
+          "skor": 100,
+          "fcp": 921.6075000000001,
+          "lcp": 921.6075000000001,
+          "tbt": 11.5,
+          "cls": 0.003921486051428708,
+          "si": 921.6075000000001,
+          "ttfb": 13,
+          "tti": 2028,
+          "obsFcp": 176,
+          "obsLcp": 176,
+          "obsDcl": 0,
+          "obsLoad": 129,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 157824,
+          "fontByte": 137948,
+          "totalByte": 380780,
+          "elemenLcp": {
+            "selector": "div.mt-4 > header.flex > div.max-w-2xl > h1.mt-2",
+            "teks": "Kegiatan Uji A-1"
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 14,
+            "elementRenderDelay": 162
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 4,
+          "waktu": "2026-12-22T11:56:37.393Z",
+          "skor": 100,
+          "fcp": 918.5737999999999,
+          "lcp": 918.5737999999999,
+          "tbt": 10,
+          "cls": 0.003921486051428708,
+          "si": 918.5737999999999,
+          "ttfb": 14,
+          "tti": 2025,
+          "obsFcp": 185,
+          "obsLcp": 185,
+          "obsDcl": 0,
+          "obsLoad": 128,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 157824,
+          "fontByte": 137948,
+          "totalByte": 380789,
+          "elemenLcp": {
+            "selector": "div.mt-4 > header.flex > div.max-w-2xl > h1.mt-2",
+            "teks": "Kegiatan Uji A-1"
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 16,
+            "elementRenderDelay": 169
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 5,
+          "waktu": "2026-12-22T11:56:45.421Z",
+          "skor": 100,
+          "fcp": 917.5601999999999,
+          "lcp": 917.5601999999999,
+          "tbt": 17,
+          "cls": 0.003921486051428708,
+          "si": 917.5601999999999,
+          "ttfb": 11,
+          "tti": 2875,
+          "obsFcp": 184,
+          "obsLcp": 184,
+          "obsDcl": 61,
+          "obsLoad": 134,
+          "obsCls": 0.003921486051428708,
+          "jsByte": 157824,
+          "fontByte": 137948,
+          "totalByte": 380777,
+          "elemenLcp": {
+            "selector": "div.mt-4 > header.flex > div.max-w-2xl > h1.mt-2",
+            "teks": "Kegiatan Uji A-1"
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 13,
+            "elementRenderDelay": 171
+          },
+          "pergeseran": [
+            {
+              "skor": 0.0039,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "halaman": "/dasbor (penerima)",
+      "ulangan": 5,
+      "median": {
+        "skor": {
+          "median": 100,
+          "min": 100,
+          "maks": 100
+        },
+        "fcp": {
+          "median": 766.1608000000001,
+          "min": 762.01,
+          "maks": 766.8052
+        },
+        "lcp": {
+          "median": 766.1608000000001,
+          "min": 762.01,
+          "maks": 766.8052
+        },
+        "tbt": {
+          "median": 9.000000000000227,
+          "min": 8.5,
+          "maks": 10.000000000000227
+        },
+        "cls": {
+          "median": 0.004033566520361453,
+          "min": 0.004033566520361453,
+          "maks": 0.004033566520361453
+        },
+        "si": {
+          "median": 766.1608000000001,
+          "min": 762.01,
+          "maks": 766.8052
+        },
+        "ttfb": {
+          "median": 5,
+          "min": 5,
+          "maks": 10
+        },
+        "tti": {
+          "median": 1872,
+          "min": 1870,
+          "maks": 1873
+        },
+        "obsFcp": {
+          "median": 166,
+          "min": 157,
+          "maks": 184
+        },
+        "obsLcp": {
+          "median": 166,
+          "min": 157,
+          "maks": 184
+        },
+        "obsDcl": {
+          "median": 0,
+          "min": 0,
+          "maks": 62
+        },
+        "obsLoad": {
+          "median": 110,
+          "min": 106,
+          "maks": 110
+        },
+        "obsCls": {
+          "median": 0.004033566520361453,
+          "min": 0.004033566520361453,
+          "maks": 0.004033566520361453
+        },
+        "jsByte": {
+          "median": 156257,
+          "min": 156257,
+          "maks": 156257
+        },
+        "fontByte": {
+          "median": 137948,
+          "min": 137948,
+          "maks": 137948
+        },
+        "totalByte": {
+          "median": 371611,
+          "min": 370446,
+          "maks": 371642
+        }
+      },
+      "runs": [
+        {
+          "ulangan": 1,
+          "waktu": "2026-12-22T11:56:53.815Z",
+          "skor": 100,
+          "fcp": 762.452,
+          "lcp": 762.452,
+          "tbt": 10.000000000000227,
+          "cls": 0.004033566520361453,
+          "si": 762.452,
+          "ttfb": 10,
+          "tti": 1872,
+          "obsFcp": 157,
+          "obsLcp": 157,
+          "obsDcl": 0,
+          "obsLoad": 110,
+          "obsCls": 0.004033566520361453,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 371642,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Semua sertifikat yang diterbitkan untuk citra@tera.test."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 11,
+            "elementRenderDelay": 146
+          },
+          "pergeseran": [
+            {
+              "skor": 0.004,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 2,
+          "waktu": "2026-12-22T11:57:01.881Z",
+          "skor": 100,
+          "fcp": 762.01,
+          "lcp": 762.01,
+          "tbt": 9.000000000000227,
+          "cls": 0.004033566520361453,
+          "si": 762.01,
+          "ttfb": 5,
+          "tti": 1870,
+          "obsFcp": 166,
+          "obsLcp": 166,
+          "obsDcl": 0,
+          "obsLoad": 110,
+          "obsCls": 0.004033566520361453,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 371626,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Semua sertifikat yang diterbitkan untuk citra@tera.test."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 6,
+            "elementRenderDelay": 160
+          },
+          "pergeseran": [
+            {
+              "skor": 0.004,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 3,
+          "waktu": "2026-12-22T11:57:10.569Z",
+          "skor": 100,
+          "fcp": 766.8052,
+          "lcp": 766.8052,
+          "tbt": 8.999999999999773,
+          "cls": 0.004033566520361453,
+          "si": 766.8052,
+          "ttfb": 6,
+          "tti": 1872,
+          "obsFcp": 167,
+          "obsLcp": 167,
+          "obsDcl": 0,
+          "obsLoad": 109,
+          "obsCls": 0.004033566520361453,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 370459,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Semua sertifikat yang diterbitkan untuk citra@tera.test."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 7,
+            "elementRenderDelay": 160
+          },
+          "pergeseran": [
+            {
+              "skor": 0.004,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 4,
+          "waktu": "2026-12-22T11:57:18.638Z",
+          "skor": 100,
+          "fcp": 766.1608000000001,
+          "lcp": 766.1608000000001,
+          "tbt": 10,
+          "cls": 0.004033566520361453,
+          "si": 766.1608000000001,
+          "ttfb": 5,
+          "tti": 1873,
+          "obsFcp": 184,
+          "obsLcp": 184,
+          "obsDcl": 62,
+          "obsLoad": 110,
+          "obsCls": 0.004033566520361453,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 371611,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Semua sertifikat yang diterbitkan untuk citra@tera.test."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 7,
+            "elementRenderDelay": 177
+          },
+          "pergeseran": [
+            {
+              "skor": 0.004,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        },
+        {
+          "ulangan": 5,
+          "waktu": "2026-12-22T11:57:26.367Z",
+          "skor": 100,
+          "fcp": 766.5360000000001,
+          "lcp": 766.5360000000001,
+          "tbt": 8.5,
+          "cls": 0.004033566520361453,
+          "si": 766.5360000000001,
+          "ttfb": 5,
+          "tti": 1871,
+          "obsFcp": 164,
+          "obsLcp": 164,
+          "obsDcl": 0,
+          "obsLoad": 106,
+          "obsCls": 0.004033566520361453,
+          "jsByte": 156257,
+          "fontByte": 137948,
+          "totalByte": 370446,
+          "elemenLcp": {
+            "selector": "div.mx-auto > header.flex > div.max-w-2xl > p.mt-3",
+            "teks": "Semua sertifikat yang diterbitkan untuk citra@tera.test."
+          },
+          "bagianLcp": {
+            "timeToFirstByte": 7,
+            "elementRenderDelay": 158
+          },
+          "pergeseran": [
+            {
+              "skor": 0.004,
+              "elemen": "body.flex > header.border-b > div.mx-auto > nav.flex"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

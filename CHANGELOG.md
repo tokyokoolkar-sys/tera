@@ -9,6 +9,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Modul 14 (performa): `docs/praktikum/modul-14.md`, `docs/praktikum/perf/kondisi-uji.md`, dan
+  `docs/praktikum/bukti/modul-14/` (Lighthouse lima ulangan sebelum dan sesudah, waktu server, jumlah kueri,
+  `EXPLAIN ANALYZE`, analisis bundel). Skrip ukur `scripts/seed-performa.ts`, `ukur-performa.mjs`,
+  `waktu-server.mjs`, `hitung-kueri.mjs`, `ringkas-bundel.mjs`, `ringkas-vitals.mjs`.
+- Pemantauan Core Web Vitals: `LaporVitals` di root layout mengirim TTFB, FCP, LCP, CLS, dan INP ke
+  `POST /api/vitals` (pola rute saja, body maks 512 byte, skema ketat, Origin diperiksa, 300 laporan per menit);
+  jenis masalah baru `terlalu-banyak` (429).
 - Bukti susulan Milestone 1 dan 2, dibuat 19 Desember 2026 dari ekspor bersih tag `v0.1` dan `v0.2`; kode dan
   tag kedua versi tidak diubah. `docs/evaluasi/milestone-1.md`: Lighthouse Accessibility 100 di lima halaman
   (seluler dan desktop), tangkapan layar tiga ukuran, validasi sisi klien. `docs/evaluasi/milestone-2.md`:
@@ -40,6 +47,18 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 - `docs/praktikum/modul-13.md` dan `docs/praktikum/bukti/modul-13/`: Dokumen Teknis Modul 13 dengan run CI hijau dan
   merah, `docker compose ps -a`, dan health 200/503.
 - `TERA_PORT_E2E` opsional untuk menjalankan E2E bila port 3100 terpakai.
+
+### Diubah (performa, Modul 14)
+- Dasbor penerbit membaca 10 sertifikat terbaru dengan `LIMIT` lewat indeks baru
+  `(penerbitId, diterbitkanPada DESC)`; migrasi `20261222113744_sertifikat_penerbit_terbaru` menambah kolom
+  `sertifikat.penerbitId` (diisi dari `kegiatan`). Ringkasan status memakai satu `groupBy`. Waktu server `/dasbor`
+  p50 sekitar 22 → 10 ms pada 10.007 sertifikat.
+- Dasbor mengalirkan data lewat `<Suspense>` setelah pemeriksaan sesi (status 307 tetap untuk sesi tidak sah).
+- Klien Better Auth tidak lagi ada di JS awal; dimuat dengan `import()` saat keluar atau kirim ulang verifikasi
+  (−12,8 KiB per halaman). Status sesi di kepala situs dibaca dari `/api/auth/get-session`.
+- Wajah italic Fraunces tidak lagi di-preload; hanya diunduh di halaman yang memakainya (−45,4 KiB font di semua
+  halaman selain beranda).
+- Kunci publik di halaman verifikasi dibaca sekali per render (React `cache()`).
 
 ### Keamanan
 - CSP menambah `script-src-attr 'none'`: atribut penangan kejadian (`onerror=`) tidak dijalankan.

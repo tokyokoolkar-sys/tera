@@ -1,0 +1,83 @@
+{
+  "label": "sebelum-3",
+  "dasar": "http://localhost:3130",
+  "diukur": "2026-12-22T11:24:50.869Z",
+  "pemanasan": 5,
+  "hasil": [
+    {
+      "halaman": "/",
+      "n": 50,
+      "header": {
+        "p50": 1,
+        "p95": 1.3,
+        "maks": 2.6
+      },
+      "total": {
+        "p50": 1.2,
+        "p95": 2,
+        "maks": 2.8
+      },
+      "htmlByte": 24155
+    },
+    {
+      "halaman": "/verifikasi/{kode}",
+      "n": 50,
+      "header": {
+        "p50": 4.9,
+        "p95": 6.7,
+        "maks": 9.2
+      },
+      "total": {
+        "p50": 5.4,
+        "p95": 8.1,
+        "maks": 9.7
+      },
+      "htmlByte": 20113
+    },
+    {
+      "halaman": "/dasbor",
+      "n": 50,
+      "header": {
+        "p50": 21.7,
+        "p95": 40.4,
+        "maks": 43
+      },
+      "total": {
+        "p50": 22.7,
+        "p95": 41.3,
+        "maks": 43.8
+      },
+      "htmlByte": 88507
+    },
+    {
+      "halaman": "/dasbor/kegiatan/<id>",
+      "n": 50,
+      "header": {
+        "p50": 9.7,
+        "p95": 11.1,
+        "maks": 13.5
+      },
+      "total": {
+        "p50": 10.6,
+        "p95": 12.3,
+        "maks": 14.5
+      },
+      "htmlByte": 117749
+    },
+    {
+      "halaman": "/dasbor (penerima)",
+      "n": 50,
+      "header": {
+        "p50": 8.6,
+        "p95": 10,
+        "maks": 10.2
+      },
+      "total": {
+        "p50": 9.3,
+        "p95": 10.7,
+        "maks": 12.4
+      },
+      "htmlByte": 106500
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+Pager usage is off.
+ sertifikat_citra 
+------------------
+               42
+(1 row)
+
+=== A. Daftar dasbor penerbit (Andi, 2005 baris), tanpa LIMIT: kueri saat ini
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.717..0.764 rows=2005.00 loops=1)
+   Sort Key: s."diterbitkanPada" DESC
+   Sort Method: quicksort  Memory: 252kB
+   Buffers: shared hit=348
+   ->  Nested Loop (actual time=0.009..0.424 rows=2005.00 loops=1)
+         Buffers: shared hit=348
+         ->  Seq Scan on kegiatan j0 (actual time=0.004..0.015 rows=42.00 loops=1)
+               Filter: ("penerbitId" = '<id>'::text)
+               Rows Removed by Filter: 161
+               Buffers: shared hit=4
+         ->  Index Scan using "sertifikat_kegiatanId_idx" on sertifikat s (actual time=0.001..0.008 rows=47.74 loops=42)
+               Index Cond: ("kegiatanId" = j0.id)
+               Index Searches: 42
+               Buffers: shared hit=344
+ Planning:
+   Buffers: shared hit=28
+ Planning Time: 0.230 ms
+ Execution Time: 0.838 ms
+(18 rows)
+
+=== B. Sama, LIMIT 10 (setelah daftar dibatasi), indeks yang ada
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.576..0.577 rows=10.00 loops=1)
+   Buffers: shared hit=348
+   ->  Sort (actual time=0.575..0.576 rows=10.00 loops=1)
+         Sort Key: s."diterbitkanPada" DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=348
+         ->  Nested Loop (actual time=0.010..0.340 rows=2005.00 loops=1)
+               Buffers: shared hit=348
+               ->  Seq Scan on kegiatan j0 (actual time=0.004..0.016 rows=42.00 loops=1)
+                     Filter: ("penerbitId" = '<id>'::text)
+                     Rows Removed by Filter: 161
+                     Buffers: shared hit=4
+               ->  Index Scan using "sertifikat_kegiatanId_idx" on sertifikat s (actual time=0.001..0.006 rows=47.74 loops=42)
+                     Index Cond: ("kegiatanId" = j0.id)
+                     Index Searches: 42
+                     Buffers: shared hit=344
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.153 ms
+ Execution Time: 0.597 ms
+(20 rows)
+
+=== B2. LIMIT 10 untuk penerbit-01 (1000 baris), indeks yang ada
+                                                          QUERY PLAN                                                           
+-------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.519..0.520 rows=10.00 loops=1)
+   Buffers: shared hit=173
+   ->  Sort (actual time=0.518..0.519 rows=10.00 loops=1)
+         Sort Key: s."diterbitkanPada" DESC
+         Sort Method: top-N heapsort  Memory: 27kB
+         Buffers: shared hit=173
+         ->  Nested Loop (actual time=0.014..0.380 rows=1000.00 loops=1)
+               Buffers: shared hit=173
+               ->  Seq Scan on kegiatan j0 (actual time=0.005..0.014 rows=20.00 loops=1)
+                     Filter: ("penerbitId" = '<id>'::text)
+                     Rows Removed by Filter: 183
+                     Buffers: shared hit=4
+               ->  Index Scan using "sertifikat_kegiatanId_idx" on sertifikat s (actual time=0.002..0.015 rows=50.00 loops=20)
+                     Index Cond: ("kegiatanId" = j0.id)
+                     Index Searches: 20
+                     Buffers: shared hit=169
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.168 ms
+ Execution Time: 0.543 ms
+(20 rows)
+
+=== D. Dua hitungan status (TERBIT, DICABUT) saat ini: satu kueri TERBIT
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.396..0.396 rows=1.00 loops=1)
+   Buffers: shared hit=348
+   ->  Nested Loop (actual time=0.008..0.340 rows=2004.00 loops=1)
+         Buffers: shared hit=348
+         ->  Seq Scan on kegiatan j0 (actual time=0.003..0.013 rows=42.00 loops=1)
+               Filter: ("penerbitId" = '<id>'::text)
+               Rows Removed by Filter: 161
+               Buffers: shared hit=4
+         ->  Index Scan using "sertifikat_kegiatanId_idx" on sertifikat s (actual time=0.001..0.006 rows=47.71 loops=42)
+               Index Cond: ("kegiatanId" = j0.id)
+               Filter: (status = 'TERBIT'::"StatusSertifikat")
+               Rows Removed by Filter: 0
+               Index Searches: 42
+               Buffers: shared hit=344
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.152 ms
+ Execution Time: 0.409 ms
+(18 rows)
+
+=== P. Dasbor penerima (Citra), kueri saat ini
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.038..0.039 rows=42.00 loops=1)
+   Sort Key: "diterbitkanPada" DESC
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=43
+   ->  Bitmap Heap Scan on sertifikat s (actual time=0.017..0.030 rows=42.00 loops=1)
+         Recheck Cond: ("emailIndeks" = '<indeks-email>'::bpchar)
+         Heap Blocks: exact=40
+         Buffers: shared hit=43
+         ->  Bitmap Index Scan on "sertifikat_emailIndeks_idx" (actual time=0.011..0.011 rows=42.00 loops=1)
+               Index Cond: ("emailIndeks" = '<indeks-email>'::bpchar)
+               Index Searches: 1
+               Buffers: shared hit=3
+ Planning Time: 0.026 ms
+ Execution Time: 0.073 ms
+(14 rows)
+
+BEGIN
+=== (uji di dalam transaksi, di-ROLLBACK) indeks kandidat
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+=== C. LIMIT 10 Andi, dengan indeks kandidat
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=2.153..2.157 rows=10.00 loops=1)
+   Buffers: shared hit=1213 read=23
+   ->  Nested Loop (actual time=2.153..2.156 rows=10.00 loops=1)
+         Buffers: shared hit=1213 read=23
+         ->  Index Scan using uji_sertifikat_diterbitkan on sertifikat s (actual time=0.016..1.068 rows=8010.00 loops=1)
+               Index Searches: 1
+               Buffers: shared hit=891 read=23
+         ->  Memoize (actual time=0.000..0.000 rows=0.00 loops=8010)
+               Cache Key: s."kegiatanId"
+               Cache Mode: logical
+               Hits: 7849  Misses: 161  Evictions: 0  Overflows: 0  Memory Usage: 13kB
+               Buffers: shared hit=322
+               ->  Index Scan using kegiatan_pkey on kegiatan j0 (actual time=0.000..0.000 rows=0.01 loops=161)
+                     Index Cond: (id = s."kegiatanId")
+                     Filter: ("penerbitId" = '<id>'::text)
+                     Rows Removed by Filter: 1
+                     Index Searches: 161
+                     Buffers: shared hit=322
+ Planning:
+   Buffers: shared hit=31 read=6
+ Planning Time: 0.372 ms
+ Execution Time: 2.193 ms
+(22 rows)
+
+=== C2. LIMIT 10 penerbit-01, dengan indeks kandidat
+                                                       QUERY PLAN                                                        
+-------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=1.711..1.714 rows=10.00 loops=1)
+   Buffers: shared hit=1082
+   ->  Nested Loop (actual time=1.710..1.713 rows=10.00 loops=1)
+         Buffers: shared hit=1082
+         ->  Index Scan using uji_sertifikat_diterbitkan on sertifikat s (actual time=0.008..0.782 rows=7010.00 loops=1)
+               Index Searches: 1
+               Buffers: shared hit=800
+         ->  Memoize (actual time=0.000..0.000 rows=0.00 loops=7010)
+               Cache Key: s."kegiatanId"
+               Cache Mode: logical
+               Hits: 6869  Misses: 141  Evictions: 0  Overflows: 0  Memory Usage: 12kB
+               Buffers: shared hit=282
+               ->  Index Scan using kegiatan_pkey on kegiatan j0 (actual time=0.000..0.000 rows=0.01 loops=141)
+                     Index Cond: (id = s."kegiatanId")
+                     Filter: ("penerbitId" = '<id>'::text)
+                     Rows Removed by Filter: 1
+                     Index Searches: 141
+                     Buffers: shared hit=282
+ Planning:
+   Buffers: shared hit=10
+ Planning Time: 0.141 ms
+ Execution Time: 1.739 ms
+(22 rows)
+
+=== P2. Dasbor penerima, dengan indeks kandidat
+                                                       QUERY PLAN                                                       
+------------------------------------------------------------------------------------------------------------------------
+ Sort (actual time=0.105..0.107 rows=42.00 loops=1)
+   Sort Key: "diterbitkanPada" DESC
+   Sort Method: quicksort  Memory: 27kB
+   Buffers: shared hit=40 read=3
+   ->  Bitmap Heap Scan on sertifikat s (actual time=0.079..0.097 rows=42.00 loops=1)
+         Recheck Cond: ("emailIndeks" = '<indeks-email>'::bpchar)
+         Heap Blocks: exact=40
+         Buffers: shared hit=40 read=3
+         ->  Bitmap Index Scan on uji_sertifikat_email_diterbitkan (actual time=0.073..0.073 rows=42.00 loops=1)
+               Index Cond: ("emailIndeks" = '<indeks-email>'::bpchar)
+               Index Searches: 1
+               Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.069 ms
+ Execution Time: 0.131 ms
+(16 rows)
+
+ROLLBACK
+                         List of indexes
+ Schema |            Name            | Type  | Owner |   Table    
+--------+----------------------------+-------+-------+------------
+ public | sertifikat_emailIndeks_idx | index | tera  | sertifikat
+ public | sertifikat_kegiatanId_idx  | index | tera  | sertifikat
+ public | sertifikat_kode_key        | index | tera  | sertifikat
+ public | sertifikat_kunciId_idx     | index | tera  | sertifikat
+ public | sertifikat_pkey            | index | tera  | sertifikat
+(5 rows)
+
