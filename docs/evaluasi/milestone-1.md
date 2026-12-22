@@ -81,6 +81,11 @@ Setiap gambar dibuka dan ukurannya diperiksa. Kode v0.1 tidak diperbaiki; temuan
 Gambar lain di folder ini (12 tangkapan halaman dan 3 tangkapan validasi) sesuai ukuran yang diminta dan tidak
 menunjukkan konten terpotong.
 
+**Tindak lanjut (22 Desember 2026).** Cacat `/dasbor` ternyata masih ada di cabang `main`: dasbor penerbit dan
+halaman rincian kegiatan tampil 596 px pada lebar 360 dan 390 px. Keduanya diperbaiki di `main` dengan `min-w-0`
+pada bagian grid (lihat `CHANGELOG.md`, bagian "Belum dirilis"). Tag `v0.1` tidak diubah, jadi tangkapan di
+atas tetap menggambarkan kode v0.1 apa adanya.
+
 ## Validasi sisi klien
 
 Formulir v0.1 memvalidasi di peramban dengan skema Zod yang sama dengan yang kelak dipakai server

@@ -44,8 +44,9 @@ export default async function DetailKegiatan({ params, searchParams }: PageProps
       </div>
       {kegiatan.deskripsi ? <p className="mt-6 max-w-3xl whitespace-pre-line">{kegiatan.deskripsi}</p> : null}
 
+      {/* min-w-0: anak grid tidak boleh melebar mengikuti tabel (min-w-[36rem]); tabel menggulir di wadahnya sendiri. */}
       <div className="mt-12 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
-        <section aria-labelledby="sertifikat-kegiatan">
+        <section aria-labelledby="sertifikat-kegiatan" className="min-w-0">
           <h2 id="sertifikat-kegiatan" className="font-serif text-2xl">
             Sertifikat <span className="tabular font-mono text-base text-muted">({jumlah})</span>
           </h2>
@@ -81,7 +82,7 @@ export default async function DetailKegiatan({ params, searchParams }: PageProps
 
         <section
           aria-labelledby="terbitkan"
-          className="self-start bg-paper p-6 shadow-[0_24px_60px_-34px_rgba(22,24,29,0.45)]"
+          className="min-w-0 self-start bg-paper p-6 shadow-[0_24px_60px_-34px_rgba(22,24,29,0.45)]"
         >
           <h2 id="terbitkan" className="font-serif text-2xl">
             Terbitkan sertifikat

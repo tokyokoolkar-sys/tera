@@ -17,6 +17,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   v0.2 yang sebelumnya belum dicatat.
 - `scripts/tangkap-layar.mjs`: tangkapan layar bukti lewat Chrome DevTools Protocol, tanpa dependensi tambahan.
 
+### Diperbaiki
+- `/dasbor` dan `/dasbor/kegiatan/[id]` milik penerbit tidak lagi lebih lebar dari layar ponsel. Pada lebar 360
+  dan 390 px kedua halaman tampil 596 px karena bagian grid melebar mengikuti tabel sertifikat
+  (`min-w-[36rem]`); kini bagian grid diberi `min-w-0` sehingga tabel menggulir di dalam kotaknya sendiri.
+  Diperiksa ulang pada 13 halaman di 360, 390, dan 1280 px: tidak ada yang melebar, dan tata letak dua kolom di
+  desktop tetap.
+
 ## [0.3.0] — 2026-12-18
 
 ### Ditambahkan
