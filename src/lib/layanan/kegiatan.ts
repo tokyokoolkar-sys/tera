@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/db";
+import type { StatusSertifikat } from "@/lib/domain";
 import type { KegiatanBuat, KegiatanUbah } from "@/lib/validasi/kegiatan";
 import { GalatLayanan, pastikanId, tidakDitemukan } from "./galat";
 
@@ -104,12 +105,13 @@ export async function hapusKegiatan(penerbitId: string, id: string): Promise<voi
   await db.kegiatan.delete({ where: { id: kegiatan.id } });
 }
 
+/** Angka ringkasan dasbor. Jumlah per status dihitung dalam satu groupBy, bukan satu count per status (Modul 14). */
 export async function ringkasanPenerbit(penerbitId: string) {
-  const [kegiatan, terbit, dicabut, kunciAktif] = await Promise.all([
+  const [kegiatan, perStatus, kunciAktif] = await Promise.all([
     db.kegiatan.count({ where: { penerbitId } }),
-    db.sertifikat.count({ where: { status: "TERBIT", kegiatan: { penerbitId } } }),
-    db.sertifikat.count({ where: { status: "DICABUT", kegiatan: { penerbitId } } }),
+    db.sertifikat.groupBy({ by: ["status"], where: { kegiatan: { penerbitId } }, _count: { _all: true } }),
     db.kunciTanda.findFirst({ where: { pemilikId: penerbitId, status: "AKTIF" }, select: { id: true } }),
   ]);
-  return { kegiatan, terbit, dicabut, kunciAktif: kunciAktif?.id ?? null };
+  const jumlah = (status: StatusSertifikat) => perStatus.find((b) => b.status === status)?._count._all ?? 0;
+  return { kegiatan, terbit: jumlah("TERBIT"), dicabut: jumlah("DICABUT"), kunciAktif: kunciAktif?.id ?? null };
 }
