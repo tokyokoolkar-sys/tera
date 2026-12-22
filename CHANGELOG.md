@@ -89,6 +89,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   `mysql2` 3.25.0) → 0 temuan.
 
 ### Diperbaiki
+- Jawaban layanan eksternal divalidasi sebelum dipakai (Modul 9). Pwned Passwords: jawaban 200 yang bukan daftar
+  `SUFIKS:JUMLAH` (halaman pemeliharaan, JSON, body kosong) sebelumnya dibaca sebagai "aman"; kini `tidak-tersedia`
+  dengan `alasan` (`format`, `batas-waktu`, `jaringan`, `http-NNN`) yang ikut dicatat di log. Mailtrap: HTTP 200 dengan
+  body selain `{ success: true, message_ids: [...] }` sebelumnya dianggap terkirim; kini gagal sementara.
 - URL dengan pengodean persen rusak di segmen dinamis (mis. `/verifikasi/TERA-%ZZ`, `/api/v1/verifikasi/%E0%A4%A`)
   tidak lagi menjadi 500 polos dari Next.js: proxy menjawab 400 (Problem Details untuk `/api/*`, teks untuk halaman).
   Perbaikan v0.3 hanya mencakup bentuk yang dikodekan dua kali (`%25E0%25A4%25A`).

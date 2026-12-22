@@ -13,14 +13,19 @@ const pesan = surelSertifikatTerbit({
   urlDaftar: "http://localhost:3000/daftar",
 });
 
-function pengirimDengan(fetchTiruan: typeof fetch) {
+function pengirimDengan(fetchTiruan: typeof fetch, batasWaktuMs?: number) {
   return buatPengirimMailtrap({
     token: "token-uji",
     sandboxId: "12345",
     pengirim: { email: "tera@tera.test", nama: "Tera" },
     fetch: fetchTiruan,
+    batasWaktuMs,
   });
 }
+
+// Layanan yang menerima permintaan tetapi tidak pernah menjawab: hanya AbortSignal yang dapat menghentikannya.
+const fetchMenggantung: typeof fetch = (_url, init) =>
+  new Promise((_, tolak) => init?.signal?.addEventListener("abort", () => tolak(init.signal?.reason)));
 
 describe("templat email", () => {
   it("nama penerima di-escape di HTML (XSS di email) tetapi utuh di teks biasa", () => {
@@ -77,6 +82,23 @@ describe("Mailtrap Email Sandbox", () => {
     }).kirim(pesan);
     expect(lambat).toMatchObject({ ok: false, sementara: true, alasan: expect.stringMatching(/tepat waktu/) });
   });
+
+  it("layanan tidak pernah menjawab → dihentikan oleh batas waktu, gagal sementara", async () => {
+    const mulai = Date.now();
+    const hasil = await pengirimDengan(fetchMenggantung, 50).kirim(pesan);
+    expect(Date.now() - mulai).toBeLessThan(2000);
+    expect(hasil).toMatchObject({ ok: false, sementara: true, alasan: expect.stringMatching(/tepat waktu/) });
+  });
+
+  it.each([
+    ["success false", JSON.stringify({ success: false, errors: ["x"] })],
+    ["objek kosong", "{}"],
+    ["message_ids kosong", JSON.stringify({ success: true, message_ids: [] })],
+    ["bukan JSON", "OK"],
+  ])("HTTP 200 dengan body tidak dikenali (%s) → gagal, bukan dianggap terkirim", async (_n, body) => {
+    const hasil = await pengirimDengan(async () => new Response(body, { status: 200 })).kirim(pesan);
+    expect(hasil).toMatchObject({ ok: false, sementara: true, alasan: expect.stringMatching(/tidak dikenali/) });
+  });
 });
 
 describe("Pwned Passwords (k-anonymity)", () => {
@@ -84,7 +106,8 @@ describe("Pwned Passwords (k-anonymity)", () => {
   const SUFIKS = "1E4C9B93F3F0682250B6CF8331B7EE68FD8";
 
   it("hanya 5 karakter awalan SHA-1 yang dikirim; kata sandi tidak pernah ada di permintaan", async () => {
-    const f = vi.fn<typeof fetch>(async () => new Response(`${SUFIKS}:52256179\r\nABCDEF:3`));
+    const jawaban = `${SUFIKS}:52256179\r\n0000000000000000000000000000000000A:3`;
+    const f = vi.fn<typeof fetch>(async () => new Response(jawaban));
     const hasil = await periksaKataSandiBocor("password", { fetch: f });
     expect(hasil).toEqual({ status: "bocor", jumlah: 52256179 });
     const [url, init] = f.mock.calls[0];
@@ -116,12 +139,31 @@ describe("Pwned Passwords (k-anonymity)", () => {
       },
     });
     expect(dipanggil).toBe(1);
-    expect(hasil).toEqual({ status: "tidak-tersedia" });
+    expect(hasil).toEqual({ status: "tidak-tersedia", alasan: "http-404" });
+  });
+
+  it("layanan tidak pernah menjawab → dihentikan oleh batas waktu → tidak-tersedia", async () => {
+    const mulai = Date.now();
+    const hasil = await periksaKataSandiBocor("x", { fetch: fetchMenggantung, batasWaktuMs: 50 });
+    expect(Date.now() - mulai).toBeLessThan(2000);
+    expect(hasil).toEqual({ status: "tidak-tersedia", alasan: "batas-waktu" });
+  });
+
+  it.each([
+    ["halaman HTML", "<!doctype html><title>Maintenance</title>"],
+    ["JSON", JSON.stringify({ error: "rate limited" })],
+    ["body kosong", ""],
+    ["sufiks terlalu pendek", "1E4C9B93F3F06:5"],
+    ["jumlah bukan angka", `${SUFIKS}:banyak`],
+  ])("HTTP 200 dengan body tidak dikenali (%s) → tidak-tersedia, bukan dianggap aman", async (_n, body) => {
+    const hasil = await periksaKataSandiBocor("password", { fetch: async () => new Response(body) });
+    expect(hasil).toEqual({ status: "tidak-tersedia", alasan: "format" });
   });
 
   it("layanan gagal atau tidak terjangkau → tidak-tersedia (pemanggil memutuskan fail-open)", async () => {
     expect(await periksaKataSandiBocor("x", { fetch: async () => new Response("", { status: 503 }) })).toEqual({
       status: "tidak-tersedia",
+      alasan: "http-503",
     });
     expect(
       await periksaKataSandiBocor("x", {
@@ -129,6 +171,6 @@ describe("Pwned Passwords (k-anonymity)", () => {
           throw new TypeError("fetch failed");
         },
       }),
-    ).toEqual({ status: "tidak-tersedia" });
+    ).toEqual({ status: "tidak-tersedia", alasan: "jaringan" });
   });
 });

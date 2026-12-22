@@ -97,7 +97,7 @@ export const auth = betterAuth({
         });
       }
       if (pwned.status === "tidak-tersedia") {
-        catat("layanan_eksternal_tidak_tersedia", { layanan: "pwned-passwords" });
+        catat("layanan_eksternal_tidak_tersedia", { layanan: "pwned-passwords", alasan: pwned.alasan });
       }
     }),
     after: createAuthMiddleware(async (ctx) => {

@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { HasilKirim, PengirimSurel, PesanSurel } from "./jenis";
 
 // Mailtrap Email Sandbox: email masuk ke kotak uji Mailtrap dan tidak pernah dikirim ke alamat
@@ -17,6 +18,9 @@ export interface KonfigurasiMailtrap {
 }
 
 const ALAMAT = "https://sandbox.api.mailtrap.io/api/send/";
+
+// Bentuk jawaban sukses menurut dokumentasi. Jawaban 200 dengan bentuk lain tidak dianggap terkirim.
+const jawabanSukses = z.object({ success: z.literal(true), message_ids: z.array(z.string().min(1)).min(1) });
 
 export function buatPengirimMailtrap(konfigurasi: KonfigurasiMailtrap): PengirimSurel {
   const ambil = konfigurasi.fetch ?? fetch;
@@ -54,9 +58,11 @@ export function buatPengirimMailtrap(konfigurasi: KonfigurasiMailtrap): Pengirim
       }
 
       if (res.ok) {
-        const isi = (await res.json().catch(() => null)) as { message_ids?: unknown } | null;
-        const id = Array.isArray(isi?.message_ids) && typeof isi.message_ids[0] === "string" ? isi.message_ids[0] : null;
-        return { ok: true, idPesan: id };
+        const isi = jawabanSukses.safeParse(await res.json().catch(() => null));
+        if (isi.success) return { ok: true, idPesan: isi.data.message_ids[0] };
+        // Lebih aman menganggap gagal: penerbit dapat mengirim ulang, sedangkan "terkirim" yang keliru tidak terlihat
+        // oleh siapa pun.
+        return { ok: false, sementara: true, alasan: "Jawaban layanan email tidak dikenali; email mungkin belum terkirim" };
       }
       // Isi respons galat tidak diteruskan ke pengguna: bisa memuat detail akun penyedia.
       if (res.status === 401 || res.status === 403) {

@@ -8,7 +8,13 @@ import { createHash } from "node:crypto";
 // baris "SUFIKS:JUMLAH"; header Add-Padding: true menambah baris palsu berjumlah 0
 // (haveibeenpwned.com/API/v3#PwnedPasswords).
 
-export type HasilPwned = { status: "aman" } | { status: "bocor"; jumlah: number } | { status: "tidak-tersedia" };
+export type HasilPwned =
+  | { status: "aman" }
+  | { status: "bocor"; jumlah: number }
+  | { status: "tidak-tersedia"; alasan: "batas-waktu" | "jaringan" | "format" | `http-${number}` };
+
+// Satu baris jawaban: sufiks SHA-1 35 karakter heksadesimal, titik dua, jumlah kemunculan.
+const BARIS_RANGE = /^[0-9A-F]{35}:\d+$/i;
 
 export async function periksaKataSandiBocor(
   kataSandi: string,
@@ -22,16 +28,23 @@ export async function periksaKataSandiBocor(
       headers: { "Add-Padding": "true", "User-Agent": "tera/0.3" },
       signal: AbortSignal.timeout(opsi.batasWaktuMs ?? 3000),
     });
-    if (!res.ok) return { status: "tidak-tersedia" };
-    for (const baris of (await res.text()).split("\n")) {
-      const [sfx, jumlahTeks] = baris.trim().split(":");
-      if (sfx?.toUpperCase() !== sufiks) continue;
-      const jumlah = Number.parseInt(jumlahTeks ?? "0", 10);
+    if (!res.ok) return { status: "tidak-tersedia", alasan: `http-${res.status}` };
+    // Jawaban 200 yang bukan daftar range (halaman pemeliharaan, JSON galat, body kosong) tidak boleh dibaca sebagai
+    // "sufiks tidak ditemukan = aman". Seluruh baris divalidasi dulu; satu baris asing membuat jawaban ditolak.
+    const daftar = (await res.text()).split("\n").map((b) => b.trim()).filter(Boolean);
+    if (daftar.length === 0 || !daftar.every((b) => BARIS_RANGE.test(b))) {
+      return { status: "tidak-tersedia", alasan: "format" };
+    }
+    for (const baris of daftar) {
+      const [sfx, jumlahTeks] = baris.split(":");
+      if (sfx.toUpperCase() !== sufiks) continue;
+      const jumlah = Number.parseInt(jumlahTeks, 10);
       // Baris padding selalu berjumlah 0 dan harus diabaikan.
       return jumlah > 0 ? { status: "bocor", jumlah } : { status: "aman" };
     }
     return { status: "aman" };
-  } catch {
-    return { status: "tidak-tersedia" };
+  } catch (galat) {
+    const habisWaktu = galat instanceof DOMException && galat.name === "TimeoutError";
+    return { status: "tidak-tersedia", alasan: habisWaktu ? "batas-waktu" : "jaringan" };
   }
 }
