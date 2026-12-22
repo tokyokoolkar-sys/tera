@@ -1,0 +1,158 @@
+{
+  "hasil": [
+    {
+      "no": 1,
+      "masukan": "Nama kegiatan dikosongkan",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "nama: Nama kegiatan wajib diisi"
+      ],
+      "umum": []
+    },
+    {
+      "no": 2,
+      "masukan": "Nama kegiatan \"Abcd\" (4 karakter)",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "nama: Nama kegiatan minimal 5 karakter"
+      ],
+      "umum": []
+    },
+    {
+      "no": 3,
+      "lewatiKlien": "atribut maxlength=120 dihapus lewat DOM",
+      "masukan": "Nama kegiatan 121 karakter",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "nama: Nama kegiatan maksimal 120 karakter"
+      ],
+      "umum": []
+    },
+    {
+      "no": 4,
+      "masukan": "Kategori tidak dipilih",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "kategori: Kategori wajib dipilih"
+      ],
+      "umum": []
+    },
+    {
+      "no": 5,
+      "lewatiKlien": "opsi baru disisipkan ke <select> lewat DOM",
+      "masukan": "Kategori \"RAPAT\" (tidak ada di daftar)",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "kategori: Kategori tidak dikenal"
+      ],
+      "umum": []
+    },
+    {
+      "no": 6,
+      "masukan": "Lokasi berisi tiga spasi \"   \"",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "lokasi: Lokasi wajib diisi"
+      ],
+      "umum": []
+    },
+    {
+      "no": 7,
+      "lewatiKlien": "kolom tanggal diberi nama lain; input tersembunyi name=\"tanggalMulai\" disisipkan lewat DOM",
+      "masukan": "Tanggal mulai \"2026-13-45\"",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "tanggalMulai: Tanggal harus berformat YYYY-MM-DD"
+      ],
+      "umum": []
+    },
+    {
+      "no": 8,
+      "masukan": "Tanggal selesai 2026-12-29, sebelum tanggal mulai 2026-12-30",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "tanggalSelesai: Tanggal selesai tidak boleh sebelum tanggal mulai"
+      ],
+      "umum": []
+    },
+    {
+      "no": 9,
+      "lewatiKlien": "atribut maxlength=1000 pada textarea dihapus lewat DOM",
+      "masukan": "Deskripsi 1001 karakter",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "deskripsi: Deskripsi maksimal 1000 karakter"
+      ],
+      "umum": []
+    },
+    {
+      "no": 10,
+      "lewatiKlien": "input tersembunyi name=\"penerbitId\" disisipkan lewat DOM",
+      "masukan": "Masukan sah ditambah field penerbitId milik Bunga (mass assignment)",
+      "url": "/dasbor/kegiatan/01a29d1a-fbbc-73b2-9f1d-c338972f858c",
+      "galat": [],
+      "umum": []
+    },
+    {
+      "no": 11,
+      "masukan": "Semua kolom sah",
+      "url": "/dasbor/kegiatan/01a29d1a-ff6e-72ac-944b-c232057d17c3",
+      "galat": [],
+      "umum": []
+    },
+    {
+      "no": 12,
+      "masukan": "Nama penerima \"<script>alert(1)</script>\"",
+      "url": "/dasbor/kegiatan/01a29d1a-ff6e-72ac-944b-c232057d17c3",
+      "galat": [
+        "namaPenerima: Nama hanya boleh berisi huruf, spasi, titik, apostrof, dan tanda hubung"
+      ],
+      "umum": []
+    },
+    {
+      "no": 13,
+      "masukan": "Email penerima \"citra@\"",
+      "url": "/dasbor/kegiatan/01a29d1a-ff6e-72ac-944b-c232057d17c3",
+      "galat": [
+        "emailPenerima: Format email tidak valid"
+      ],
+      "umum": []
+    },
+    {
+      "no": 14,
+      "masukan": "Hapus kegiatan yang sejak halaman dibuka sudah punya 1 sertifikat (halaman basi)",
+      "url": "/dasbor/kegiatan/01a29d1a-ff6e-72ac-944b-c232057d17c3",
+      "galat": [],
+      "umum": [
+        "Kegiatan masih memiliki 1 sertifikat. Hapus atau pindahkan sertifikatnya terlebih dahulu."
+      ],
+      "catatan": "POST sertifikat dari permintaan lain: HTTP 201"
+    },
+    {
+      "no": 15,
+      "masukan": "Beberapa kolom salah sekaligus: nama Abcd, kategori kosong, lokasi spasi, tanggal selesai sebelum mulai",
+      "url": "/dasbor/kegiatan/baru",
+      "galat": [
+        "nama: Nama kegiatan minimal 5 karakter",
+        "kategori: Kategori wajib dipilih",
+        "lokasi: Lokasi wajib diisi"
+      ],
+      "umum": []
+    }
+  ],
+  "cookie": [
+    {
+      "name": "better-auth.session_token",
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax",
+      "path": "/",
+      "berlakuHari": 7
+    }
+  ],
+  "bersih": [
+    "DELETE sertifikat 204",
+    "DELETE kegiatan 204",
+    "DELETE kegiatan 204"
+  ]
+}
