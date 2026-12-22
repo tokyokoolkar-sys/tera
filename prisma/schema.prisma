@@ -53,18 +53,19 @@ enum StatusNotifikasi {
 // ---------- Better Auth ----------
 
 model User {
-  id            String       @id
-  name          String
-  email         String       @unique
-  emailVerified Boolean      @default(false)
-  image         String?
-  role          Peran        @default(PENERIMA)
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @default(now()) @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  kegiatan      Kegiatan[]
-  kunci         KunciTanda[]
+  id                 String       @id
+  name               String
+  email              String       @unique
+  emailVerified      Boolean      @default(false)
+  image              String?
+  role               Peran        @default(PENERIMA)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @default(now()) @updatedAt
+  sessions           Session[]
+  accounts           Account[]
+  kegiatan           Kegiatan[]
+  kunci              KunciTanda[]
+  sertifikatTerbitan Sertifikat[] @relation("SertifikatPenerbit")
 
   @@map("user")
 }
@@ -144,6 +145,11 @@ model Sertifikat {
   kode             String           @unique @db.VarChar(24)
   kegiatanId       String           @db.Uuid
   kegiatan         Kegiatan         @relation(fields: [kegiatanId], references: [id], onDelete: Restrict)
+  /// Salinan kegiatan.penerbitId (keduanya tidak pernah berubah) agar "sertifikat terbaru" penerbit dibaca langsung
+  /// dari indeks (penerbitId, diterbitkanPada DESC), tanpa mengurutkan semua sertifikatnya (Modul 14). Filter akses
+  /// tetap memeriksa kegiatan.penerbitId; kolom ini hanya mempersempit hasil, tidak pernah memperluasnya.
+  penerbitId       String
+  penerbit         User             @relation("SertifikatPenerbit", fields: [penerbitId], references: [id], onDelete: Restrict)
   namaPenerima     String           @db.VarChar(100)
   peran            PeranSertifikat
   /// AES-256-GCM: "v1.<nonce base64url>.<ciphertext‖tag base64url>", AAD terikat pada id baris.
@@ -171,6 +177,7 @@ model Sertifikat {
   @@index([kegiatanId])
   @@index([emailIndeks])
   @@index([kunciId])
+  @@index([penerbitId, diterbitkanPada(sort: Desc)])
   @@map("sertifikat")
 }
 

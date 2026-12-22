@@ -55,6 +55,19 @@ describe("sertifikat terbaru di dasbor", () => {
     expect(terbaru[0].kegiatan.penerbit.name).toBe("Andi Pratama");
   });
 
+  it("sertifikat menyimpan penerbit kegiatannya; salinan yang keliru menyembunyikan baris, tidak membocorkannya", async () => {
+    const andi = await buatPengguna("Andi Pratama", "PENERBIT");
+    const bunga = await buatPengguna("Bunga Lestari", "PENERBIT");
+    const [id] = await terbitkanBerurutan(andi, (await buatKegiatanUji(andi)).id, 1);
+    expect((await db.sertifikat.findUniqueOrThrow({ where: { id } })).penerbitId).toBe(andi.id);
+
+    // Simulasi kesalahan data: salinan penerbitId menunjuk Bunga, padahal kegiatannya milik Andi.
+    await db.sertifikat.update({ where: { id }, data: { penerbitId: bunga.id } });
+    expect(await sertifikatTerbaru(bunga, 10)).toHaveLength(0);
+    expect(await daftarSertifikat(bunga)).toHaveLength(0);
+    expect(await sertifikatTerbaru(andi, 10)).toHaveLength(0);
+  });
+
   it("penerima: hanya sertifikat untuk emailnya; email belum terverifikasi tidak melihat apa pun", async () => {
     const andi = await buatPengguna("Andi Pratama", "PENERBIT");
     await terbitkanBerurutan(andi, (await buatKegiatanUji(andi)).id, 2);

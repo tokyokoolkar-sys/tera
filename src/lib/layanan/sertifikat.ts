@@ -36,9 +36,13 @@ const ringkas = {
   },
 } as const;
 
-/** Siapa boleh melihat sertifikat: penerbit kegiatannya, atau penerima dengan email terverifikasi. */
+/**
+ * Siapa boleh melihat sertifikat: penerbit kegiatannya, atau penerima dengan email terverifikasi.
+ * Untuk penerbit, kolom salinan penerbitId (dipakai indeks daftar terbaru) DAN kegiatan.penerbitId sama-sama
+ * disyaratkan: bila salinan itu suatu saat keliru, baris tersembunyi, bukan bocor ke penerbit lain.
+ */
 function filterAkses(aktor: Aktor): Prisma.SertifikatWhereInput {
-  if (aktor.peran === "PENERBIT") return { kegiatan: { penerbitId: aktor.id } };
+  if (aktor.peran === "PENERBIT") return { penerbitId: aktor.id, kegiatan: { penerbitId: aktor.id } };
   if (!aktor.emailTerverifikasi) return { id: { in: [] } };
   return { emailIndeks: indeksEmail(aktor.email) };
 }
@@ -237,6 +241,7 @@ async function buatSertifikatBertanda(penerbit: Aktor, kegiatanId: string, data:
           id,
           kode,
           kegiatanId: kegiatan.id,
+          penerbitId: kegiatan.penerbitId,
           namaPenerima: data.namaPenerima,
           peran: data.peran,
           emailTerenkripsi: enkripsiEmail(id, data.emailPenerima),
