@@ -51,9 +51,17 @@ export function bolehAkses(
   return aktor.emailTerverifikasi && sertifikat.emailIndeks === indeksEmail(aktor.email);
 }
 
-export async function daftarSertifikat(aktor: Aktor, kegiatanId?: string) {
+export async function daftarSertifikat(aktor: Aktor, kegiatanId?: string, cari?: string) {
   return db.sertifikat.findMany({
-    where: { AND: [filterAkses(aktor), kegiatanId ? { kegiatanId: pastikanId(kegiatanId, "Kegiatan") } : {}] },
+    where: {
+      AND: [
+        filterAkses(aktor),
+        kegiatanId ? { kegiatanId: pastikanId(kegiatanId, "Kegiatan") } : {},
+        // Kata kunci dikirim Prisma sebagai parameter terikat, tidak pernah disambung ke teks SQL
+        // (OWASP A05; bukti di tests/integrasi/sertifikat-cari.test.ts dan docs/praktikum/modul-11.md).
+        cari ? { namaPenerima: { contains: cari, mode: "insensitive" } } : {},
+      ],
+    },
     orderBy: { diterbitkanPada: "desc" },
     select: ringkas,
   });

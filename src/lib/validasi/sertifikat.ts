@@ -46,3 +46,8 @@ export const sertifikatCabutSchema = z.strictObject({
     .min(5, "Alasan minimal 5 karakter")
     .max(200, "Alasan maksimal 200 karakter"),
 });
+
+/** Parameter kueri `cari` pada GET /api/v1/sertifikat. Kosong atau spasi saja berarti tanpa saringan. */
+export const cariSertifikatSchema = z.strictObject({
+  cari: z.string().trim().max(100, "Kata kunci maksimal 100 karakter").optional(),
+});

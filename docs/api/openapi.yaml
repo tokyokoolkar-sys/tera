@@ -231,7 +231,14 @@ paths:
       description: |
         Penerbit: semua sertifikat yang ia terbitkan (dengan `notifikasi`). Penerima: sertifikat yang
         ditujukan ke emailnya, **hanya bila email terverifikasi**; bila belum, daftar kosong.
+        `cari` menyaring nama penerima di dalam himpunan itu.
       security: [{ cookieSesi: [] }]
+      parameters:
+        - name: cari
+          in: query
+          required: false
+          description: Bagian nama penerima, tidak peka huruf besar-kecil. Kosong berarti tanpa saringan.
+          schema: { type: string, maxLength: 100 }
       responses:
         "200":
           description: Daftar sertifikat.
@@ -239,6 +246,7 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/DaftarSertifikat" }
         "401": { $ref: "#/components/responses/TidakTerautentikasi" }
+        "422": { $ref: "#/components/responses/Validasi" }
 
   /api/v1/sertifikat/{id}:
     parameters:

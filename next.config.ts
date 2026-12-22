@@ -5,9 +5,13 @@ const produksi = process.env.NODE_ENV === "production";
 // Content-Security-Policy (OWASP A02). 'unsafe-inline' pada script masih diperlukan oleh skrip
 // inline Next.js tanpa nonce; nonce akan memaksa seluruh halaman dirender dinamis. Risiko sisa
 // ini dicatat di docs/keamanan.md. 'unsafe-eval' dan ws: hanya untuk pengembangan (HMR).
+// script-src-attr 'none' menutup sebagian risiko itu: atribut penangan kejadian (onerror=, onclick=)
+// tidak pernah dijalankan, padahal itu bentuk XSS tersisip yang paling umum. Next.js dan React tidak
+// memakai atribut seperti itu (diuji di semua halaman, docs/praktikum/modul-11.md bagian 3).
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${produksi ? "" : " 'unsafe-eval'"}`,
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
