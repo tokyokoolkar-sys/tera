@@ -3,7 +3,7 @@
 //   MSYS_NO_PATHCONV=1 npx next analyze export --snapshot <nama> --route <rute> > graf.jsonl
 //   node scripts/ringkas-bundel.mjs graf.jsonl [jumlah-teratas]
 //
-// Hanya "part" yang berada di .next/static/chunks (dikirim ke peramban) yang dihitung. Ukuran "asli" adalah byte
+// Hanya "part" JavaScript (.js) yang berada di .next/static/chunks (dikirim ke peramban) yang dihitung; CSS tidak. Ukuran "asli" adalah byte
 // modul setelah minifikasi; "terkompresi" adalah perkiraan gzip dari analyzer. Modul dikelompokkan per paket
 // node_modules dan per berkas sumber proyek, lalu dipisah antara chunk awal (dimuat saat halaman dibuka) dan chunk
 // asinkron (dimuat lewat import() dinamis).
@@ -24,9 +24,14 @@ const rute = catatan.find((c) => c.type === "route")?.route ?? "?";
 const asinkron = new Set(
   catatan.filter((c) => c.type === "group" && c.kind === "async").flatMap((c) => c.outputs ?? []),
 );
-const bagian = catatan.filter((c) => c.type === "part" && c.filename.includes("/static/chunks/"));
+const bagian = catatan.filter(
+  (c) => c.type === "part" && c.filename.includes("/static/chunks/") && c.filename.endsWith(".js"),
+);
 
 function kelompok(sumber) {
+  // React dan React DOM dikirim di dalam paket next (next/dist/compiled/...); dipisah agar terlihat sendiri.
+  const terkompilasi = sumber.match(/node_modules\/next\/dist\/compiled\/((?:@[^/]+\/)?[^/]+)/);
+  if (terkompilasi) return `paket ${terkompilasi[1]} (lewat next)`;
   const m = sumber.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/);
   if (m) return `paket ${m[1]}`;
   return sumber.replace("[project]/", "");
@@ -56,4 +61,11 @@ for (const [judul, saring] of [
     .sort((a, b) => b[1].asli - a[1].asli)
     .slice(0, teratas)
     .forEach(([k, s]) => console.log(`   ${kib(s.asli).padStart(10)}  ~${kib(s.gzip).padStart(9)} gzip  ${String(s.n).padStart(4)} modul  ${k}`));
+  if (daftar.length > 0) {
+    console.log("   modul tunggal terbesar:");
+    [...daftar]
+      .sort((a, b) => b.size - a.size)
+      .slice(0, 3)
+      .forEach((p) => console.log(`   ${kib(p.size).padStart(10)}  ~${kib(p.compressed_size).padStart(9)} gzip  ${p.source_path.replace("[project]/", "")}`));
+  }
 }
