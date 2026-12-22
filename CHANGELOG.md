@@ -9,6 +9,18 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 ## [Belum dirilis]
 
 ### Ditambahkan
+- Paginasi kursor pada `GET /api/v1/kegiatan`, `/api/v1/sertifikat`, dan `/api/v1/kegiatan/{id}/sertifikat` (Modul 8):
+  `?batas=` 1–100 (bawaan 50) dan `?setelah=<id>`; body `{ data, berikutnya }` dan header `Link: <…>; rel="next"`
+  (RFC 8288) yang mempertahankan `?cari`; kursor yang tidak termasuk daftar yang sama → 422. OpenAPI: parameter
+  `Batas`/`Setelah`, header `LinkBerikutnya`, skema `DaftarKegiatan`, `DaftarSertifikatPenerbit`, `KursorBerikutnya`.
+- `docs/kebutuhan.md`: kebutuhan fungsional KF-01..KF-06 dan nonfungsional KNF-01..KNF-05 beserta halaman, endpoint,
+  dan ujinya.
+- Halaman galat `src/app/error.tsx` (hanya menampilkan kode rujukan `digest`), `src/app/not-found.tsx`, dan kerangka
+  memuat `src/app/verifikasi/[kode]/loading.tsx` (Modul 4).
+- Dokumen Teknis Modul 1, 3, 6, dan 8 (`docs/praktikum/modul-0{1,3,6,8}.md`) beserta buktinya.
+- Uji: `tests/integrasi/transaksi.test.ts` (celah antara pemeriksaan dan penulisan, rollback, rotasi bersamaan),
+  `tests/integrasi/halaman.test.ts` (paginasi, urutan seri, perubahan di antara dua halaman), penerima tidak menerima
+  `notifikasi`, dan klien Pwned Passwords pada 404.
 - Modul 14 (performa): `docs/praktikum/modul-14.md`, `docs/praktikum/perf/kondisi-uji.md`, dan
   `docs/praktikum/bukti/modul-14/` (Lighthouse lima ulangan sebelum dan sesudah, waktu server, jumlah kueri,
   `EXPLAIN ANALYZE`, analisis bundel). Skrip ukur `scripts/seed-performa.ts`, `ukur-performa.mjs`,
@@ -48,6 +60,13 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   merah, `docker compose ps -a`, dan health 200/503.
 - `TERA_PORT_E2E` opsional untuk menjalankan E2E bila port 3100 terpakai.
 
+### Diubah (API, Modul 8)
+- **Perilaku daftar API berubah:** tanpa `?batas=`, ketiga endpoint daftar kini mengembalikan paling banyak 50 baris,
+  bukan semua baris. Klien yang hanya membaca `data` harus mengikuti `berikutnya` atau header `Link`. API belum dipakai
+  klien luar, jadi perubahan tetap di `/api/v1`. Daftar untuk dasbor (lapisan layanan) tidak berubah.
+- OpenAPI: daftar sertifikat penerbit mendeklarasikan `notifikasi` pada setiap baris (sebelumnya hanya operasi satu
+  sertifikat), ditemukan dengan mencocokkan respons nyata terhadap skema.
+
 ### Diubah (performa, Modul 14)
 - Dasbor penerbit membaca 10 sertifikat terbaru dengan `LIMIT` lewat indeks baru
   `(penerbitId, diterbitkanPada DESC)`; migrasi `20261222113744_sertifikat_penerbit_terbaru` menambah kolom
@@ -66,6 +85,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   `mysql2` 3.25.0) → 0 temuan.
 
 ### Diperbaiki
+- Galat Prisma di celah antara pemeriksaan dan penulisan tidak lagi menjadi 500 (Modul 6): P2025 → 404, P2003
+  (menghapus kegiatan yang mendapat sertifikat di celah itu) → 409, P2002 (rotasi kunci bersamaan) → 409, juga pada
+  aksi rotasi di dasbor.
+- CI gagal pada lint karena skrip bukti Modul 6 ikut diperiksa; `docs/praktikum/bukti/**` kini dikecualikan dari ESLint.
 - `/api/health` menjawab 503 dalam 2 detik bila basis data tidak menjawab sama sekali. Sebelumnya pemeriksaan itu
   menggantung saat host basis data hilang dari jaringan, sehingga probe HEALTHCHECK Docker habis waktu (job container CI).
 - Aksesibilitas: nama tautan logo memuat teks terlihatnya (WCAG 2.5.3); halaman hasil verifikasi punya `h1` dan
