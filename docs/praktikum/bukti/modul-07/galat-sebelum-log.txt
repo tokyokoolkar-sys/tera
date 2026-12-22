@@ -1,0 +1,38 @@
+# Log server `next start -p 3200` dengan DATABASE_URL menunjuk 127.0.0.1:5999 (tidak ada server).
+# Diambil 22 Des 2026 dari build commit c1eea64 (belum ada error.tsx). Kode ANSI dibuang; jalur
+# repository diganti <repo>. Blok yang sama tercetak dua kali (muat langsung dan navigasi klien).
+
+▲ Next.js 16.5.3
+- Local:         http://localhost:3200
+✓ Ready in 128ms
+⨯ PrismaClientKnownRequestError:
+Invalid `prisma.sertifikat.findUnique()` invocation:
+
+
+Can't reach database server at 127.0.0.1:5999
+    at vn.handleRequestError (<repo>\node_modules\@prisma\client\runtime\client.js:65:8640)
+    at vn.handleAndLogRequestError (<repo>\node_modules\@prisma\client\runtime\client.js:65:7929)
+    at vn.request (<repo>\node_modules\@prisma\client\runtime\client.js:65:7636)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async a (<repo>\node_modules\@prisma\client\runtime\client.js:99:6921)
+    at async a.s.status (<repo>\.next\server\chunks\ssr\src_lib_19tgjkkyiwro3._.js:1:2396)
+    at async a.s.title (<repo>\.next\server\chunks\ssr\src_1dsw0tns3j6ek._.js:1:278) {
+  code: 'P1001',
+  meta: {
+    modelName: 'Sertifikat',
+    driverAdapterError: c [DriverAdapterError]: DatabaseNotReachable
+        at F.onError (<repo>\.next\server\chunks\ssr\_1eftfdeprefe5._.js:1:6993)
+        at F.performIO (<repo>\.next\server\chunks\ssr\_1eftfdeprefe5._.js:1:6934)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async F.queryRaw (<repo>\.next\server\chunks\ssr\_1eftfdeprefe5._.js:1:3916)
+        at async <repo>\node_modules\@prisma\client\runtime\client.js:11:70479
+        at async e.run (<repo>\node_modules\@prisma\client\runtime\client.js:11:69220)
+        at async e.execute (<repo>\node_modules\@prisma\client\runtime\client.js:57:815)
+        at async yr.request (<repo>\node_modules\@prisma\client\runtime\client.js:58:2425)
+        at async Object.singleLoader (<repo>\node_modules\@prisma\client\runtime\client.js:65:6917) {
+      cause: [Object]
+    }
+  },
+  clientVersion: '7.10.1',
+  digest: '1128007234'
+}

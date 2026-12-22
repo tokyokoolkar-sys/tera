@@ -1,0 +1,29 @@
+{
+  "catatan": [
+    {
+      "skenario": "muat langsung /verifikasi/{kode}",
+      "status": 500,
+      "teks": "Lewati ke isi utama\nT\nTera\n, ke beranda\nVerifikasi\nMasuk\n\nGALAT\n\nHalaman ini gagal dimuat\n\nTerjadi galat di server saat menyiapkan halaman. Data Anda tidak berubah. Coba muat ulang; bila galat berulang, sampaikan kode di bawah kepada pengelola Tera agar galatnya dapat dicari di log server.\n\nKode gal",
+      "h1": [
+        "Halaman ini gagal dimuat"
+      ]
+    },
+    {
+      "skenario": "navigasi klien dari /verifikasi",
+      "url": "/verifikasi/{kode}",
+      "respons": [
+        "200 GET /verifikasi/{kode}?_rsc=KG3Y39pwS0ggOnDi"
+      ],
+      "teks": "Lewati ke isi utama\nT\nTera\n, ke beranda\nVerifikasi\nMasuk\n\nGALAT\n\nHalaman ini gagal dimuat\n\nTerjadi galat di server saat menyiapkan halaman. Data Anda tidak berubah. Coba muat ulang; bila galat berulang, sampaikan kode di bawah kepada pengelola Tera agar galatnya dapat dicari di log server.\n\nKode gal"
+    },
+    {
+      "skenario": "tombol Coba lagi tersedia",
+      "ada": 1
+    }
+  ],
+  "konsol": [
+    "error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "error: Error: Minified React error #441; visit https://react.dev/errors/441 for the full message or use the non-minified dev environment for full errors and additional",
+    "error: Error: Minified React error #441; visit https://react.dev/errors/441 for the full message or use the non-minified dev environment for full errors and additional"
+  ]
+}
