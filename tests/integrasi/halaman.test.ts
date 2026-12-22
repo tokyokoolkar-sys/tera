@@ -2,6 +2,7 @@
 // Halaman berikutnya diumumkan di body (`berikutnya`) dan di header Link rel="next" (RFC 8288).
 
 import { describe, expect, it } from "vitest";
+import * as kegiatanId from "@/app/api/v1/kegiatan/[id]/route";
 import * as sertifikatKegiatan from "@/app/api/v1/kegiatan/[id]/sertifikat/route";
 import * as kegiatan from "@/app/api/v1/kegiatan/route";
 import * as sertifikat from "@/app/api/v1/sertifikat/route";
@@ -126,5 +127,61 @@ describe("paginasi kursor", () => {
     const halaman = await ikutiSemua(sertifikatKegiatan.GET, jalur, andi.cookie, { id: k.id });
     expect(halaman.map((h) => h.isi.data.length)).toEqual([1, 1]);
     expect(halaman[1].isi.berikutnya).toBeNull();
+  });
+});
+
+describe("paginasi kursor: urutan seri dan perubahan di antara dua halaman", () => {
+  const id = (h: Halaman) => h.isi.data.map((k) => k.id);
+
+  async function tambah(cookie: string, nama: string, tanggalMulai: string) {
+    const body = { nama, kategori: "SEMINAR", lokasi: "Ruang 1", tanggalMulai };
+    const r = await panggil(kegiatan.POST, { jalur: "/api/v1/kegiatan", metode: "POST", cookie, body });
+    expect(r.status).toBe(201);
+  }
+
+  async function hapus(cookie: string, idKegiatan: string) {
+    const jalur = `/api/v1/kegiatan/${idKegiatan}`;
+    const r = await panggil(kegiatanId.DELETE, { jalur, metode: "DELETE", cookie, params: { id: idKegiatan } });
+    expect(r.status).toBe(204);
+  }
+
+  it("tanggal mulai sama, batas=1 → empat halaman; id memecah seri tanpa duplikat", async () => {
+    const andi = await masukSebagai("Andi Pratama", "PENERBIT");
+    for (let i = 1; i <= 4; i++) await tambah(andi.cookie, `Kegiatan Kembar ${i}`, "2026-10-01");
+    const semua = id(await bacaDaftar(kegiatan.GET, "/api/v1/kegiatan", andi.cookie));
+
+    const halaman = await ikutiSemua(kegiatan.GET, "/api/v1/kegiatan?batas=1", andi.cookie);
+    expect(halaman.map((h) => h.isi.data.length)).toEqual([1, 1, 1, 1]);
+    // Di dalam seri, urutan menurun menurut id (urutan byte UUID sama dengan urutan teks heksadesimal huruf kecil).
+    expect(halaman.flatMap(id)).toEqual([...semua].sort().reverse());
+  });
+
+  it("baris sebelum kursor dihapus lalu baris baru ditambah → halaman 2 tetap baris sesudah kursor", async () => {
+    const andi = await masukSebagai("Andi Pratama", "PENERBIT");
+    const awal = await buatKegiatan(andi.cookie, 5); // Kegiatan 5, 4, 3, 2, 1
+    const h1 = await bacaDaftar(kegiatan.GET, "/api/v1/kegiatan?batas=2", andi.cookie);
+    expect(id(h1)).toEqual([awal[0].id, awal[1].id]);
+    const lanjut = `/api/v1/kegiatan?batas=2&setelah=${h1.isi.berikutnya}`;
+
+    // OFFSET 2 sesudah penghapusan ini akan memberi Kegiatan 2 dan 1: Kegiatan 3 terlewat.
+    await hapus(andi.cookie, awal[0].id);
+    expect(id(await bacaDaftar(kegiatan.GET, lanjut, andi.cookie))).toEqual([awal[2].id, awal[3].id]);
+
+    // OFFSET 2 sesudah penambahan ini akan memberi Kegiatan 4 lagi: terulang.
+    await tambah(andi.cookie, "Kegiatan Terbaru", "2026-11-01");
+    expect(id(await bacaDaftar(kegiatan.GET, lanjut, andi.cookie))).toEqual([awal[2].id, awal[3].id]);
+  });
+
+  it("baris kursor sendiri dihapus → 422 pada field setelah; klien mulai lagi dari halaman pertama", async () => {
+    const andi = await masukSebagai("Andi Pratama", "PENERBIT");
+    await buatKegiatan(andi.cookie, 3);
+    const h1 = await bacaDaftar(kegiatan.GET, "/api/v1/kegiatan?batas=2", andi.cookie);
+    const kursor = h1.isi.berikutnya ?? "";
+    await hapus(andi.cookie, kursor);
+
+    const r = await panggil(kegiatan.GET, { jalur: `/api/v1/kegiatan?batas=2&setelah=${kursor}`, cookie: andi.cookie });
+    expect(r.status).toBe(422);
+    expect(r.isi).toMatchObject({ errors: [{ field: "setelah" }] });
+    expect(id(await bacaDaftar(kegiatan.GET, "/api/v1/kegiatan?batas=2", andi.cookie))).toHaveLength(2);
   });
 });

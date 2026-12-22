@@ -49,7 +49,8 @@ Spesifikasi lengkap: [`openapi.yaml`](openapi.yaml) (OpenAPI 3.1). Jenis galat: 
 - **Daftar dipaginasi dengan kursor**: `?batas=` (1–100, bawaan 50) dan `?setelah=` berisi `berikutnya` dari
   halaman sebelumnya; halaman berikutnya juga diumumkan di header `Link: <…>; rel="next"` (RFC 8288). Kursor
   dipilih daripada `offset` agar baris yang ditambah atau dihapus saat klien membaca tidak membuat baris lain
-  terlewat atau terulang. Alasan batas 100: [`../praktikum/modul-08.md`](../praktikum/modul-08.md) §6.
+  terlewat atau terulang. Konsekuensinya: bila baris kursor itu sendiri dihapus, `setelah` dijawab 422 dan klien
+  mulai lagi dari halaman pertama. Alasan batas 100: [`../praktikum/modul-08.md`](../praktikum/modul-08.md) §6.
 - **Galat RFC 9457** dengan `type` yang menunjuk ke dokumentasi; `detail` dalam bahasa pengguna tanpa detail
   internal; ekstensi `errors` untuk galat per field.
 - **Server Actions dan API memanggil lapisan layanan yang sama** (`src/lib/layanan/`), sehingga aturan
