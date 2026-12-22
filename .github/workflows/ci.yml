@@ -139,6 +139,25 @@ jobs:
           echo "HTTP $tujuan"
           case "$tujuan" in 307\ */masuk\?kembali=%2Fdasbor) ;; *) exit 1 ;; esac
 
+      - name: Uji asap autentikasi (sesi ditandatangani dengan rahasia runtime)
+        run: |
+          asal=http://localhost:3000
+          sandi="$(openssl rand -hex 16)"; echo "::add-mask::$sandi"
+          echo "== Daftar akun sintetis (autoSignIn: cookie sesi langsung diterbitkan)"
+          kode="$(curl -s -o /tmp/daftar.json -w '%{http_code}' -c /tmp/kuki.txt -H 'content-type: application/json' -H "origin: $asal" \
+            -d "{\"name\":\"Uji Asap\",\"email\":\"asap-$(date +%s)@tera.test\",\"password\":\"$sandi\"}" "$asal/api/auth/sign-up/email")"
+          echo "HTTP $kode"; test "$kode" = "200"
+          echo "== Atribut cookie sesi (cookie jar curl: #HttpOnly_ = HttpOnly, kolom 4 = Secure)"
+          awk -F'\t' '/session_token/ { print "nama=" $6, "HttpOnly=" ($1 ~ /^#HttpOnly_/ ? "ya" : "tidak"), "Secure=" ($4 == "TRUE" ? "ya" : "tidak") }' /tmp/kuki.txt
+          echo "== GET /api/auth/get-session dengan cookie"
+          kode="$(curl -s -o /tmp/sesi.json -w '%{http_code}' -b /tmp/kuki.txt "$asal/api/auth/get-session")"
+          echo "HTTP $kode"; grep -o -E '"(name|role|emailVerified)":("[^"]*"|true|false)' /tmp/sesi.json | tr '\n' ' '; echo
+          grep -q '"name":"Uji Asap"' /tmp/sesi.json
+          echo "== Cookie dengan satu karakter token diubah (tanda tangan HMAC tidak cocok)"
+          awk -F'\t' -v OFS='\t' '/session_token/ { c = substr($7, 1, 1); $7 = (c == "A" ? "B" : "A") substr($7, 2) } { print }' /tmp/kuki.txt > /tmp/kuki-rusak.txt
+          hasil="$(curl -s -b /tmp/kuki-rusak.txt "$asal/api/auth/get-session")"
+          echo "$hasil"; test "$hasil" = "null"
+
       - name: docker compose ps -a dan log migrasi
         run: |
           docker compose --profile penuh ps -a

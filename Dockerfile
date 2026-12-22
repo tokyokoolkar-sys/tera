@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Image produksi Tera. Tiga tahap: dependensi → build → runner. Image akhir hanya berisi keluaran
+# Image produksi Tera. Empat tahap: deps → migrasi → build → runner. Image aplikasi (runner) hanya berisi keluaran
 # `output: "standalone"` Next.js (server.js + node_modules yang benar-benar dipakai), tanpa kode sumber,
 # devDependencies, atau berkas .env. Semua konfigurasi rahasia diberikan saat container dijalankan.
 
