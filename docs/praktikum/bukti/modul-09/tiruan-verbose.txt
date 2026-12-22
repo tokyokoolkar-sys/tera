@@ -1,0 +1,33 @@
+$ npx vitest run --project unit tests/unit/layanan-eksternal.test.ts --reporter=verbose   # 2026-12-22T15:26:36Z, a770867
+
+ RUN  v5.1.2 <repo>
+
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > templat email > nama penerima di-escape di HTML (XSS di email) tetapi utuh di teks biasa 1ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > mengirim POST ke /api/send/{sandbox_id} dengan header Api-Token dan body sesuai dokumentasi 13ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 401 → gagal (sementara=false) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 429 → gagal (sementara=true) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 500 → gagal (sementara=true) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 400 → gagal (sementara=false) tanpa meneruskan isi respons penyedia 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > gangguan jaringan dan batas waktu → gagal sementara, tidak melempar 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > layanan tidak pernah menjawab → dihentikan oleh batas waktu, gagal sementara 63ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 200 dengan body tidak dikenali (success false) → gagal, bukan dianggap terkirim 1ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 200 dengan body tidak dikenali (objek kosong) → gagal, bukan dianggap terkirim 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 200 dengan body tidak dikenali (message_ids kosong) → gagal, bukan dianggap terkirim 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 200 dengan body tidak dikenali (bukan JSON) → gagal, bukan dianggap terkirim 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > hanya 5 karakter awalan SHA-1 yang dikirim; kata sandi tidak pernah ada di permintaan 1ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > baris padding berjumlah 0 tidak dianggap bocor 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > sufiks tidak ada di daftar → aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan menjawab 404: fetch tidak reject, res.ok false → tidak-tersedia, bukan dianggap aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan tidak pernah menjawab → dihentikan oleh batas waktu → tidak-tersedia 59ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (halaman HTML) → tidak-tersedia, bukan dianggap aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (JSON) → tidak-tersedia, bukan dianggap aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (body kosong) → tidak-tersedia, bukan dianggap aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (sufiks terlalu pendek) → tidak-tersedia, bukan dianggap aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (jumlah bukan angka) → tidak-tersedia, bukan dianggap aman 0ms
+ ✓ |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan gagal atau tidak terjangkau → tidak-tersedia (pemanggil memutuskan fail-open) 0ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  22:26:37
+   Duration  280ms (tests 71%, import 24%, transform 4%, worker 1%)
+

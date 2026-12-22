@@ -1,0 +1,17 @@
+# DT9 §1, build produksi a770867 di port 3200 dengan DATABASE_URL ke 127.0.0.1:5999 (koneksi ditolak), 2026-12-22T15:24:06Z
+
+$ curl -s -i -X GET http://localhost:3200/api/health
+HTTP/1.1 503 Service Unavailable
+cache-control: no-store
+content-type: application/json
+Date: <dihapus>
+
+{"status":"galat","basisData":"tidak-terjangkau"}
+
+$ curl -s -i -X GET http://localhost:3200/api/v1/kunci
+HTTP/1.1 500 Internal Server Error
+cache-control: no-store
+content-type: application/problem+json
+Date: <dihapus>
+
+{"type":"https://github.com/tokyokoolkar-sys/tera/blob/main/docs/api/masalah.md#galat-server","title":"Galat server","status":500,"detail":"Terjadi galat di server. Coba lagi beberapa saat lagi."}

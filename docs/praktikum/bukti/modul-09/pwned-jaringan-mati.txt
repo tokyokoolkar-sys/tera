@@ -1,0 +1,6 @@
+# Server 3123: build yang sama, Pwned Passwords aktif, tetapi NODE_USE_ENV_PROXY=1 dan HTTPS_PROXY=http://127.0.0.1:5997 (port tanpa proses → koneksi ditolak; localhost dikecualikan)
+2026-12-22T15:43:13.853Z  POST /api/auth/sign-up/email, kata sandi "password123" → 200 akun dibuat (user.id <id>) (188 ms)
+2026-12-22T15:43:13.929Z  POST /api/auth/sign-up/email, kata sandi acak 24 karakter → 200 akun dibuat (user.id <id>) (74 ms)
+# Baris log server 3123 yang memuat layanan_eksternal:
+{"waktu":"2026-12-22T15:43:13.746Z","peristiwa":"layanan_eksternal_tidak_tersedia","layanan":"pwned-passwords","alasan":"jaringan"}
+{"waktu":"2026-12-22T15:43:13.861Z","peristiwa":"layanan_eksternal_tidak_tersedia","layanan":"pwned-passwords","alasan":"jaringan"}

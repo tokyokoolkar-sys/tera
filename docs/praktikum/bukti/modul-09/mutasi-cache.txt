@@ -1,0 +1,44 @@
+# Uji mutasi pembatalan cache registri kunci, di atas a770867, 2026-12-22T15:17:51Z
+## Kode utuh
+      Tests  5 passed | 29 skipped (34)
+
+## M1: pembatalan sesudah rotasi (Route Handler) dihapus
+$ git diff --stat
+ src/app/api/v1/kunci/rotasi/route.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × dua GET berurutan → isi dan diambilPada sama; rotasi → kid baru langsung tampil dengan diambilPada baru 317ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed | 29 skipped (34)
+(dikembalikan: git status --short src/ = '')
+
+## M2: pembatalan sesudah pencabutan (Route Handler) dihapus
+$ git diff --stat
+ src/app/api/v1/kunci/[kid]/cabut/route.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × cabut kunci → GET berikutnya langsung menampilkan DICABUT, bukan registri lama 187ms
+     × koreksi sesudah kunci dicabut membuat kunci baru → kunci itu langsung ada di registri 172ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 3 passed | 29 skipped (34)
+(dikembalikan: git status --short src/ = '')
+
+## M3: pastikanKunciTerdaftar tidak pernah membatalkan
+$ git diff --stat
+ src/lib/data/registri-kunci.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+     × penerbitan pertama membuat kunci diam-diam → kunci itu langsung ada di registri yang sudah tersimpan 177ms
+     × koreksi sesudah kunci dicabut membuat kunci baru → kunci itu langsung ada di registri 198ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 3 passed | 29 skipped (34)
+(dikembalikan: git status --short src/ = '')
+
+## M4: setiap penerbitan membatalkan cache (pembatalan berlebih)
+$ git diff --stat
+ src/lib/data/registri-kunci.ts | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+     × penerbitan dengan kunci yang sudah terdaftar tidak membatalkan cache 180ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 4 passed | 29 skipped (34)
+(dikembalikan: git status --short src/ = '')
+
+## Sesudah semua mutasi dikembalikan
+      Tests  5 passed | 29 skipped (34)

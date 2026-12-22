@@ -1,0 +1,64 @@
+$ npx vitest run --project integrasi tests/integrasi/api.test.ts -t "Cache registri"   # uji baru, sebelum perbaikan, 2026-12-22T15:38:43Z
+
+ RUN  v5.1.2 <repo>
+
+ ❯ |integrasi| tests/integrasi/api.test.ts (36 tests | 2 failed | 29 skipped) 1611ms
+   ❯ A. Cache registri kunci publik (unstable_cache, tag registri-kunci) (7)
+     × fungsi yang di-cache berteks sama di setiap bundel → Route Handler dan Server Action membaca entri yang sama 21ms
+     × restart server sesudah kunci dicabut → registri tidak memakai entri dari proses sebelumnya 212ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > fungsi yang di-cache berteks sama di setiap bundel → Route Handler dan Server Action membaca entri yang sama
+AssertionError: expected [ Array(1) ] to deeply equal [ 'function () { [native code] }' ]
+
+- Expected
++ Received
+
+  [
+-   "function () { [native code] }",
++   "async () => ({
++ 		diambilPada: new Date().toISOString(),
++ 		keys: (await (0,__vite_ssr_import_4__.daftarKunciPublik)()).map((0,__vite_ssr_import_3__.kunciPublikDto))
++ 	})",
+  ]
+
+ ❯ tests/integrasi/api.test.ts:382:36
+    380|     // pemeriksaan sesudah penerbitan lewat dasbor membaca entri lain …
+    381|     await ambilRegistri();
+    382|     expect([...teksFungsiDicache]).toEqual(["function () { [native cod…
+       |                                    ^
+    383|   });
+    384|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > restart server sesudah kunci dicabut → registri tidak memakai entri dari proses sebelumnya
+AssertionError: expected { kty: 'OKP', crv: 'Ed25519', …(9) } to match object { kid: '<kid>', …(1) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "kid": "<kid>",
+-   "status": "DICABUT",
++   "status": "AKTIF",
+  }
+
+ ❯ tests/integrasi/api.test.ts:396:45
+    394|     lupakanPembatalanTag();
+    395|     delete (globalThis as Record<symbol, unknown>)[Symbol.for("tera.id…
+    396|     expect((await ambilRegistri()).keys[0]).toMatchObject({ kid, statu…
+       |                                             ^
+    397|   });
+    398| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed | 29 skipped (36)
+   Start at  22:38:45
+   Duration  7.28s (tests 71%, import 16%, transform 8%, setup 5%)
+

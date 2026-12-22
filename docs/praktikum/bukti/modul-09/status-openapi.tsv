@@ -1,0 +1,16 @@
+metode	jalur	status di openapi.yaml	status yang diuji	tidak terdokumentasi
+POST	/api/v1/kegiatan	201,400,401,403,413,415,422,500	201,400,401,403,413,415,422	-
+GET	/api/v1/kegiatan	200,401,403,422,500	200,401	-
+PATCH	/api/v1/kegiatan/{id}	200,400,401,403,404,413,415,422,500	200,404,422	-
+DELETE	/api/v1/kegiatan/{id}	204,401,403,404,409,500	204,404,409	-
+POST	/api/v1/kegiatan/{id}/sertifikat	201,400,401,403,404,413,415,422,500	201,403,404	-
+POST	/api/v1/sertifikat/{id}/notifikasi	200,401,403,404,409,500,502	200,502	-
+PATCH	/api/v1/sertifikat/{id}	200,400,401,403,404,409,413,415,422,500	200	-
+POST	/api/v1/sertifikat/{id}/cabut	200,400,401,403,404,409,413,415,422,500	200,409	-
+GET	/api/v1/sertifikat/{id}	200,401,404,500	200,404	-
+GET	/api/v1/verifikasi/{kode}	200,400,404,500	200,400,404	-
+POST	/api/v1/verifikasi	200,400,403,404,413,415,500	200,400	-
+GET	/api/v1/kunci	200,500	200,500	-
+POST	/api/v1/kunci/rotasi	201,401,403,409,500	201,401,403	-
+POST	/api/v1/kunci/{kid}/cabut	200,400,401,403,404,409,413,415,422,500	200,404,409,422	-
+GET	/api/health	200,503	200,503	-

@@ -1,0 +1,45 @@
+# Uji mutasi Modul 9 di atas commit 29060e1, 2026-12-22T15:11:21Z
+$ git diff   # kode dirusak: validasi jawaban kedua layanan dimatikan
+diff --git a/src/lib/pwned.ts b/src/lib/pwned.ts
+index 8bfaa4c..78efb81 100644
+--- a/src/lib/pwned.ts
++++ b/src/lib/pwned.ts
+@@ -32,7 +32,7 @@ export async function periksaKataSandiBocor(
+     // Jawaban 200 yang bukan daftar range (halaman pemeliharaan, JSON galat, body kosong) tidak boleh dibaca sebagai
+     // "sufiks tidak ditemukan = aman". Seluruh baris divalidasi dulu; satu baris asing membuat jawaban ditolak.
+     const daftar = (await res.text()).split("\n").map((b) => b.trim()).filter(Boolean);
+-    if (daftar.length === 0 || !daftar.every((b) => BARIS_RANGE.test(b))) {
++    if (false) { // MUTASI: validasi baris dimatikan
+       return { status: "tidak-tersedia", alasan: "format" };
+     }
+     for (const baris of daftar) {
+diff --git a/src/lib/surel/mailtrap.ts b/src/lib/surel/mailtrap.ts
+index c745de1..3ab9267 100644
+--- a/src/lib/surel/mailtrap.ts
++++ b/src/lib/surel/mailtrap.ts
+@@ -59,7 +59,7 @@ export function buatPengirimMailtrap(konfigurasi: KonfigurasiMailtrap): Pengirim
+ 
+       if (res.ok) {
+         const isi = jawabanSukses.safeParse(await res.json().catch(() => null));
+-        if (isi.success) return { ok: true, idPesan: isi.data.message_ids[0] };
++        return { ok: true, idPesan: isi.success ? isi.data.message_ids[0] : null }; // MUTASI: skema diabaikan
+         // Lebih aman menganggap gagal: penerbit dapat mengirim ulang, sedangkan "terkirim" yang keliru tidak terlihat
+         // oleh siapa pun.
+         return { ok: false, sementara: true, alasan: "Jawaban layanan email tidak dikenali; email mungkin belum terkirim" };
+$ npx vitest run --project unit tests/unit/layanan-eksternal.test.ts
+     × HTTP 200 dengan body tidak dikenali (success false) → gagal, bukan dianggap terkirim 9ms
+     × HTTP 200 dengan body tidak dikenali (objek kosong) → gagal, bukan dianggap terkirim 1ms
+     × HTTP 200 dengan body tidak dikenali (message_ids kosong) → gagal, bukan dianggap terkirim 1ms
+     × HTTP 200 dengan body tidak dikenali (bukan JSON) → gagal, bukan dianggap terkirim 0ms
+     × HTTP 200 dengan body tidak dikenali (halaman HTML) → tidak-tersedia, bukan dianggap aman 1ms
+     × HTTP 200 dengan body tidak dikenali (JSON) → tidak-tersedia, bukan dianggap aman 1ms
+     × HTTP 200 dengan body tidak dikenali (body kosong) → tidak-tersedia, bukan dianggap aman 0ms
+     × HTTP 200 dengan body tidak dikenali (sufiks terlalu pendek) → tidak-tersedia, bukan dianggap aman 0ms
+     × HTTP 200 dengan body tidak dikenali (jumlah bukan angka) → tidak-tersedia, bukan dianggap aman 0ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed (1)
+      Tests  9 failed | 14 passed (23)
+$ git checkout -- src/lib/pwned.ts src/lib/surel/mailtrap.ts && git status --short src/
+$ npx vitest run --project unit tests/unit/layanan-eksternal.test.ts   # sesudah dikembalikan
+ Test Files  1 passed (1)
+      Tests  23 passed (23)

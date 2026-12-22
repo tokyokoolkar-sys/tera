@@ -1,0 +1,46 @@
+$ npx vitest run --project integrasi tests/integrasi/api.test.ts --reporter=verbose   # 2026-12-22T15:45:08Z
+
+ RUN  v5.1.2 <repo>
+
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Kegiatan: GET/POST /api/v1/kegiatan, GET/PATCH/DELETE /api/v1/kegiatan/{id} > POST kegiatan sah sebagai penerbit → 201, header Location, data tersimpan 260ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Kegiatan: GET/POST /api/v1/kegiatan, GET/PATCH/DELETE /api/v1/kegiatan/{id} > GET daftar kegiatan → 200 dan hanya berisi kegiatan milik penerbit itu 297ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Kegiatan: GET/POST /api/v1/kegiatan, GET/PATCH/DELETE /api/v1/kegiatan/{id} > POST tanpa field wajib → 422 Problem Details dengan daftar galat per field 144ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Kegiatan: GET/POST /api/v1/kegiatan, GET/PATCH/DELETE /api/v1/kegiatan/{id} > POST menyisipkan penerbitId (mass assignment) → 422, field ditolak 146ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Kegiatan: GET/POST /api/v1/kegiatan, GET/PATCH/DELETE /api/v1/kegiatan/{id} > POST body bukan JSON → 400; jenis media salah → 415; body > 16 KB → 413 147ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Kegiatan: GET/POST /api/v1/kegiatan, GET/PATCH/DELETE /api/v1/kegiatan/{id} > PATCH sebagian → 200; tanggal selesai sebelum mulai → 422 161ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Kegiatan: GET/POST /api/v1/kegiatan, GET/PATCH/DELETE /api/v1/kegiatan/{id} > DELETE kegiatan yang masih punya sertifikat → 409; setelah kosong → 204 197ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Sertifikat dan layanan email eksternal > POST sertifikat → 201, tanda tangan tersimpan, email pemberitahuan terkirim ke penerima 167ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Sertifikat dan layanan email eksternal > layanan email gagal (429) → sertifikat tetap 201, notifikasi GAGAL dengan alasan yang dapat dipahami 167ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Sertifikat dan layanan email eksternal > kirim ulang notifikasi: layanan gagal → 502 Problem Details; layanan pulih → 200 TERKIRIM 188ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Sertifikat dan layanan email eksternal > GET detail sertifikat oleh penerbit → 200 dengan email terdekripsi, payload, dan tanda tangan 171ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Sertifikat dan layanan email eksternal > PATCH koreksi → 200 dan tanda tangan berubah; cabut → 200 lalu cabut lagi → 409 195ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > GET /verifikasi/{kode} tanpa sesi → 200 SAH beserta sidik jari kunci 174ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > kode tidak terdaftar → 404; format kode salah → 400 (keduanya Problem Details) 11ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > POST /verifikasi dengan berkas asli → SAH; berkas yang diubah → PALSU; bukan JSON → 400 187ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > GET /kunci (publik) → JWK OKP Ed25519 tanpa materi kunci privat 167ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > rotasi → 201 kunci baru; cabut kunci dengan waktu bocor masa depan → 422; cabut sah → 200; ulang → 409 193ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > GET /api/health → 200 dengan basis data terjangkau 11ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > GET /api/health → 503 dalam 2 detik bila basis data tidak menjawab sama sekali 13ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Verifikasi publik dan registri kunci > GET /api/health → 503 bila kueri basis data gagal 10ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > dua GET berurutan → isi dan diambilPada sama; rotasi → kid baru langsung tampil dengan diambilPada baru 195ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > cabut kunci → GET berikutnya langsung menampilkan DICABUT, bukan registri lama 172ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > penerbitan pertama membuat kunci diam-diam → kunci itu langsung ada di registri yang sudah tersimpan 180ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > koreksi sesudah kunci dicabut membuat kunci baru → kunci itu langsung ada di registri 213ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > penerbitan dengan kunci yang sudah terdaftar tidak membatalkan cache 179ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > fungsi yang di-cache berteks sama di setiap bundel → Route Handler dan Server Action membaca entri yang sama 11ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > restart server sesudah kunci dicabut → registri tidak memakai entri dari proses sebelumnya 173ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > tanpa sesi: GET /kegiatan, POST /kegiatan, GET /sertifikat, POST /kunci/rotasi → 401 12ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > cookie sesi palsu → 401 (sesi diperiksa di basis data, bukan hanya keberadaan cookie) 10ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > peran tidak sesuai: penerima membuat kegiatan, menerbitkan, merotasi kunci → 403 288ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > objek milik penerbit lain: baca, ubah, hapus kegiatan dan terbitkan di kegiatan itu → 404 tanpa perubahan 290ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > objek milik pengguna lain: penerima membaca sertifikat orang lain → 404; mencabut kunci penerbit lain → 404 445ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > penerima melihat sertifikatnya tanpa status pemberitahuan email penerbit (notifikasi) 311ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > penerima dengan email belum terverifikasi tidak melihat sertifikat untuk emailnya 303ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > permintaan yang mengubah data dari asal (Origin) lain → 403, walau sesi sah (CSRF) 148ms
+ ✓ |integrasi| tests/integrasi/api.test.ts > B. Pengujian keamanan akses > id bukan UUID (mis. injeksi SQL) → 404, bukan 500 146ms
+
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Start at  22:45:10
+   Duration  11.30s (tests 94%, import 4%, setup 1%, transform 1%)
+

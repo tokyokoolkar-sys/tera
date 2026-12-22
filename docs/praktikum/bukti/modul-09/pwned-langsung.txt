@@ -1,0 +1,5 @@
+# Server 3122: build produksi, basis data tera_test, pemeriksaan Pwned Passwords aktif (TERA_HIBP tidak diisi), jaringan normal
+2026-12-22T15:42:58.853Z  POST /api/auth/sign-up/email, kata sandi "password123" → 400 KATA_SANDI_BOCOR "Kata sandi ini sudah muncul 2.266.677 kali dalam kebocoran data publik. Pilih kata sandi lain." (127 ms)
+2026-12-22T15:42:59.052Z  POST /api/auth/sign-up/email, kata sandi acak 24 karakter → 200 akun dibuat (user.id <id>) (197 ms)
+# Baris log server 3122 yang memuat pwned atau layanan_eksternal (kosong = tidak ada kegagalan layanan):
+(tidak ada)

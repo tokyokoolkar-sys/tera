@@ -1,0 +1,146 @@
+$ git rev-parse --short HEAD   # uji baru, validasi jawaban layanan belum ada
+51c8aae
+$ npx vitest run --project unit tests/unit/layanan-eksternal.test.ts
+
+ RUN  v5.1.2 <repo>
+
+ ❯ |unit| tests/unit/layanan-eksternal.test.ts (23 tests | 12 failed) 132ms
+   ❯ Mailtrap Email Sandbox (11)
+     × HTTP 200 dengan body tidak dikenali (success false) → gagal, bukan dianggap terkirim 6ms
+     × HTTP 200 dengan body tidak dikenali (objek kosong) → gagal, bukan dianggap terkirim 1ms
+     × HTTP 200 dengan body tidak dikenali (message_ids kosong) → gagal, bukan dianggap terkirim 0ms
+     × HTTP 200 dengan body tidak dikenali (bukan JSON) → gagal, bukan dianggap terkirim 0ms
+   ❯ Pwned Passwords (k-anonymity) (11)
+     × layanan menjawab 404: fetch tidak reject, res.ok false → tidak-tersedia, bukan dianggap aman 0ms
+     × layanan tidak pernah menjawab → dihentikan oleh batas waktu → tidak-tersedia 52ms
+     × HTTP 200 dengan body tidak dikenali (halaman HTML) → tidak-tersedia, bukan dianggap aman 1ms
+     × HTTP 200 dengan body tidak dikenali (JSON) → tidak-tersedia, bukan dianggap aman 1ms
+     × HTTP 200 dengan body tidak dikenali (body kosong) → tidak-tersedia, bukan dianggap aman 0ms
+     × HTTP 200 dengan body tidak dikenali (sufiks terlalu pendek) → tidak-tersedia, bukan dianggap aman 0ms
+     × HTTP 200 dengan body tidak dikenali (jumlah bukan angka) → tidak-tersedia, bukan dianggap aman 0ms
+     × layanan gagal atau tidak terjangkau → tidak-tersedia (pemanggil memutuskan fail-open) 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 200 dengan body tidak dikenali (success false) → gagal, bukan dianggap terkirim
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 200 dengan body tidak dikenali (objek kosong) → gagal, bukan dianggap terkirim
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 200 dengan body tidak dikenali (message_ids kosong) → gagal, bukan dianggap terkirim
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Mailtrap Email Sandbox > HTTP 200 dengan body tidak dikenali (bukan JSON) → gagal, bukan dianggap terkirim
+AssertionError: expected { ok: true, idPesan: null } to match object { ok: false, sementara: true, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "alasan": StringMatching /tidak dikenali/,
+-   "ok": false,
+-   "sementara": true,
++   "ok": true,
+  }
+
+ ❯ tests/unit/layanan-eksternal.test.ts:100:19
+     98|   ])("HTTP 200 dengan body tidak dikenali (%s) → gagal, bukan dianggap…
+     99|     const hasil = await pengirimDengan(async () => new Response(body, …
+    100|     expect(hasil).toMatchObject({ ok: false, sementara: true, alasan: …
+       |                   ^
+    101|   });
+    102| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan menjawab 404: fetch tidak reject, res.ok false → tidak-tersedia, bukan dianggap aman
+AssertionError: expected { status: 'tidak-tersedia' } to deeply equal { status: 'tidak-tersedia', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "alasan": "http-404",
+    "status": "tidak-tersedia",
+  }
+
+ ❯ tests/unit/layanan-eksternal.test.ts:141:19
+    139|     });
+    140|     expect(dipanggil).toBe(1);
+    141|     expect(hasil).toEqual({ status: "tidak-tersedia", alasan: "http-40…
+       |                   ^
+    142|   });
+    143|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan tidak pernah menjawab → dihentikan oleh batas waktu → tidak-tersedia
+AssertionError: expected { status: 'tidak-tersedia' } to deeply equal { status: 'tidak-tersedia', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "alasan": "batas-waktu",
+    "status": "tidak-tersedia",
+  }
+
+ ❯ tests/unit/layanan-eksternal.test.ts:148:19
+    146|     const hasil = await periksaKataSandiBocor("x", { fetch: fetchMengg…
+    147|     expect(Date.now() - mulai).toBeLessThan(2000);
+    148|     expect(hasil).toEqual({ status: "tidak-tersedia", alasan: "batas-w…
+       |                   ^
+    149|   });
+    150|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (halaman HTML) → tidak-tersedia, bukan dianggap aman
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (JSON) → tidak-tersedia, bukan dianggap aman
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (body kosong) → tidak-tersedia, bukan dianggap aman
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (sufiks terlalu pendek) → tidak-tersedia, bukan dianggap aman
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > HTTP 200 dengan body tidak dikenali (jumlah bukan angka) → tidak-tersedia, bukan dianggap aman
+AssertionError: expected { status: 'aman' } to deeply equal { status: 'tidak-tersedia', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "alasan": "format",
+-   "status": "tidak-tersedia",
++   "status": "aman",
+  }
+
+ ❯ tests/unit/layanan-eksternal.test.ts:159:19
+    157|   ])("HTTP 200 dengan body tidak dikenali (%s) → tidak-tersedia, bukan…
+    158|     const hasil = await periksaKataSandiBocor("password", { fetch: asy…
+    159|     expect(hasil).toEqual({ status: "tidak-tersedia", alasan: "format"…
+       |                   ^
+    160|   });
+    161|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  |unit| tests/unit/layanan-eksternal.test.ts > Pwned Passwords (k-anonymity) > layanan gagal atau tidak terjangkau → tidak-tersedia (pemanggil memutuskan fail-open)
+AssertionError: expected { status: 'tidak-tersedia' } to deeply equal { status: 'tidak-tersedia', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "alasan": "http-503",
+    "status": "tidak-tersedia",
+  }
+
+ ❯ tests/unit/layanan-eksternal.test.ts:163:104
+    161|
+    162|   it("layanan gagal atau tidak terjangkau → tidak-tersedia (pemanggil …
+    163|     expect(await periksaKataSandiBocor("x", { fetch: async () => new R…
+       |                                                                                                        ^
+    164|       status: "tidak-tersedia",
+    165|       alasan: "http-503",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 11 passed (23)
+   Start at  22:09:09
+   Duration  260ms (tests 78%, transform 13%, import 7%, worker 1%)
+

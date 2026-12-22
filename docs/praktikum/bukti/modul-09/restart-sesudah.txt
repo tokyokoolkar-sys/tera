@@ -1,0 +1,5 @@
+2026-12-22T15:41:26.476Z  POST /api/v1/kunci/rotasi → kunci baru X
+2026-12-22T15:41:26.476Z  sebelum restart: GET registri → diambilPada 2026-12-22T15:41:26.529Z, kunci X AKTIF
+2026-12-22T15:41:26.476Z  POST /api/v1/kunci/X/cabut → 200 DICABUT; tidak ada GET sesudahnya
+2026-12-22T15:41:45.126Z  sesudah restart: GET registri → diambilPada 2026-12-22T15:41:45.167Z, kunci X DICABUT; basis data: DICABUT  → cocok
+2026-12-22T15:41:46.481Z  sesudah restart: GET registri → diambilPada 2026-12-22T15:41:45.167Z, kunci X DICABUT; basis data: DICABUT  → cocok

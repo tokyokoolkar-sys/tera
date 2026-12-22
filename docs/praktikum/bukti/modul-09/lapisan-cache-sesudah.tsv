@@ -1,0 +1,6 @@
+# 2026-12-22T15:41:23.487Z http://localhost:<port>, basis data tera_test. kid disamarkan K1, K2, ...
+langkah	aksi	diambilPada registri	dibanding langkah sebelumnya	kunci AKTIF Andi di basis data	kunci AKTIF Andi di registri	registri vs basis data
+1. GET registri	-	2026-12-22T15:41:19.843Z	-	K1	K1	cocok
+2. Cabut kunci aktif lewat API	POST cabut K1 → 200	2026-12-22T15:41:20.219Z	BARU	-	-	cocok
+3. Terbitkan lewat formulir dasbor (Server Action terbitkanAksi)	sertifikat terbit, kunci baru dibuat diam-diam	2026-12-22T15:41:21.125Z	BARU	K2	K2	cocok
+4. GET registri lagi 2 detik kemudian	-	2026-12-22T15:41:21.125Z	sama	K2	K2	cocok

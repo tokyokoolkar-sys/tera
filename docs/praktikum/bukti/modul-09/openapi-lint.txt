@@ -1,0 +1,9 @@
+$ uvx --offline openapi-spec-validator docs/api/openapi.yaml   # 2026-12-22T15:44:22Z, sesudah GalatServer (500) ditambahkan
+docs/api/openapi.yaml: OK
+kode keluar: 0
+$ npx vitest run --project unit tests/unit/openapi.test.ts   # keterlacakan OpenAPI ↔ Route Handler
+ ✓ |unit| tests/unit/openapi.test.ts > keterlacakan OpenAPI ↔ Route Handler > membaca kedua sumber (bukan daftar kosong) 3ms
+ ✓ |unit| tests/unit/openapi.test.ts > keterlacakan OpenAPI ↔ Route Handler > setiap operasi di kode terdokumentasi di docs/api/openapi.yaml 2ms
+ ✓ |unit| tests/unit/openapi.test.ts > keterlacakan OpenAPI ↔ Route Handler > setiap operasi di docs/api/openapi.yaml ada di kode 1ms
+ ✓ |unit| tests/unit/openapi.test.ts > keterlacakan OpenAPI ↔ Route Handler > setiap jenis masalah yang dipakai kode punya bagian di docs/api/masalah.md 0ms
+      Tests  4 passed (4)

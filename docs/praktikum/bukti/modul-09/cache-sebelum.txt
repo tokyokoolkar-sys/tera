@@ -1,0 +1,30 @@
+$ git rev-parse --short HEAD   # uji cache registri baru, cache belum dibuat
+29060e1
+$ npx vitest run --project integrasi tests/integrasi/api.test.ts -t "Cache registri"
+
+ RUN  v5.1.2 <repo>
+
+ ❯ |integrasi| tests/integrasi/api.test.ts (34 tests | 1 failed | 29 skipped) 1035ms
+   ❯ A. Cache registri kunci publik (unstable_cache, tag registri-kunci) (5)
+     × dua GET berurutan → isi dan diambilPada sama; rotasi → kid baru langsung tampil dengan diambilPada baru 295ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |integrasi| tests/integrasi/api.test.ts > A. Cache registri kunci publik (unstable_cache, tag registri-kunci) > dua GET berurutan → isi dan diambilPada sama; rotasi → kid baru langsung tampil dengan diambilPada baru
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ tests/integrasi/api.test.ts:310:33
+    308|     const pertama = await ambilRegistri();
+    309|     await jeda();
+    310|     expect(pertama.diambilPada).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+       |                                 ^
+    311|     expect(await ambilRegistri()).toEqual(pertama);
+    312|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed | 29 skipped (34)
+   Start at  22:15:04
+   Duration  6.45s (tests 63%, import 16%, transform 16%, setup 5%)
+

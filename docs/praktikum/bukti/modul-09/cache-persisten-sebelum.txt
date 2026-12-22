@@ -1,0 +1,12 @@
+# SEBELUM PERBAIKAN (build a770867, kunci cache = teks fungsi + nama + hash DATABASE_URL). Persistensi cache registri, build produksi, 2026-12-22T15:21:28Z
+1. Sebelum restart (port 3120, tera_test): diambilPada 2026-12-22T15:20:31.220Z, 6 kunci (langkah 8 cache-produksi-a770867.tsv)
+2. Server 3120 dihentikan lalu dijalankan lagi; GET pertama sesudah restart (15:21:07Z):
+   diambilPada 2026-12-22T15:20:31.220Z, 6 kunci  → sama: cache bertahan di .next/cache/fetch-cache
+3. Server kedua (port 3000) dari folder .next yang sama, DATABASE_URL ke basis data dev tera:
+   diambilPada 2026-12-22T15:21:28.940Z, 3 kunci  → registri basis data tera sendiri, bukan milik tera_test
+4. Isi .next/cache/fetch-cache (nama berkas = hash kunci cache: teks fungsi + keyParts):
+   569496ddfb5d…  tags ["registri-kunci"], revalidate 300, diambilPada 2026-12-22T15:20:31.220Z, 6 kunci
+   746ca4e9ad71…  tags ["registri-kunci"], revalidate 300, diambilPada 2026-12-22T15:19:22.896Z, 3 kunci
+      ↑ ditulis bundel Server Action saat uji E2E pada basis data tera_test yang sama: teks fungsinya hasil minify lain
+        (.map(f.f), bukan .map(f.t)), jadi kuncinya berbeda dari entri GET /api/v1/kunci (569496dd…). Lihat lapisan-cache-sebelum.tsv.
+   9134f3967a4d…  tags ["registri-kunci"], revalidate 300, diambilPada 2026-12-22T15:21:28.940Z, 3 kunci

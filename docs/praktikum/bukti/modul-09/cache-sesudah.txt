@@ -1,0 +1,10 @@
+$ npx vitest run --project integrasi tests/integrasi/api.test.ts   # sesudah cache registri
+
+ RUN  v5.1.2 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  34 passed (34)
+   Start at  22:16:02
+   Duration  11.04s (tests 93%, import 4%, transform 2%, setup 1%)
+

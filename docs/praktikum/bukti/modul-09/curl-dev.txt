@@ -1,0 +1,12 @@
+# DT9 §1, next dev di port 3121 (basis data tera_test, tanpa MAILTRAP_API_TOKEN → pengirim konsol), 2026-12-22T15:23:04Z
+
+$ curl -s -i -X POST -H "Origin: http://localhost:3121" -H "cookie: <cookie>" http://localhost:3121/api/v1/sertifikat/<id>/notifikasi
+HTTP/1.1 200 OK
+cache-control: no-store
+content-type: application/json; charset=utf-8
+Date: <dihapus>
+
+{"id":"<id>","kode":"{kode}","namaPenerima":"Uji Cache Dua","peran":"PESERTA","status":"TERBIT","alasanCabut":null,"dicabutPada":null,"diterbitkanPada":"2026-12-22T15:20:30.388Z","sidikJari":"<sidik-jari>","kid":"<kid>","kegiatan":{"id":"<id>","nama":"Lokakarya Uji E2E 1797952762554","kategori":"PELATIHAN","penerbit":"Andi Pratama"},"notifikasi":{"status":"TERKIRIM","pada":"2026-12-22T15:23:05.287Z","galat":null}}
+
+# Baris log server dev untuk permintaan itu (isi email disingkat):
+[surel:konsol] ke=uji-cache@tera.test subjek="Sertifikat Anda untuk Lokakarya Uji E2E 1797952762554"

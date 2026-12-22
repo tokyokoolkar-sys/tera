@@ -1,0 +1,12 @@
+# Panggilan unstable_cache registri kunci di bundel server hasil next build (cuplikan dari .next/server/chunks)
+# Next.js memakai fn.toString() sebagai bagian kunci cache (dokumentasi unstable_cache: "the stringified version of your function").
+
+== SEBELUM perbaikan, build a770867 (cuplikan dicatat 2026-12-22 sekitar 15:30Z):
+chunks/ssr/_0f3n6ej8kec4b._.js: async function(a){let{keys:b}=await (0,e.unstable_cache)(async()=>({diambilPada:new Date().toISOString(),keys:(await (0,g.O)()).map(f.f)}),["registri-kunci-publik"
+chunks/_0bek53h7cweas._.js:     function i(){return(0,e.unstable_cache)(async()=>({diambilPada:new Date().toISOString(),keys:(await (0,g.O)()).map(f.t)}),["registri-kunci-publik"
+→ teks fungsi berbeda (.map(f.f) dan .map(f.t)), jadi kunci cache berbeda walau keyParts sama.
+
+== SESUDAH perbaikan (build dari working tree, 2026-12-22T15:46:09Z):
+chunks/ssr/_0f3n6ej8kec4b._.js: ["W",0,async function(a){let b,{keys:c}=await (0,e.unstable_cache)(l,["registri-kunci-publik",(b=globalThis,b[k]??=(0,d.randomUUID)())],{t
+chunks/_0bek53h7cweas._.js: p(f.t)}}).bind(null);function i(){let a;return(0,e.unstable_cache)(m,["registri-kunci-publik",(a=globalThis,a[l]??=(0,d.randomUUID)())],{t
+→ yang di-cache adalah fungsi hasil bind (teksnya "function () { [native code] }" di kedua bundel), dan identitas proses diambil dari globalThis.
