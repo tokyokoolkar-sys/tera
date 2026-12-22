@@ -373,6 +373,9 @@ langkah 7 di §2.3 memperlihatkan penerbitan biasa tidak menghapus cache.
   waktu diuji dengan `fetch` yang baru menolak saat dibatalkan.
 - Uji integrasi mengganti penyedia email dengan `aturPengirimUji(pengirimPalsu)`, yang menyimpan pesan di kotak
   surel palsu dan dapat dibuat gagal (`gagalkanKirimanBerikut`).
+- Uji integrasi pendaftaran (`tests/integrasi/auth.test.ts`) memanggil Better Auth yang memakai `fetch` global, jadi
+  di sana dipakai `vi.stubGlobal("fetch", vi.fn(...))` dan dipulihkan dengan `vi.unstubAllGlobals()` sesudah setiap uji.
+  Uji itu juga memeriksa bahwa hanya awalan hash yang dikirim.
 - `next/cache` diganti tiruan lewat alias Vitest (`tests/stubs/next-cache.ts`), karena `unstable_cache` asli melempar
   "incrementalCache missing" tanpa server Next. Cacat di §2.4 lolos dari tiruan versi pertama yang hanya memakai
   `keyParts`. Tiruan kini meniru kunci cache (teks fungsi + `keyParts` + argumen), entri yang bertahan, dan catatan
