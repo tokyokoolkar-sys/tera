@@ -7,7 +7,11 @@ import { pastikanBasisDataUji } from "../integrasi/global-setup";
 // tidak pernah .env pengembangan: Next.js hanya mengisi variabel yang belum ada, sehingga nilai di
 // sini (termasuk string kosong) menang atas .env.
 
-export const PORT_E2E = 3100;
+// TERA_PORT_E2E mengganti port bila 3100 sedang dipakai aplikasi lain di mesin yang sama.
+export const PORT_E2E = Number(process.env.TERA_PORT_E2E || 3100);
+if (!Number.isInteger(PORT_E2E) || PORT_E2E < 1024 || PORT_E2E > 65535) {
+  throw new Error("TERA_PORT_E2E harus bilangan bulat 1024–65535");
+}
 export const URL_E2E = `http://localhost:${PORT_E2E}`;
 
 export const AKUN_E2E = {

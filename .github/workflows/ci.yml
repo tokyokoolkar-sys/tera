@@ -3,9 +3,11 @@
 name: CI
 
 on:
+  # Push ke main dan branch kerja; branch lain (mis. Dependabot) diuji lewat pull request agar tidak dua kali.
   push:
-    branches: ["**"]
+    branches: [main, "praktikum/**", "lab/**"]
   pull_request:
+    branches: [main]
 
 permissions:
   contents: read

@@ -34,9 +34,10 @@ const headerKeamanan = [
 ];
 
 const nextConfig: NextConfig = {
-  // Server mandiri (.next/standalone/server.js) dengan node_modules hasil penelusuran: image Docker tidak perlu
-  // menyalin seluruh node_modules. Lihat Dockerfile.
-  output: "standalone",
+  // Server mandiri (.next/standalone/server.js) dengan node_modules hasil penelusuran, hanya untuk image Docker
+  // (Dockerfile mengatur TERA_STANDALONE=1). Di luar Docker tetap `next start`: Next menyatakan server.js
+  // menggantikan `next start`, dan build standalone menyalin .env ke .next/standalone (lihat .dockerignore).
+  ...(process.env.TERA_STANDALONE === "1" ? { output: "standalone" as const } : {}),
   poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: headerKeamanan }];

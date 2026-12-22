@@ -21,7 +21,8 @@ CMD ["npx", "prisma", "migrate", "deploy"]
 #    (tidak pernah dihubungi, tidak tersimpan di image akhir); tidak ada rahasia yang dibutuhkan saat build.
 FROM deps AS build
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
+ENV NEXT_TELEMETRY_DISABLED=1 \
+    TERA_STANDALONE=1
 RUN DATABASE_URL="postgresql://build-tanpa-koneksi@127.0.0.1:1/build" npm run build
 
 # 4. Runner: Node + keluaran standalone, dijalankan sebagai pengguna `node` (bukan root).
