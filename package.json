@@ -15,6 +15,8 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset --force",
     "test:integrasi": "vitest run --project integrasi",
+    "test:cakupan": "vitest run --coverage",
+    "e2e": "playwright test",
     "postinstall": "prisma generate",
     "test:laporan": "vitest run --reporter=default --reporter=json --outputFile.json=test-results/vitest.json && node scripts/laporan-uji.mjs"
   },

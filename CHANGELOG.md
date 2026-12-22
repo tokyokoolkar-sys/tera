@@ -19,6 +19,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   saringan akses; lebih dari 100 karakter → 422.
 - `docs/praktikum/modul-11.md` dan `docs/praktikum/bukti/modul-11/`: Dokumen Teknis Modul 11 (laboratorium keamanan)
   dengan bukti sebelum/sesudah untuk IDOR, SQL injection, XSS, header, `npm audit`, batas masuk, dan log.
+- Uji E2E Playwright (`playwright.config.ts`, `tests/e2e/`, `npm run e2e`): proyek setup dengan storageState, server
+  produksi di port 3100 dengan basis data `tera_test`, 12 uji termasuk 9 skenario akses tidak sah.
+- `npm run test:cakupan`, `tests/unit/periksa.test.ts`, uji IDOR `GET /api/v1/kegiatan/{id}/sertifikat`, dan
+  `.github/dependabot.yml`; Dokumen Teknis Modul 12 (`docs/praktikum/modul-12.md`, `docs/bukti/audit-modul-12.txt`).
 - `docs/praktikum/modul-10.md` dan `docs/praktikum/bukti/modul-10/`: Dokumen Teknis Modul 10 (autentikasi dan
   otorisasi): uji curl 401/403/404, cookie palsu terhadap `proxy.ts`, injeksi role, dan uji regresi.
 - `scripts/cek-header.mjs`, `tests/integrasi/kegiatan-idor.test.ts`, `tests/integrasi/sertifikat-cari.test.ts`.

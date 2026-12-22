@@ -1,0 +1,21 @@
+$ npm run test:unit
+
+ RUN  v5.1.2 <repo>
+
+
+ Test Files  9 passed (9)
+      Tests  119 passed (119)
+   Start at  16:24:45
+   Duration  283ms (import 52%, tests 34%, transform 8%, worker 5%)
+
+
+$ npm run test:integrasi
+
+ RUN  v5.1.2 <repo>
+
+
+ Test Files  6 passed (6)
+      Tests  75 passed (75)
+   Start at  16:24:46
+   Duration  21.74s (tests 87%, import 10%, setup 2%, transform 1%)
+

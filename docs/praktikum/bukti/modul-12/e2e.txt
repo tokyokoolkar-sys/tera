@@ -1,0 +1,22 @@
+$ npm run e2e   # main; build produksi dari npm run build; server E2E: next start -p 3100, basis data tera_test
+
+Running 16 tests using 1 worker
+
+  ok  1 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Andi Pratama (1.4s)
+  ok  2 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Bunga Lestari (488ms)
+  ok  3 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Citra Dewi (470ms)
+  ok  4 [setup] › tests\e2e\auth.setup.ts:8:3 › masuk sebagai Dedi Kurniawan (488ms)
+  ok  5 [chrome] › tests\e2e\akses.spec.ts:38:3 › akses tidak sah (API) › tamu tanpa sesi: GET /api/v1/kegiatan → 401 tidak-terautentikasi (29ms)
+  ok  6 [chrome] › tests\e2e\akses.spec.ts:43:3 › akses tidak sah (API) › cookie sesi palsu → 401, bukan 500 (7ms)
+  ok  7 [chrome] › tests\e2e\akses.spec.ts:51:3 › akses tidak sah (API) › PENERIMA (Citra) membuat kegiatan → 403 dilarang (10ms)
+  ok  8 [chrome] › tests\e2e\akses.spec.ts:62:3 › akses tidak sah (API) › PENERBIT lain (Bunga) mengubah dan menghapus kegiatan Andi → 404, kegiatan utuh (57ms)
+  ok  9 [chrome] › tests\e2e\akses.spec.ts:80:3 › akses tidak sah (API) › PENERIMA lain (Dedi) membaca sertifikat Citra → 404; Citra sendiri → 200 (51ms)
+  ok 10 [chrome] › tests\e2e\akses.spec.ts:101:3 › akses tidak sah (API) › PENERBIT dengan sesi sah tetapi Origin lain → 403 asal-ditolak, tanpa kegiatan baru (21ms)
+  ok 11 [chrome] › tests\e2e\akses.spec.ts:119:3 › akses tidak sah (halaman) › tamu membuka /dasbor → dialihkan ke /masuk dengan tujuan kembali (558ms)
+  ok 12 [chrome] › tests\e2e\akses.spec.ts:128:5 › akses tidak sah (halaman) › sebagai PENERIMA › Citra membuka /dasbor/kunci → dialihkan ke /dasbor dengan pesan peran (323ms)
+  ok 13 [chrome] › tests\e2e\akses.spec.ts:138:5 › akses tidak sah (halaman) › sebagai PENERBIT lain › Bunga membuka halaman kegiatan Andi → halaman 404 (242ms)
+  ok 14 [chrome] › tests\e2e\penerbit.spec.ts:9:1 › Andi membuat kegiatan, menerbitkan sertifikat, lalu tamu memverifikasinya (898ms)
+  ok 15 [chrome] › tests\e2e\verifikasi.spec.ts:6:1 › kode yang formatnya benar tetapi tidak terdaftar → pesan tidak terdaftar (321ms)
+  ok 16 [chrome] › tests\e2e\verifikasi.spec.ts:14:1 › sertifikat yang dicabut penerbit → asli tetapi dicabut (267ms)
+
+  16 passed (14.4s)

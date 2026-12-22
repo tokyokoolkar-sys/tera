@@ -5,8 +5,10 @@
 
 import { describe, expect, it } from "vitest";
 import * as kegiatanId from "@/app/api/v1/kegiatan/[id]/route";
+import * as kegiatanSertifikat from "@/app/api/v1/kegiatan/[id]/sertifikat/route";
 import * as kegiatan from "@/app/api/v1/kegiatan/route";
 import { db } from "@/lib/db";
+import { CITRA } from "./bantuan";
 import { masukSebagai, panggil } from "./http";
 
 const KEGIATAN = {
@@ -50,5 +52,38 @@ describe("IDOR: PATCH /api/v1/kegiatan/{id}", () => {
     });
     expect(r.status).toBe(200);
     expect((await db.kegiatan.findUniqueOrThrow({ where: { id } })).nama).toBe("Lokakarya Keamanan Web (revisi)");
+  });
+});
+
+// Modul 12: rute ini belum tercakup uji sama sekali (laporan cakupan, baris 12-14).
+describe("IDOR: GET /api/v1/kegiatan/{id}/sertifikat", () => {
+  it("Bunga membaca daftar sertifikat di kegiatan Andi → 404 tanpa data; Andi → 200 dengan sertifikatnya", async () => {
+    const { andi, id } = await kegiatanMilikAndi();
+    const terbit = await panggil(kegiatanSertifikat.POST, {
+      jalur: `/api/v1/kegiatan/${id}/sertifikat`,
+      metode: "POST",
+      cookie: andi.cookie,
+      body: CITRA,
+      params: { id },
+    });
+    expect(terbit.status).toBe(201);
+
+    const bunga = await masukSebagai("Bunga Lestari", "PENERBIT");
+    const ditolak = await panggil(kegiatanSertifikat.GET, {
+      jalur: `/api/v1/kegiatan/${id}/sertifikat`,
+      cookie: bunga.cookie,
+      params: { id },
+    });
+    expect(ditolak.status).toBe(404);
+    expect(ditolak.isi.type).toMatch(/#tidak-ditemukan$/);
+    expect(ditolak.isi).not.toHaveProperty("data");
+
+    const milikSendiri = await panggil(kegiatanSertifikat.GET, {
+      jalur: `/api/v1/kegiatan/${id}/sertifikat`,
+      cookie: andi.cookie,
+      params: { id },
+    });
+    expect(milikSendiri.status).toBe(200);
+    expect(milikSendiri.isi.data.map((s: { namaPenerima: string }) => s.namaPenerima)).toEqual(["Citra Dewi"]);
   });
 });

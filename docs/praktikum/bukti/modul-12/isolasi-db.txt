@@ -1,0 +1,20 @@
+# Isolasi basis data E2E: hitungan di basis data pengembangan 'tera' sebelum dan sesudah npm run e2e (22 Des 2026)
+## sebelum
+ pengguna | kegiatan | sertifikat | sesi | kegiatan_terakhir_diubah |      sesi_terbaru       
+----------+----------+------------+------+--------------------------+-------------------------
+        4 |        3 |          7 |   22 | 2026-12-22 08:54:59.388  | 2026-12-22 09:05:49.463
+(1 row)
+
+## sesudah
+ pengguna | kegiatan | sertifikat | sesi | kegiatan_terakhir_diubah |      sesi_terbaru       
+----------+----------+------------+------+--------------------------+-------------------------
+        4 |        3 |          7 |   22 | 2026-12-22 08:54:59.388  | 2026-12-22 09:05:49.463
+(1 row)
+
+## diff sebelum sesudah: (kosong = identik)
+
+## kegiatan buatan E2E hanya ada di tera_test
+$ psql -d tera_test -tAc "SELECT nama FROM kegiatan WHERE nama LIKE 'Lokakarya Uji E2E%'"
+Lokakarya Uji E2E 1797931357308
+$ psql -d tera -tAc "SELECT count(*) FROM kegiatan WHERE nama LIKE 'Lokakarya Uji E2E%'"
+0

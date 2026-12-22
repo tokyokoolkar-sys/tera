@@ -1,0 +1,19 @@
+# npm audit pada main, 2026-12-22T09:22Z (UTC). Node v26.12.1, npm 12.2.0.
+$ npm audit
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because package.json declares its own allowScripts field
+found 0 vulnerabilities
+(kode keluar: 0)
+
+$ npm audit --omit=dev
+npm warn install-scripts .npmrc allow-scripts setting is being ignored because package.json declares its own allowScripts field
+found 0 vulnerabilities
+
+$ npm ls effect mysql2
+tera@0.3.0 <repo>
++-- better-auth@1.7.30
+| `-- mysql2@3.25.0 overridden
+`-- prisma@7.10.1
+  +-- @prisma/config@7.10.1
+  | `-- effect@3.22.6 overridden
+  `-- mysql2@3.25.0 deduped
+

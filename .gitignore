@@ -17,6 +17,8 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+# storageState Playwright berisi cookie sesi
+/playwright/.auth/
 /tests/e2e/.auth/
 
 # Rahasia dan konfigurasi lokal: hanya contoh yang di-commit

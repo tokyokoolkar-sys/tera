@@ -1,0 +1,56 @@
+# Mutasi sementara pada src/lib/sertifikat/periksa.ts (dipulihkan dengan git checkout setelahnya):
+#   1. if (teks.length > UKURAN_BERKAS_MAKS)  →  if (false && teks.length > UKURAN_BERKAS_MAKS)
+#   2. periksaKode: if (!baca.ok)          →  if (false && !baca.ok)
+$ npx vitest run tests/unit/periksa.test.ts
+
+ RUN  v5.1.2 <repo>
+
+ ❯ |unit| tests/unit/periksa.test.ts (10 tests | 2 failed) 11ms
+   ❯ periksaBerkas (8)
+     × berkas lebih besar dari 8 KB → MASUKAN_TIDAK_SAH tanpa membaca basis data 4ms
+   ❯ periksaKode (2)
+     × payload di basis data diubah menjadi tidak kanonis → PALSU, kunci tidak dicari 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |unit| tests/unit/periksa.test.ts > periksaBerkas > berkas lebih besar dari 8 KB → MASUKAN_TIDAK_SAH tanpa membaca basis data
+AssertionError: expected { status: 'MASUKAN_TIDAK_SAH', …(1) } to deeply equal { status: 'MASUKAN_TIDAK_SAH', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "alasan": "Berkas terlalu besar untuk sertifikat Tera",
++   "alasan": "Berkas bukan JSON yang sah",
+    "status": "MASUKAN_TIDAK_SAH",
+  }
+
+ ❯ tests/unit/periksa.test.ts:59:19
+     57|     const sumber = sumberTiruan();
+     58|     const hasil = await periksaBerkas(sumber, "x".repeat(UKURAN_BERKAS…
+     59|     expect(hasil).toEqual({ status: "MASUKAN_TIDAK_SAH", alasan: "Berk…
+       |                   ^
+     60|     expect(sumber.cariKunci).not.toHaveBeenCalled();
+     61|     expect(sumber.cariSertifikat).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |unit| tests/unit/periksa.test.ts > periksaKode > payload di basis data diubah menjadi tidak kanonis → PALSU, kunci tidak dicari
+TypeError: Cannot read properties of undefined (reading 'kid')
+ ❯ periksaKode src/lib/sertifikat/periksa.ts:33:53
+     31|     return { status: "PALSU", alasan: "Payload tersimpan rusak atau ti…
+     32|   }
+     33|   const kunci = await sumber.cariKunci(baca.payload.kid);
+       |                                                     ^
+     34|   return nilaiSertifikat({
+     35|     payloadTeks: catatan.payload,
+ ❯ tests/unit/periksa.test.ts:105:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 8 passed (10)
+   Start at  16:21:29
+   Duration  221ms (import 65%, transform 24%, tests 9%, worker 2%)
+
