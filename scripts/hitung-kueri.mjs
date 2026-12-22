@@ -87,7 +87,12 @@ try {
   }
 } finally {
   for (const cookie of cookies.values()) {
-    await fetch(`${dasar}/api/auth/sign-out`, { method: "POST", headers: { cookie, origin: dasar } });
+    try {
+      const res = await fetch(`${dasar}/api/auth/sign-out`, { method: "POST", headers: { cookie, origin: dasar } });
+      console.log(`sesi pengukuran dikeluarkan: HTTP ${res.status}`);
+    } catch (galat) {
+      console.error(`sign-out gagal (${galat.cause?.code ?? galat.message}); sesi berakhir sendiri saat kedaluwarsa`);
+    }
   }
 }
 let teks = JSON.stringify({ label, dasar, diukur: new Date().toISOString(), hasil }, null, 2);

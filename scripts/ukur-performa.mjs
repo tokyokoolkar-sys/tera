@@ -68,9 +68,18 @@ async function masuk(email) {
   return cookie;
 }
 
+// Setelah pengukuran panjang, koneksi keep-alive lama sudah ditutup server dan POST tidak diulang otomatis oleh
+// fetch (ECONNABORTED, 22 Des 2026). Karena itu sign-out dicoba sekali lagi, dan kegagalannya tidak menggagalkan skrip.
 async function keluar(cookie) {
-  const res = await fetch(`${dasar}/api/auth/sign-out`, { method: "POST", headers: { cookie, origin: dasar } });
-  console.log(`sesi pengukuran dikeluarkan: HTTP ${res.status}`);
+  for (let coba = 1; coba <= 2; coba++) {
+    try {
+      const res = await fetch(`${dasar}/api/auth/sign-out`, { method: "POST", headers: { cookie, origin: dasar } });
+      console.log(`sesi pengukuran dikeluarkan: HTTP ${res.status}`);
+      return;
+    } catch (galat) {
+      if (coba === 2) console.error(`sign-out gagal (${galat.cause?.code ?? galat.message}); sesi berakhir sendiri saat kedaluwarsa`);
+    }
+  }
 }
 
 function median(nilai) {

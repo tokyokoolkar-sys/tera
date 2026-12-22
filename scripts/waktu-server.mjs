@@ -92,8 +92,12 @@ try {
   }
 } finally {
   for (const cookie of cookies.values()) {
-    const res = await fetch(`${dasar}/api/auth/sign-out`, { method: "POST", headers: { cookie, origin: dasar } });
-    console.log(`sesi pengukuran dikeluarkan: HTTP ${res.status}`);
+    try {
+      const res = await fetch(`${dasar}/api/auth/sign-out`, { method: "POST", headers: { cookie, origin: dasar } });
+      console.log(`sesi pengukuran dikeluarkan: HTTP ${res.status}`);
+    } catch (galat) {
+      console.error(`sign-out gagal (${galat.cause?.code ?? galat.message}); sesi berakhir sendiri saat kedaluwarsa`);
+    }
   }
 }
 mkdirSync(keluaran, { recursive: true });
