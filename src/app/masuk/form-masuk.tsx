@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Tombol } from "@/components/ui/button";
 import { KolomTeks } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
+import { muatUlangSesi } from "@/lib/sesi-klien";
 import { galatPerField, type GalatField } from "@/lib/validasi/galat";
 
 const masukSchema = z.object({
@@ -42,6 +43,7 @@ export function FormMasuk({ kembali }: { kembali: string }) {
         setGalat({ _form: pesanGalat(error.status, error.message) });
         return;
       }
+      void muatUlangSesi(); // kepala situs membaca sesi sendiri (src/lib/sesi-klien.ts)
       router.replace(kembali);
       router.refresh();
     });

@@ -5,6 +5,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { Tombol } from "@/components/ui/button";
 import { KolomTeks } from "@/components/ui/field";
 import { authClient } from "@/lib/auth-client";
+import { muatUlangSesi } from "@/lib/sesi-klien";
 import { daftarSchema } from "@/lib/validasi/akun";
 import { galatPerField, type GalatField } from "@/lib/validasi/galat";
 
@@ -51,6 +52,7 @@ export function FormDaftar() {
         );
         return;
       }
+      void muatUlangSesi(); // autoSignIn: kepala situs membaca sesi baru (src/lib/sesi-klien.ts)
       router.replace("/dasbor");
       router.refresh();
     });

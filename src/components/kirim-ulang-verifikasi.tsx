@@ -1,17 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
 import { Tombol } from "./ui/button";
 
 type Keadaan = { tahap: "diam" } | { tahap: "mengirim" } | { tahap: "terkirim" } | { tahap: "galat"; pesan: string };
 
-/** Meminta tautan verifikasi baru lewat layanan email, dengan indikator proses dan galat. */
+/**
+ * Meminta tautan verifikasi baru lewat layanan email, dengan indikator proses dan galat.
+ * Klien Better Auth dimuat dengan import() saat tombol diklik, agar tidak ikut di bundel dasbor (Modul 14).
+ */
 export function KirimUlangVerifikasi({ email }: { email: string }) {
   const [keadaan, setKeadaan] = useState<Keadaan>({ tahap: "diam" });
 
   async function kirim() {
     setKeadaan({ tahap: "mengirim" });
+    const { authClient } = await import("@/lib/auth-client");
     const { error } = await authClient.sendVerificationEmail({ email, callbackURL: "/dasbor?pesan=email-terverifikasi" });
     if (!error) {
       setKeadaan({ tahap: "terkirim" });
