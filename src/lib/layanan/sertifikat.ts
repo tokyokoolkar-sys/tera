@@ -67,6 +67,19 @@ export async function daftarSertifikat(aktor: Aktor, kegiatanId?: string, cari?:
   });
 }
 
+/**
+ * Sertifikat terbaru untuk dasbor. LIMIT dikerjakan basis data: dasbor penerbit sebelumnya mengambil semua
+ * sertifikat (2.005 baris pada data uji Modul 14) lalu memotongnya menjadi 10 di halaman.
+ */
+export async function sertifikatTerbaru(aktor: Aktor, jumlah: number) {
+  return db.sertifikat.findMany({
+    where: filterAkses(aktor),
+    orderBy: { diterbitkanPada: "desc" },
+    take: jumlah,
+    select: ringkas,
+  });
+}
+
 export async function ambilSertifikat(aktor: Aktor, id: string) {
   const sertifikat = await db.sertifikat.findFirst({
     where: { AND: [{ id: pastikanId(id, "Sertifikat") }, filterAkses(aktor)] },

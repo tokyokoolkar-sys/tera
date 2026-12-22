@@ -9,7 +9,7 @@ import { type Aktor, wajibMasuk } from "@/lib/dal";
 import { LABEL_KATEGORI } from "@/lib/domain";
 import { formatTanggalKegiatan } from "@/lib/format";
 import { daftarKegiatan, ringkasanPenerbit } from "@/lib/layanan/kegiatan";
-import { daftarSertifikat } from "@/lib/layanan/sertifikat";
+import { daftarSertifikat, sertifikatTerbaru } from "@/lib/layanan/sertifikat";
 
 export const metadata: Metadata = { title: "Dasbor" };
 
@@ -28,7 +28,7 @@ async function DasborPenerbit({ aktor }: { aktor: Aktor }) {
   const [ringkasan, kegiatan, sertifikat] = await Promise.all([
     ringkasanPenerbit(aktor.id),
     daftarKegiatan(aktor.id),
-    daftarSertifikat(aktor),
+    sertifikatTerbaru(aktor, 10),
   ]);
   return (
     <>
@@ -81,7 +81,7 @@ async function DasborPenerbit({ aktor }: { aktor: Aktor }) {
           </h2>
           <div className="mt-4">
             {sertifikat.length > 0 ? (
-              <TabelSertifikat baris={sertifikat.slice(0, 10)} />
+              <TabelSertifikat baris={sertifikat} />
             ) : (
               <KeadaanKosong
                 judul="Belum ada sertifikat"
