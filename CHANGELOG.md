@@ -9,6 +9,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
 ## [Belum dirilis]
 
 ### Ditambahkan
+- `src/app/error.tsx` dan `src/app/global-error.tsx`: halaman galat berbahasa Indonesia dengan kode galat (digest) dan
+  tombol "Coba lagi"; `.vscode/launch.json` (debug server, klien, full stack, Vitest); `TERA_LOG_PRISMA=1` untuk log
+  kueri Prisma saat pengembangan. `docs/praktikum/modul-07.md`: Dokumen Teknis Modul 7.
 - Bukti susulan Milestone 1 dan 2, dibuat 19 Desember 2026 dari ekspor bersih tag `v0.1` dan `v0.2`; kode dan
   tag kedua versi tidak diubah. `docs/evaluasi/milestone-1.md`: Lighthouse Accessibility 100 di lima halaman
   (seluler dan desktop), tangkapan layar tiga ukuran, validasi sisi klien. `docs/evaluasi/milestone-2.md`:
@@ -38,6 +41,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   `mysql2` 3.25.0) → 0 temuan.
 
 ### Diperbaiki
+- Hapus kegiatan yang serentak dengan penerbitan sertifikat tidak lagi berakhir di halaman galat: pelanggaran FK
+  (`P2003`) diterjemahkan ke KONFLIK yang sama dengan kasus biasa.
+- Galat "Tanggal selesai tidak boleh sebelum tanggal mulai" tidak lagi tersembunyi saat kolom wajib lain kosong, dan
+  tanggal yang formatnya salah tidak lagi dibandingkan.
 - Aksesibilitas: nama tautan logo memuat teks terlihatnya (WCAG 2.5.3); halaman hasil verifikasi punya `h1` dan
   struktur `dl` yang sah (Lighthouse 91 → 100); `main` menerima fokus dari tautan lewati.
 - `/dasbor` dan `/dasbor/kegiatan/[id]` milik penerbit tidak lagi lebih lebar dari layar ponsel. Pada lebar 360

@@ -73,8 +73,9 @@ sesi paling awal karena Server Action adalah endpoint `POST` yang dapat dipanggi
 halamannya. `redirect()` bekerja dengan melempar galat khusus Next.js, sehingga ditaruh di luar `try/catch` agar
 tidak tertangkap `dariGalat`. Nilai yang dikirim (`nilai`) dikembalikan saat gagal agar kolom tidak kosong lagi.
 `dariGalat` hanya mengubah `GalatLayanan` (galat yang dapat diperbaiki pengguna) menjadi pesan formulir; galat lain
-dilempar ulang ke batas galat Next.js. Saat dokumen ini ditulis Tera belum memiliki `error.tsx` sendiri, sehingga
-yang tampil adalah halaman galat bawaan Next.js; halaman galat khusus dibahas di Dokumen Teknis Modul 7.
+dilempar ulang ke batas galat Next.js. Saat dokumen ini pertama ditulis Tera belum memiliki `error.tsx` sendiri, sehingga
+yang tampil adalah halaman galat bawaan Next.js. Sejak commit `2b4f6b9` (branch `praktikum/modul-07`) galat itu
+ditampilkan `src/app/error.tsx`; lihat Dokumen Teknis Modul 7, galat 1.
 
 **Pembagian berkas**
 
@@ -111,7 +112,7 @@ DevTools.
 | 12 | Nama penerima `<script>alert(1)</script>` | | `namaPenerima`: "Nama hanya boleh berisi huruf, …" | Sesuai |
 | 13 | Email penerima "citra@" | | `emailPenerima`: "Format email tidak valid" | Sesuai |
 | 14 | Konfirmasi hapus kegiatan dibuka saat kegiatan masih kosong, lalu sertifikat terbit dari permintaan lain (HTTP 201) sebelum "Ya, hapus permanen" ditekan | Halaman basi: tombol hapus masih tampil | Ditolak server: "Kegiatan masih memiliki 1 sertifikat…" | Sesuai |
-| 15 | Nama "Abcd", kategori kosong, lokasi spasi, tanggal selesai sebelum mulai | | Galat di empat kolom | **Tiga kolom**; galat urutan tanggal tidak muncul (lihat §6) |
+| 15 | Nama "Abcd", kategori kosong, lokasi spasi, tanggal selesai sebelum mulai | | Galat di empat kolom | **Tiga kolom**; galat urutan tanggal tidak muncul (lihat §6). Diperbaiki kemudian di commit `c9bc249`: empat kolom, 5 dari 5 (Dokumen Teknis Modul 7, galat 3) |
 
 Kasus 1–15 lulus sesuai aturan; kasus 15 mengungkap perilaku `refine` yang dicatat sebagai kendala terbuka.
 
@@ -184,7 +185,7 @@ aksi dan lapisan layanan adalah kontrol akses.
 
 | Kendala | Penyelesaian |
 |---|---|
-| Galat urutan tanggal (`refine` pada objek) tidak tampil bila kolom lain juga salah (kasus 15): Zod menjalankan `refine` tingkat objek hanya setelah semua kolom lulus, sehingga pengguna baru melihat galat tanggal setelah memperbaiki kolom lain | Terbuka. Kandidat perbaikan: pemeriksaan urutan tanggal dijalankan walau kolom lain gagal (opsi `when` pada `refine` di Zod 4, perlu dicek di dokumentasi). Aturan tetap ditegakkan, jadi tidak ada data salah yang tersimpan |
+| Galat urutan tanggal (`refine` pada objek) tidak tampil bila kolom lain juga salah (kasus 15). Penelusuran di Modul 7 mempersempit penyebabnya: Zod 4 melewati `refine` tingkat objek bila ada isu yang **menghentikan** parsing (kolom wajib tidak dikirim, seperti kategori di kasus 15); isu panjang minimum tidak menghentikannya | Diperbaiki di commit `c9bc249` dengan opsi `when` pada `refine`: urutan diperiksa selama kedua tanggal sah, apa pun kondisi kolom lain (Dokumen Teknis Modul 7, galat 3) |
 | Upaya pertama kasus 7 (mengubah `type="date"` menjadi `type="text"` lalu mengetik "2026-13-45") sampai di server sebagai kosong ("Tanggal mulai wajib diisi"), bukan sebagai format salah ([`uji-validasi-percobaan-1.json`](bukti/modul-05/uji-validasi-percobaan-1.json)). Dugaan: kolom dirender ulang sebagai `type="date"` dan peramban mengosongkan nilai tanggal yang tidak sah | Nilai dikirim lewat input tersembunyi bernama `tanggalMulai`; server menolak dengan pesan format yang benar |
 | Run pertama skrip uji berhenti sebelum langkah bersih-bersih, meninggalkan 2 kegiatan dan 1 sertifikat uji di basis data pengembangan | Dihapus (hitungan kembali 3 kegiatan, 7 sertifikat); bersih-bersih dipindah ke blok `finally` dan diverifikasi pada run berikutnya |
 

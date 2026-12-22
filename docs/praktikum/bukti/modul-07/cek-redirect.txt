@@ -1,0 +1,12 @@
+aksi | wajibPenerbit di baris pertama | redirect | redirect di dalam try | catch | catch → dariGalat
+buatKegiatanAksi | ya | 1 | 0 | 1 | 1
+ubahKegiatanAksi | ya | 1 | 0 | 1 | 1
+hapusKegiatanAksi | ya | 1 | 0 | 1 | 1
+terbitkanAksi | ya | 0 | 0 | 1 | 1
+koreksiAksi | ya | 1 | 0 | 1 | 1
+cabutAksi | ya | 1 | 0 | 1 | 1
+hapusSertifikatAksi | ya | 1 | 0 | 1 | 1
+kirimUlangNotifikasiAksi | ya | 0 | 0 | 1 | 1
+rotasiKunciAksi | ya | 1 | 0 | 0 | 0
+cabutKunciAksi | ya | 1 | 0 | 1 | 1
+jumlah aksi: 10; redirect di dalam try: 0; catch tanpa dariGalat: 0
