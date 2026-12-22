@@ -690,7 +690,8 @@ components:
             - lainnya
         navigasi:
           type: string
-          enum: [navigate, reload, back-forward, back-forward-cache, prerender, restore]
+          pattern: "^[a-z-]{1,32}$"
+          description: navigationType dari web-vitals, misalnya navigate, back-forward-cache, soft-navigation.
 
     Kategori:
       type: string

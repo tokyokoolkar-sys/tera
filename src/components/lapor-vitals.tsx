@@ -10,6 +10,15 @@ type Metrik = Parameters<Parameters<typeof useReportWebVitals>[0]>[0];
 
 const DIKIRIM = new Set<string>(NAMA_VITAL);
 
+// Rute milik metrik, bukan jalur saat laporan dikirim: CLS dan INP baru dikirim saat halaman disembunyikan, sering
+// setelah navigasi klien berikutnya. web-vitals yang dibundel Next.js melaporkan per navigasi (termasuk navigasi
+// klien, navigationType "soft-navigation") dan mengisi navigationURL dengan URL navigasi itu.
+function ruteMetrik(m: Metrik): string {
+  if ("navigationURL" in m && typeof m.navigationURL === "string") return new URL(m.navigationURL, location.href).pathname;
+  const [nav] = performance.getEntriesByType("navigation");
+  return nav ? new URL(nav.name).pathname : location.pathname;
+}
+
 // Didefinisikan di luar komponen agar fungsi yang diberikan ke useReportWebVitals stabil antar-render.
 function kirim(m: Metrik) {
   if (!DIKIRIM.has(m.name)) return;
@@ -17,7 +26,7 @@ function kirim(m: Metrik) {
     nama: m.name,
     nilai: Math.round(m.value * 1000) / 1000,
     rating: "rating" in m ? m.rating : undefined,
-    rute: polaRute(location.pathname),
+    rute: polaRute(ruteMetrik(m)),
     navigasi: "navigationType" in m ? m.navigationType : undefined,
   });
   // sendBeacon dengan Blob ber-type application/json; string biasa akan terkirim sebagai text/plain dan ditolak.

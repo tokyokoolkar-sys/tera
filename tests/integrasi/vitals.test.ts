@@ -36,6 +36,10 @@ describe("POST /api/vitals", () => {
     expect(baris).toMatchObject({ peristiwa: "web_vital", ...SAH });
   });
 
+  it("metrik navigasi klien (navigationType soft-navigation) diterima", async () => {
+    expect((await kirim({ ...SAH, nama: "INP", nilai: 32, navigasi: "soft-navigation" })).status).toBe(204);
+  });
+
   it("jalur asli (memuat kode sertifikat) ditolak 422: hanya pola rute yang boleh masuk log", async () => {
     const r = await kirim({ ...SAH, rute: "/verifikasi/TERA-ABCD-EFGH-JKMN-PQRS" });
     expect(r.status).toBe(422);
@@ -49,6 +53,8 @@ describe("POST /api/vitals", () => {
     ["nilai berupa teks", { ...SAH, nilai: "182" }],
     ["rating di luar daftar", { ...SAH, rating: "bagus" }],
     ["rating hilang", { nama: "CLS", nilai: 0.01, rute: "/" }],
+    ["jenis navigasi bukan token huruf kecil", { ...SAH, navigasi: "Navigate <script>" }],
+    ["jenis navigasi terlalu panjang", { ...SAH, navigasi: "a".repeat(33) }],
   ])("%s → 422", async (_, body) => {
     expect((await kirim(body)).status).toBe(422);
   });

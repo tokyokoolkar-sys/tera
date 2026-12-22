@@ -20,7 +20,13 @@ const laporanSchema = z.strictObject({
   nilai: z.number().finite().min(0).max(600_000),
   rating: z.enum(["good", "needs-improvement", "poor"]),
   rute: z.enum(POLA_RUTE),
-  navigasi: z.enum(["navigate", "reload", "back-forward", "back-forward-cache", "prerender", "restore"]).optional(),
+  // navigationType web-vitals ("navigate", "back-forward-cache", "soft-navigation", ...). Bentuknya yang dibatasi,
+  // bukan daftar nilainya: daftar tetap akan membuang semua laporan begitu versi web-vitals menambah nilai baru
+  // (ini terjadi: versi yang dibundel Next 16.5 mengirim "soft-navigation", yang tidak ada di daftar awal).
+  navigasi: z
+    .string()
+    .regex(/^[a-z-]{1,32}$/)
+    .optional(),
 });
 
 let jendela = { mulai: 0, jumlah: 0 };
