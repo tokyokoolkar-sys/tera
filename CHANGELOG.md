@@ -87,6 +87,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi
   `mysql2` 3.25.0) → 0 temuan.
 
 ### Diperbaiki
+- URL dengan pengodean persen rusak di segmen dinamis (mis. `/verifikasi/TERA-%ZZ`, `/api/v1/verifikasi/%E0%A4%A`)
+  tidak lagi menjadi 500 polos dari Next.js: proxy menjawab 400 (Problem Details untuk `/api/*`, teks untuk halaman).
+  Perbaikan v0.3 hanya mencakup bentuk yang dikodekan dua kali (`%25E0%25A4%25A`).
 - Galat Prisma di celah antara pemeriksaan dan penulisan tidak lagi menjadi 500 (Modul 6): P2025 → 404, P2003
   (menghapus kegiatan yang mendapat sertifikat di celah itu) → 409, P2002 (rotasi kunci bersamaan) → 409, juga pada
   aksi rotasi di dasbor. Menerbitkan sertifikat untuk kegiatan yang terhapus sesudah diperiksa (P2003 pada INSERT) kini

@@ -35,6 +35,18 @@ test("hasil verifikasi dialirkan: kerangka loading.tsx terkirim lebih dulu, lalu
   await expect(page.getByText("Memeriksa tanda tangan dan status sertifikat")).toHaveCount(0);
 });
 
+test("pengodean persen rusak di segmen dinamis → 400, bukan 500 polos dari Next.js", async ({ request }) => {
+  // Next.js 16.5 mencoba menjawab 400 tetapi merender /_error (Pages Router) yang tidak ada, sehingga hasilnya 500.
+  for (const jalur of ["/verifikasi/TERA-%ZZ", "/verifikasi/%E0%A4%A", "/dasbor/kegiatan/%ZZ", "/api/auth/%ZZ"]) {
+    const respons = await request.get(jalur, { maxRedirects: 0 });
+    expect(respons.status(), jalur).toBe(400);
+  }
+  const api = await request.get("/api/v1/verifikasi/TERA-%ZZ");
+  expect(api.status()).toBe(400);
+  expect(api.headers()["content-type"]).toContain("application/problem+json");
+  expect(((await api.json()) as { type: string }).type).toMatch(/#permintaan-tidak-sah$/);
+});
+
 test("URL yang tidak cocok dengan rute mana pun → 404 dengan halaman Tera", async ({ page }) => {
   const respons = await page.goto("/tidak-ada");
   expect(respons?.status()).toBe(404);
