@@ -48,7 +48,7 @@ dikosongkan mendapat pesan "wajib diisi", bukan "minimal N karakter".
 
 ## 2. Alur Server Action
 
-Contoh `buatKegiatanAksi` (`src/app/dasbor/aksi.ts`):
+Contoh `buatKegiatanAksi` (`src/app/dasbor/aksi.ts`; kodenya sama dengan sumber, komentar bernomor ditambahkan untuk dokumen ini):
 
 ```ts
 export async function buatKegiatanAksi(_sebelum: KeadaanForm, data: FormData): Promise<KeadaanForm> {
@@ -61,7 +61,7 @@ export async function buatKegiatanAksi(_sebelum: KeadaanForm, data: FormData): P
   try {
     id = (await buatKegiatan(aktor.id, hasil.data)).id;     // 4. validasi semantik + mutasi (lapisan layanan)
   } catch (galat) {
-    return dariGalat(galat, nilai);                         //    GalatLayanan → pesan formulir; galat lain → error.tsx
+    return dariGalat(galat, nilai);                         //    GalatLayanan → pesan formulir; galat lain dilempar ulang
   }
   revalidatePath("/dasbor");                                // 5. data dasbor dimuat ulang
   redirect(`/dasbor/kegiatan/${id}`);                       // 6. di luar try/catch
@@ -72,6 +72,9 @@ Urutannya: **sesi → validasi bentuk → validasi semantik → mutasi → `reva
 sesi paling awal karena Server Action adalah endpoint `POST` yang dapat dipanggil langsung tanpa membuka
 halamannya. `redirect()` bekerja dengan melempar galat khusus Next.js, sehingga ditaruh di luar `try/catch` agar
 tidak tertangkap `dariGalat`. Nilai yang dikirim (`nilai`) dikembalikan saat gagal agar kolom tidak kosong lagi.
+`dariGalat` hanya mengubah `GalatLayanan` (galat yang dapat diperbaiki pengguna) menjadi pesan formulir; galat lain
+dilempar ulang ke batas galat Next.js. Saat dokumen ini ditulis Tera belum memiliki `error.tsx` sendiri, sehingga
+yang tampil adalah halaman galat bawaan Next.js; halaman galat khusus dibahas di Dokumen Teknis Modul 7.
 
 **Pembagian berkas**
 
@@ -103,7 +106,7 @@ DevTools.
 | 7 | Tanggal mulai "2026-13-45" | Kolom tanggal diganti input tersembunyi bernama `tanggalMulai` | `tanggalMulai`: "Tanggal harus berformat YYYY-MM-DD" | Sesuai |
 | 8 | Tanggal selesai 29-12-2026, mulai 30-12-2026 | | `tanggalSelesai`: "Tanggal selesai tidak boleh sebelum tanggal mulai" | Sesuai |
 | 9 | Deskripsi 1001 karakter | `maxlength="1000"` dihapus | `deskripsi`: "Deskripsi maksimal 1000 karakter" | Sesuai |
-| 10 | Masukan sah + input tersembunyi `penerbitId` (id lain) | Field disisipkan | Field diabaikan; kegiatan tercipta milik Andi | Sesuai: dialihkan ke `/dasbor/kegiatan/{id}`, yang hanya dapat dibuka pemiliknya |
+| 10 | Masukan sah + input tersembunyi `penerbitId` berisi UUID tiruan `00000000-0000-7000-8000-000000000000` | Field disisipkan | Field diabaikan; kegiatan tercipta milik Andi | Sesuai: dialihkan ke `/dasbor/kegiatan/{id}`, dan kegiatan itu kemudian berhasil dihapus Andi lewat API (`DELETE … 204` di `bersih`), yang hanya mungkin bagi pemiliknya. Label kasus di `uji-validasi.json` menyebut "milik Bunga"; itu keliru, nilai yang dikirim adalah UUID tiruan di atas |
 | 11 | Semua kolom sah | | Dialihkan ke halaman kegiatan baru | Sesuai |
 | 12 | Nama penerima `<script>alert(1)</script>` | | `namaPenerima`: "Nama hanya boleh berisi huruf, …" | Sesuai |
 | 13 | Email penerima "citra@" | | `emailPenerima`: "Format email tidak valid" | Sesuai |

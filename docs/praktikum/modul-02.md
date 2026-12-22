@@ -113,8 +113,9 @@ Lighthouse 13.9.1, emulasi seluler bawaan, Chrome 159 headless. Ringkasan:
 | `/masuk` | 100 | `label-content-name-mismatch` (bobot 0) | 100, tanpa audit gagal |
 
 Halaman dasbor tidak diaudit Lighthouse dalam putaran ini karena membutuhkan sesi; halaman itu diaudit dengan
-axe-core di dalam sesi yang sudah masuk (§3.2). Bukti Milestone 1 mencatat skor 100 di halaman hasil; skor 91 muncul
-setelah baris "Sidik jari kunci publik" ditambahkan kemudian dengan pembungkus `div` bersarang.
+axe-core di dalam sesi yang sudah masuk (§3.2). Bukti Milestone 1 (tag `v0.1`) mencatat
+skor 100 di halaman hasil; baris "Sidik jari kunci publik" dengan pembungkus `div` bersarang baru masuk di commit
+`5e733d1` (v0.3 bagian 1), sesuai `git log -S"Sidik jari kunci publik" -- src/components/hasil-verifikasi.tsx`.
 
 ### 3.2 axe-core
 
